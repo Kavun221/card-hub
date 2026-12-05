@@ -7,14 +7,14 @@
 .box { background: var(--hub-panel); border: 1px solid var(--hub-line); border-radius: 16px; padding: 16px 18px; margin-bottom: 14px; }
 .box h2 { margin: 0 0 6px; font-size: 16px; }
 .fld { display: grid; gap: 4px; margin: 10px 0; font-size: 13px; font-weight: 700; }
-.fld input { padding: 11px 12px; border-radius: 10px; border: 1px solid var(--hub-line); background: #0e1130; color: var(--hub-ink); font: inherit; font-size: 16px; font-weight: 400; }
+.fld input { padding: 11px 12px; border-radius: 10px; border: 1px solid var(--hub-line); background: var(--hub-field); color: var(--hub-ink); font: inherit; font-size: 16px; font-weight: 400; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
-.btn { font: inherit; font-weight: 700; border-radius: 10px; border: 1px solid var(--hub-line); background: #0e1130; color: var(--hub-ink); padding: 10px 16px; cursor: pointer; }
+.btn { font: inherit; font-weight: 700; border-radius: 10px; border: 1px solid var(--hub-line); background: var(--hub-field); color: var(--hub-ink); padding: 10px 16px; cursor: pointer; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn:disabled { opacity: .5; }
 .msg { margin-top: 10px; font-weight: 600; min-height: 1.3em; }
-.msg.ok { color: #57d68d; } .msg.error { color: #ff8f8f; } .msg.info { color: var(--hub-gold); }
+.msg.ok { color: var(--hub-good); } .msg.error { color: var(--hub-bad); } .msg.info { color: var(--hub-gold); }
 .steps { padding-left: 20px; margin: 6px 0; } .steps li { margin: 6px 0; }
-code { font-family: var(--hub-mono); background: #0e1130; padding: 1px 5px; border-radius: 5px; font-size: 13px; }
+code { font-family: var(--hub-mono); background: var(--hub-field); padding: 1px 5px; border-radius: 5px; font-size: 13px; }
 .stlist { display: grid; gap: 6px; margin: 8px 0; }
-.st { display: flex; justify-content: space-between; gap: 10px; background: #0e1130; border-radius: 9px; padding: 8px 12px; font-size: 14px; flex-wrap: wrap; }
+.st { display: flex; justify-content: space-between; gap: 10px; background: var(--hub-field); border-radius: 9px; padding: 8px 12px; font-size: 14px; flex-wrap: wrap; }

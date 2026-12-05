@@ -3,7 +3,7 @@
 .hero { display: flex; gap: 24px; align-items: center; padding: 26px; border-radius: 20px; border: 1px solid var(--hub-line);
   background: radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 60%), var(--hub-panel); }
 .avatar { flex: none; width: 104px; height: 104px; border-radius: 50%; display: grid; place-items: center; font: 900 38px var(--hub-display);
-  background: linear-gradient(135deg, var(--accent), #ff8ad8); color: #fff; box-shadow: 0 0 0 5px rgba(255, 255, 255, .08), 0 14px 30px -10px var(--accent); }
+  background: linear-gradient(135deg, var(--accent), #ff8ad8); color: #fff; box-shadow: 0 0 0 5px color-mix(in srgb, var(--hub-ink) 8%, transparent), 0 14px 30px -10px var(--accent); }
 .hero h1 { margin: 0; font-family: var(--hub-display); font-size: clamp(28px, 5vw, 44px); }
 .role { margin: 2px 0 10px; color: var(--accent); font-weight: 700; letter-spacing: .02em; }
 .intro { margin: 0; color: var(--hub-muted); max-width: 60ch; }
@@ -17,7 +17,7 @@
 .tl-row:first-of-type { border-top: 0; }
 .tl-when { font: 700 13px var(--hub-mono); color: var(--hub-gold); }
 .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-.link { color: #fff; text-decoration: none; font-weight: 700; border: 1px solid var(--accent); border-radius: 10px; padding: 8px 14px; }
+.link { color: var(--hub-ink); text-decoration: none; font-weight: 700; border: 1px solid var(--accent); border-radius: 10px; padding: 8px 14px; }
 .link:hover { background: color-mix(in srgb, var(--accent) 25%, transparent); }
 .edit-note { margin-top: 26px; font-size: 12px; color: var(--hub-muted); opacity: .7; }
 @media (max-width: 560px) { .hero { flex-direction: column; text-align: center; } }

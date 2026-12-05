@@ -243,5 +243,15 @@ old `.doc`, `.pptx`, HEIC photos and scanned-PDF text recognition (OCR) are not 
 * `about-content.js` – **your texts** (`name, title, intro, sections, timeline, links`). Edit this.
 * `about-me.js` – `initials()` for the avatar, `render()` builds the page. Links are filtered through `HUB.safeUrl` and open with `rel="noopener noreferrer"`.
 
+## Light / dark mode (`assets/theme.js` + `assets/common.css`)
+* `theme.js` is loaded in the `<head>` of every card page, so the right colours are there before the page is drawn. It reads `hub:theme` from localStorage (`dark` is the default), sets `<html data-theme="dark|light">` and updates the phone's status-bar colour. `HUB_THEME.get()`, `.set('light')`, `.toggle()`; other open tabs switch too.
+* `HUB.cardShell()` puts the **☀️ Light / 🌙 Dark** button in the top bar of every card. The choice is per device and shared by all cards.
+* `common.css` has **two sets of the same colour variables**: dark (`:root`, the card look) and light (`:root[data-theme="light"]`, the colours of the welcome page and card selection – main.css `--day-*`). Variables: `--hub-page` (page background), `--hub-panel` (boxes), `--hub-field` / `--hub-field2` (inputs, inner boxes), `--hub-raise` (hover), `--hub-line`, `--hub-ink`, `--hub-muted`, `--hub-accent`, `--hub-gold`, `--hub-link`, `--hub-good`, `--hub-bad`, `--hub-bar`, `--hub-shadow`, `--hub-backdrop`.
+* **Rule for card CSS:** use these variables, not fixed colours. Fixed colours are only fine for a card's accent and for white text on a coloured button. Quiz Trainer and Tech Table map their own colour names (`--ink`, `--card`, `--tt-green` …) to the variables and add darker right/wrong colours for dark mode.
+* The main page (welcome + card selection) always uses its light daylight look. The Library reader has its own reading themes (light/sepia/dark) under **Aa**.
+
+## FLOWCHART.md
+Diagrams (Mermaid, drawn by GitHub) of the whole system, every card, where data is saved and how it syncs, and the security rules. It has a version number and a change table – update it whenever functionality is added (steps at the bottom of the file).
+
 ## Template (`public/cards/_template/`)
-A minimal working card (`index.html`, `card.js`, `card.css`) with the security rules in its comments. Copy it for every new card – see README "Add a new card".
+A minimal working card (`index.html`, `card.js`, `card.css`) with the security rules in its comments. It already loads `theme.js` – use the `--hub-*` colour variables in `card.css` so light/dark mode works. Copy it for every new card – see README "Add a new card".

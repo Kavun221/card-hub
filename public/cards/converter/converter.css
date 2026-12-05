@@ -1,6 +1,6 @@
 /* converter.css – Converter card: tool list on the left, the chosen tool on the right (dark hub style, teal accent). */
 .cv { --accent: #0e9aa7; display: grid; grid-template-columns: 270px 1fr; min-height: calc(100vh - 40px); }
-.cv-side { border-right: 1px solid var(--hub-line); background: #0c0f24; padding: 18px 14px; position: sticky; top: 40px; height: calc(100vh - 40px); overflow: auto; }
+.cv-side { border-right: 1px solid var(--hub-line); background: var(--hub-field2); padding: 18px 14px; position: sticky; top: 40px; height: calc(100vh - 40px); overflow: auto; }
 .cv-brand { font-family: var(--hub-display); font-size: 20px; margin: 0 4px 12px; }
 #toolSearch { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--hub-line); background: var(--hub-panel); color: var(--hub-ink); font: inherit; margin-bottom: 10px; }
 .nav-group { font: 700 11px var(--hub-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--hub-muted); margin: 14px 6px 4px; }
@@ -20,7 +20,7 @@
 .dz-list { margin-top: 8px; display: grid; gap: 4px; }
 .dz-file { display: flex; gap: 8px; align-items: center; background: var(--hub-panel); border: 1px solid var(--hub-line); border-radius: 9px; padding: 6px 10px; font-size: 14px; }
 .dz-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .dz-size { color: var(--hub-muted); font-size: 12px; }
-.mini { border: 1px solid var(--hub-line); background: #0e1130; color: var(--hub-ink); border-radius: 6px; padding: 2px 7px; cursor: pointer; font-size: 12px; }
+.mini { border: 1px solid var(--hub-line); background: var(--hub-field); color: var(--hub-ink); border-radius: 6px; padding: 2px 7px; cursor: pointer; font-size: 12px; }
 .mini:disabled { opacity: .35; cursor: default; }
 .options { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; margin: 16px 0; }
 .field { display: grid; gap: 4px; font-size: 13px; color: var(--hub-muted); }
@@ -35,7 +35,7 @@
 .btn:disabled { opacity: .5; cursor: progress; }
 .note { font-size: 13px; color: var(--hub-muted); margin: 12px 0; }
 .status { margin: 14px 0 6px; font-weight: 600; min-height: 1.3em; }
-.status.ok { color: #57d68d; } .status.error { color: #ff8f8f; } .status.info { color: var(--hub-gold); }
+.status.ok { color: var(--hub-good); } .status.error { color: var(--hub-bad); } .status.info { color: var(--hub-gold); }
 .results { display: grid; gap: 6px; }
 .result { display: grid; grid-template-columns: 32px 1fr auto; gap: 10px; align-items: center; background: var(--hub-panel); border: 1px solid var(--hub-line); border-radius: 12px; padding: 9px 12px; }
 .result-icon { font-size: 22px; } .result-name { font-weight: 700; word-break: break-all; } .result-meta { font-size: 12px; color: var(--hub-muted); }

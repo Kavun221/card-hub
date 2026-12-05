@@ -131,7 +131,7 @@ window.HUB_CARDS = [
     name: 'GitHub Sync',
     icon: '☁️',
     tagline: 'Same data on PC and iPhone',
-    description: 'Connects this device to your PRIVATE GitHub repository (card-hub-data) with a token that can only touch that repository. Quiz Trainer and Study Timer then keep their data in sync between your PC and your iPhone app – also on mobile data. Public repositories are refused.',
+    description: 'Connects this device to your PRIVATE GitHub repository (card-hub-data) with a token that can only touch that repository. Quiz Trainer, Study Timer and Library then keep their data in sync between your PC and your iPhone app – also on mobile data. Public repositories are refused.',
     howTo: [
       'Create a private repository card-hub-data on GitHub.',
       'Create a fine-grained token: only that repository, Contents: Read and write.',
