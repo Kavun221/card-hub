@@ -316,7 +316,7 @@
     const on = !!LIB.helper();
     box.append(el('h3', '', (on ? '✅ ' : '') + 'Download helper (for the website and iPhone app)'));
     box.append(el('p', 'muted small', 'Project Gutenberg and Internet Archive don’t let web pages download books. On your PC the local server handles it; on the website and iPhone app a free helper on Cloudflare does. Set it up once (about 5 minutes) – the address and key then sync to your other devices.'));
-    const guide = el('a', 'link', '📖 Step-by-step guide'); guide.href = 'https://github.com/Kavun221/card-hub/blob/main/tools/download-helper/README.md'; guide.target = '_blank'; guide.rel = 'noopener noreferrer';
+    const guide = el('a', 'link', '📖 Step-by-step guide'); guide.href = 'https://github.com/Kavun221/card-hub-data/blob/main/docs/download-helper.md'; guide.target = '_blank'; guide.rel = 'noopener noreferrer';
     box.append(guide);
     const url = el('input'); url.type = 'url'; url.placeholder = 'Helper address, e.g. https://card-hub-helper.yourname.workers.dev'; url.value = h.url || '';
     const key = el('input'); key.type = 'password'; key.placeholder = 'Helper key'; key.value = h.key || ''; key.autocomplete = 'off'; key.spellcheck = false;

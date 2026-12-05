@@ -17,7 +17,7 @@
  *      1. the site directly (works when the site allows it, e.g. OPDS servers with CORS)
  *      2. your PC server (only when the page runs on http://127.0.0.1:8080) → /api/fetch
  *      3. your online DOWNLOAD HELPER (a free Cloudflare Worker you set up once, see
- *         tools/download-helper/README.md) → works on GitHub Pages and the iPhone app
+ *         card-hub-data/docs/download-helper.md) → works on GitHub Pages and the iPhone app
  *    The helper's address + key are set under Sources → Download helper. They sync to your
  *    other devices through your private repository (so you type them only once).
  *

@@ -23,7 +23,7 @@
  *                static hosts a private card is shown locked ("only on my PC").
  *
  *  ADD A NEW CARD: copy a block, give it a new id, create /public/cards/<id>/
- *  with an index.html (copy cards/_template). See README.md, "Add a new card".
+ *  with an index.html (copy cards/_template). Steps: private docs (card-hub-data/docs/README.md), "Add a new card".
  * ============================================================================
  */
 window.HUB_CARDS = [

@@ -22,7 +22,7 @@
  *    - Optional ALLOWED_HOSTS: limit which book sites it may fetch from
  *      (comma list, e.g. "gutenberg.org,archive.org,gutendex.com"). Empty = any.
  *
- *  Setup steps: tools/download-helper/README.md
+ *  Setup steps: private docs, card-hub-data/docs/download-helper.md
  * ============================================================================
  */
 const MAX_BYTES = 300 * 1024 * 1024;

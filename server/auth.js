@@ -104,7 +104,7 @@ const httpsOnlyPage = () => `<!DOCTYPE html><html lang="en"><head><meta charset=
 <body class="dark" style="display:grid;place-items:center;min-height:100vh"><div style="max-width:520px;padding:24px;text-align:center">
 <div style="font-size:46px">🔐</div><h1>Login needs HTTPS</h1>
 <p>This page was opened over plain http from another device. A password sent that way could be read by others on the network, so the login is switched off.</p>
-<p>Open the site through HTTPS (see README → “Your own server”), or log in on the PC itself at http://127.0.0.1:8080.</p></div></body></html>`;
+<p>Open the site through HTTPS (see your private docs → “Your own server”), or log in on the PC itself at http://127.0.0.1:8080.</p></div></body></html>`;
 
 // Same-origin check for POSTs (blocks other websites from submitting our forms)
 function sameOrigin(req) {
