@@ -21,7 +21,7 @@
  */
 'use strict';
 
-const VERSION = 'card-hub-v11';
+const VERSION = 'card-hub-v12';
 
 // Files saved on install so the app works offline right away (paths relative to this file)
 const CORE = [

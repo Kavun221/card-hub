@@ -88,7 +88,7 @@ window.QT = window.QT || {};
         if (!l || (r && (r.updated || 0) > (l.updated || 0))) {
           const q = await HUB.sync.read(quizPath(id));
           if (!q.data) continue;                                          // index points to a missing file: skip
-          await QT.db.set('quiz:' + id, QT.normalizeQuiz(q.data));
+          await QT.db.set('quiz:' + id, Object.assign(QT.normalizeQuiz(q.data, '', true), { id }));
           entry = Object.assign({}, r, { attUpdated: (l && l.attUpdated) || 0 });
           changedHere = true;
         } else {
