@@ -1,40 +1,78 @@
 /*
  * common.css – styles shared by every page: colours, fonts, the top bar on
  * card pages ("◀ All cards") and the toast message.
- * Change the colours here to re-theme the whole site.
+ * Change the colours here to re-theme the whole site. Two sets: dark (default) and
+ * light ([data-theme="light"], set by assets/theme.js). Cards use only these variables.
  */
 :root {
+  /* ---- DARK theme (default) – the card look ---- */
+  --hub-page: var(--hub-bg);          /* page background (light mode: a gradient) */
   --hub-bg: #080a18;
   --hub-bg2: #11142b;
-  --hub-panel: #161a36;
-  --hub-line: #2a2f55;
-  --hub-ink: #eef0ff;
-  --hub-muted: #9aa0c8;
+  --hub-panel: #161a36;               /* boxes / panels */
+  --hub-field: #0e1130;               /* inputs and boxes inside panels */
+  --hub-field2: #0b0d20;              /* deeper inner areas */
+  --hub-raise: #252a4d;               /* hover / raised parts */
+  --hub-line: #2a2f55;                /* borders */
+  --hub-ink: #eef0ff;                 /* main text */
+  --hub-muted: #9aa0c8;               /* secondary text */
   --hub-accent: #7c7ff7;
-  --hub-gold: #ffd166;
+  --hub-gold: #ffd166;                /* "◀ All cards" and focus rings */
+  --hub-link: #9fb4ff;
+  --hub-good: #57d68d;
+  --hub-bad: #ff8f8f;
+  --hub-bar: rgba(8, 10, 24, .92);    /* top bar */
+  --hub-shadow: rgba(0, 0, 0, .35);
+  --hub-backdrop: rgba(4, 5, 14, .7); /* behind pop-up windows */
+  color-scheme: dark;                 /* dark scrollbars, date pickers … */
   --hub-font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   --hub-display: "Segoe UI Black", "Arial Black", "Segoe UI", system-ui, sans-serif;
   --hub-mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
 }
+/* ---- LIGHT theme – the colours of the welcome page and card selection (main.css --day-*) ---- */
+:root[data-theme="light"] {
+  --hub-page: linear-gradient(170deg, #f4f0ff 0%, #fff3e8 55%, #e8f6ff 100%) fixed;
+  --hub-bg: #f4f0ff;
+  --hub-bg2: #ffffff;
+  --hub-panel: #ffffff;
+  --hub-field: #f7f5ff;
+  --hub-field2: #efecfb;
+  --hub-raise: #ebe7fb;
+  --hub-line: #e3e0f3;
+  --hub-ink: #23264a;
+  --hub-muted: #6b6f92;
+  --hub-accent: #6d5cf0;
+  --hub-gold: #a86f00;                /* darker gold so it is readable on white */
+  --hub-link: #4f46d8;
+  --hub-good: #1f8a4c;
+  --hub-bad: #cf3f3f;
+  --hub-bar: rgba(255, 255, 255, .85);
+  --hub-shadow: rgba(35, 38, 74, .12);
+  --hub-backdrop: rgba(35, 38, 74, .35);
+  color-scheme: light;
+}
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body { font: 15px/1.5 var(--hub-font); }
-body.dark { background: var(--hub-bg); color: var(--hub-ink); }
+body.dark { background: var(--hub-page); color: var(--hub-ink); }   /* "dark" = uses the theme colours (dark or light) */
 [hidden] { display: none !important; }
 kbd { font: 600 12px var(--hub-mono); border: 1px solid currentColor; border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; opacity: .9; }
 :focus-visible { outline: 3px solid var(--hub-gold); outline-offset: 3px; }
 
 /* Top bar on card pages */
 .hub-bar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 14px; padding: 8px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
-  background: rgba(8, 10, 24, .92); backdrop-filter: blur(6px); color: var(--hub-ink); border-bottom: 1px solid var(--hub-line); font-size: 14px; }
+  background: var(--hub-bar); backdrop-filter: blur(6px); color: var(--hub-ink); border-bottom: 1px solid var(--hub-line); font-size: 14px; }
 .hub-back { color: var(--hub-gold); text-decoration: none; font-weight: 700; letter-spacing: .02em; }
 .hub-back:hover { text-decoration: underline; }
-.hub-bar-title { font-weight: 700; color: var(--hub-muted); }
+.hub-bar-title { font-weight: 700; color: var(--hub-muted); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* ☀ / 🌙 button on the right of the top bar (theme.js + HUB.cardShell) */
+.hub-theme { border: 1px solid var(--hub-line); background: var(--hub-field); color: var(--hub-ink); border-radius: 20px; padding: 4px 11px; font: 600 12.5px var(--hub-font); cursor: pointer; white-space: nowrap; }
+.hub-theme:hover { border-color: var(--hub-accent); }
 
 /* Toast */
 .hub-toast { position: fixed; left: 50%; bottom: 64px; transform: translate(-50%, 10px); background: #23263a; color: #fff;
   padding: 9px 16px; border-radius: 10px; font-size: 14px; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; z-index: 100;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, .35); }
+  box-shadow: 0 8px 30px var(--hub-shadow); }
 .hub-toast.on { opacity: 1; transform: translate(-50%, 0); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -42,10 +80,10 @@ kbd { font: 600 12px var(--hub-mono); border: 1px solid currentColor; border-bot
 }
 
 /* Sync status pill (assets/sync.js → HUB.sync.badge) */
-.sync-badge { border: 1px solid var(--hub-line); background: rgba(14, 17, 48, .6); color: var(--hub-muted); border-radius: 20px; padding: 5px 12px; font: 600 12.5px var(--hub-font); cursor: pointer; white-space: nowrap; }
-.sync-badge[data-state="ok"] { color: #57d68d; border-color: #2d6e4b; }
+.sync-badge { border: 1px solid var(--hub-line); background: var(--hub-field); color: var(--hub-muted); border-radius: 20px; padding: 5px 12px; font: 600 12.5px var(--hub-font); cursor: pointer; white-space: nowrap; }
+.sync-badge[data-state="ok"] { color: var(--hub-good); border-color: color-mix(in srgb, var(--hub-good) 45%, transparent); }
 .sync-badge[data-state="syncing"] { color: var(--hub-gold); }
-.sync-badge[data-state="error"] { color: #ff8f8f; border-color: #7a3a3a; }
+.sync-badge[data-state="error"] { color: var(--hub-bad); border-color: color-mix(in srgb, var(--hub-bad) 45%, transparent); }
 .sync-badge[data-state="offline"] { color: var(--hub-gold); }
 
 /* iPhone app mode: bigger tap targets, no accidental text selection on buttons */

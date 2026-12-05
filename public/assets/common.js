@@ -89,7 +89,8 @@ window.HUB = window.HUB || {};
 
   /**
    * HUB.cardShell('card-id') – call this at the top of every card page.
-   * Adds the slim top bar with "◀ All cards" and the card's name, and sets the tab title.
+   * Adds the slim top bar with "◀ All cards", the card's name and the ☀/🌙 theme button,
+   * and sets the tab title.
    */
   HUB.cardShell = id => {
     const card = HUB.card(id) || { name: id, icon: '' };
@@ -100,6 +101,14 @@ window.HUB = window.HUB || {};
     back.href = HUB.root() + 'index.html#cards';
     const title = HUB.el('span', 'hub-bar-title', `${card.icon || ''} ${card.name}`.trim());
     bar.append(back, title);
+    // light / dark switch (assets/theme.js keeps the choice; all cards share it)
+    if (window.HUB_THEME) {
+      const tb = HUB.el('button', 'hub-theme'); tb.type = 'button';
+      const label = () => { const light = HUB_THEME.get() === 'light'; tb.textContent = light ? '🌙 Dark' : '☀️ Light'; tb.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode'); };
+      tb.onclick = HUB_THEME.toggle; label();
+      document.addEventListener('hub:theme', label);
+      bar.append(tb);
+    }
     document.body.prepend(bar);
     return card;
   };
