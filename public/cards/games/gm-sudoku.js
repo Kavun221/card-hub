@@ -78,6 +78,13 @@
   GM.register({
     id: 'sudoku', name: 'Sudoku', icon: '🔢', score: 'time', levels: LEVELS,
     about: 'Fill the grid so every row, column and 3×3 box has 1–9 once.',
+    help: {
+      goal: 'Fill every empty square with a number 1–9 so that each row, each column and each of the nine 3×3 boxes contains every number exactly once. Every puzzle has exactly one solution – you never have to guess.',
+      how: ['Tap a square, then tap a number below the grid (or type 1–9 on a keyboard).', 'Bold numbers are given and can’t be changed.', '✎ Notes: turn on to write small pencil marks of numbers that could fit. Placing a number removes it from the notes in the same row, column and box.', '⌫ Erase clears a square · ↶ Undo goes back one step · 💡 Hint fills one correct number.', 'The small number under each button shows how many of that number are still missing.', '“Show mistakes” colours wrong numbers red (on by default for Easy and Medium).'],
+      tip: 'Start with rows, columns or boxes that are almost full. Then look for a number that can only go in one square of a box.',
+      levels: 'Easy 40 given numbers · Medium 33 · Hard 28 · Expert 24. Fewer given numbers = harder.',
+      score: 'Your time. Mistakes and hints are shown on the result.'
+    },
     generate, solve,                                          // exposed for tests
     start(box, { level, rng, saved }, api) {
       const lv = LEVELS.find(l => l.id === level) || LEVELS[0];

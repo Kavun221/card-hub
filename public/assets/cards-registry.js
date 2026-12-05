@@ -190,19 +190,20 @@ window.HUB_CARDS = [
   {
     id: 'games',
     name: 'Mind Games',
-    icon: '🧠',
+    icon: '🧩',
     tagline: 'Sudoku, crosswords and more – new every time',
     description: 'Puzzles to train your brain, generated fresh every time: Sudoku (4 levels, always one solution), crosswords, word search, memory and a mental-math sprint. A Daily puzzle that is the same on all your devices, best times and statistics synced with GitHub Sync, and unfinished games you can continue later.',
     howTo: [
       'Pick a game, then a level and “▶ New game” – or “📅 Daily” for today’s puzzle.',
       'Sudoku: tap a cell, then a number. ✎ Notes for pencil marks, 💡 Hint if you are stuck.',
       'Crossword: tap a cell or a clue and type. Tap the cell again to switch across/down.',
-      'Leave any time – “Continue” brings you back where you stopped.'
+      'Leave any time – “Continue” brings you back where you stopped.',
+      'Every game has “❓ How to play”, and the ? button while playing. Puzzles are made on your device – no updates needed for new ones.'
     ],
     status: 'ready',
     path: 'cards/games/index.html',
     category: 'Brain training',
-    version: '1.0',
+    version: '1.1',
     added: '2026-12-06',
     accent: '#7c5cf0',
     files: ['cards/games/index.html', 'gm-core.js', 'gm-words.js', 'gm-sudoku.js', 'gm-crossword.js', 'gm-wordsearch.js', 'gm-memory.js', 'gm-math.js', 'gm-app.js', 'games.css']
