@@ -265,6 +265,7 @@
   /* ---------------------------------- sources -------------------------------- */
   function drawSources() {
     const v = $('#tabSources'); v.textContent = '';
+    drawHelper(v);
     v.append(el('p', 'muted', 'Sources are extensions: each one is a place to get books from. Add any OPDS catalog – e-book sites, Calibre-Web, Kavita, Komga or COPS on your own PC. Your list syncs to your other devices; logins stay on this device.'));
     const list = el('div', 'srcs');
     LIB.sources().forEach(s => {
@@ -308,6 +309,47 @@
     add.append(row, msg);
     v.append(add);
   }
+  /* Download helper box (top of the Sources tab) – see lib-sources.js and tools/download-helper/ */
+  function drawHelper(v) {
+    const box = el('div', 'helper-box');
+    const h = LIB.helperRecord() || {};
+    const on = !!LIB.helper();
+    box.append(el('h3', '', (on ? '✅ ' : '') + 'Download helper (for the website and iPhone app)'));
+    box.append(el('p', 'muted small', 'Project Gutenberg and Internet Archive don’t let web pages download books. On your PC the local server handles it; on the website and iPhone app a free helper on Cloudflare does. Set it up once (about 5 minutes) – the address and key then sync to your other devices.'));
+    const guide = el('a', 'link', '📖 Step-by-step guide'); guide.href = 'https://github.com/Kavun221/card-hub/blob/main/tools/download-helper/README.md'; guide.target = '_blank'; guide.rel = 'noopener noreferrer';
+    box.append(guide);
+    const url = el('input'); url.type = 'url'; url.placeholder = 'Helper address, e.g. https://card-hub-helper.yourname.workers.dev'; url.value = h.url || '';
+    const key = el('input'); key.type = 'password'; key.placeholder = 'Helper key'; key.value = h.key || ''; key.autocomplete = 'off'; key.spellcheck = false;
+    const msg = el('div', 'muted small');
+    const mk = (t, cls, fn) => { const b = el('button', 'btn' + (cls ? ' ' + cls : ''), t); b.type = 'button'; b.onclick = fn; return b; };
+    const show = mk('Show', '', () => { key.type = key.type === 'password' ? 'text' : 'password'; show.textContent = key.type === 'password' ? 'Show' : 'Hide'; });
+    const gen = mk('Create a new key', '', async () => {
+      if (key.value && !confirm('Replace the current key? You must then paste the new key into Cloudflare (HELPER_KEY) too.')) return;
+      key.value = LIB.newHelperKey(); key.type = 'text'; show.textContent = 'Hide';
+      try { await navigator.clipboard.writeText(key.value); msg.textContent = '🔑 New key created and copied. Paste it in Cloudflare as the secret HELPER_KEY, then press Save here.'; }
+      catch { msg.textContent = '🔑 New key created – copy it into Cloudflare as the secret HELPER_KEY, then press Save here.'; }
+    });
+    const read = () => ({ url: url.value.trim(), key: key.value.trim() });
+    const test = mk('Test', '', async () => {
+      const x = read();
+      if (!/^https:\/\/[^\s/]+/i.test(x.url)) { msg.textContent = '⚠ The address must start with https://'; return; }
+      msg.textContent = 'Testing…';
+      try { msg.textContent = '✓ ' + await LIB.testHelper(x); } catch (e) { msg.textContent = '⚠ ' + e.message; }
+    });
+    const save = mk('Save', 'primary', () => {
+      const x = read();
+      if (!/^https:\/\/[^\s/]+/i.test(x.url)) { msg.textContent = '⚠ The address must start with https://'; return; }
+      if (x.key.length < 24) { msg.textContent = '⚠ The key is too short – use “Create a new key”.'; return; }
+      LIB.setHelper(Object.assign(x, { updated: Date.now() })); LIB.syncSoon(); HUB.toast('Download helper saved'); drawSources();
+    });
+    const rm = mk('Remove', '', () => { if (!confirm('Remove the download helper from all your devices?')) return; LIB.setHelper({ url: '', key: '', updated: Date.now() }); LIB.syncSoon(); drawSources(); });
+    const r1 = el('div', 'add-row'); r1.append(url);
+    const r2 = el('div', 'add-row'); r2.append(key, show, gen);
+    const r3 = el('div', 'add-row'); r3.append(test, save); if (on) r3.append(rm);
+    box.append(r1, r2, r3, msg);
+    v.append(box);
+  }
+
   function updateSource(id, changes) {
     const all = LIB.allSourcesWithDeleted();
     const s = all.find(x => x.id === id);

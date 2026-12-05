@@ -69,6 +69,11 @@
 * Book copies in your sync repository go only to your **private** repository (public ones are refused).
 * `/api/fetch` (PC server): GET only, http(s) only, header `X-Requested-With: card-hub`, only from
   127.0.0.1, size/time/redirect limits, no cookies – so it can't be used by other websites or other computers.
+* **Download helper** (`tools/download-helper/worker.js`, runs on your Cloudflare account): needs the
+  secret key `HELPER_KEY` (kept as a Cloudflare secret, never in code or git; compared in constant time),
+  only answers browsers on your Card Hub site (`ALLOWED_ORIGINS`), GET + http(s) only, max 5 redirects
+  and 300 MB, passes on only the file and its type (no cookies), optional `ALLOWED_HOSTS` list. The
+  address + key sync only through your private repository. If the key leaks, create a new one.
 * No downloader or extension for scanlation/pirate sites is included; sources are public-domain
   libraries and OPDS catalogs you choose (for example your own Calibre/Kavita/Komga server).
 

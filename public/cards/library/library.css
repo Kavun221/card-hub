@@ -78,6 +78,10 @@ input, select { font: inherit; font-size: 16px; color: var(--hub-ink); backgroun
 .results > .btn { margin-bottom: 12px; }
 
 /* ------------------------------ sources ------------------------------ */
+.helper-box { background: var(--hub-panel); border: 1px solid var(--hub-line); border-radius: 14px; padding: 14px; margin-bottom: 18px; }
+.helper-box h3 { margin: 0 0 4px; font-size: 15px; }
+.helper-box .add-row { margin-top: 8px; }
+.helper-box .add-row input { flex: 1 1 220px; }
 .srcs { display: grid; gap: 8px; margin: 12px 0 22px; }
 .src { display: flex; gap: 12px; align-items: flex-start; background: var(--hub-panel); border: 1px solid var(--hub-line); border-radius: 14px; padding: 12px; }
 .src > input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent); flex: none; }

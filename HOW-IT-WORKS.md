@@ -209,11 +209,20 @@ Your own book, comic and manga library. Each file has one job:
 | Progress: chapter/page, % read, finished, last read, manga direction, webtoon mode, title/author edits | On each device + `library/progress.json` in `card-hub-data` | ✅ Yes – newest change wins, so you continue on the phone where you stopped on the PC. |
 | Covers | On each device + `library/covers/<id>.jpg` (~20 KB each) | ✅ Yes |
 | Your source list | On each device + inside `library/progress.json` | ✅ Yes (without passwords) |
+| Download helper address + key | On each device + inside `library/progress.json` (private repo) | ✅ Yes – type it once |
 | Source logins, reader look (text size, theme), which books are downloaded where | This device only | ❌ No |
 
 Big comics (over 25 MB): copy the file to the phone (Files app, iCloud Drive, OneDrive) and import it there – it gets the same id from its fingerprint, so your progress is picked up automatically. GitHub warns above 50 MB and refuses files over 100 MB, and a private repository should stay under ~1 GB – that is why the limit is 25 MB.
 
-**On GitHub Pages / the iPhone app** there is no PC server, so sources that don't allow web pages to download from them (many sites, including Gutenberg's own download links) answer "get it on your PC". Search on your PC (through `start-windows.bat`), keep the copy in sync, and it reaches the phone.
+**On GitHub Pages / the iPhone app** there is no PC server, and sources such as Project Gutenberg and Internet Archive don't let web pages download from them. The fix is the **download helper** (`tools/download-helper/`): a small free Cloudflare Worker you set up once ([setup guide](tools/download-helper/README.md)). `LIB.fetchFrom` tries 1) the site directly, 2) the PC server when the page runs on 127.0.0.1, 3) the helper. The helper needs your secret key (header `X-Helper-Key`), only accepts pages from your Card Hub site, follows max 5 redirects and passes on only the file and its type – never cookies. The Library's Sources tab has the **Download helper** box: address, key, **Create a new key** (32 random bytes from `crypto.getRandomValues`), **Test**, **Save**.
+
+### tools/download-helper/worker.js
+| Part | What it does |
+|---|---|
+| `fetch(request, env)` | Answers the browser's preflight (OPTIONS), checks the website (`ALLOWED_ORIGINS`) and the key (`HELPER_KEY` secret), `?ping=1` for the Test button, then fetches `?url=` and returns the file with the CORS header. |
+| `sameText(a, b)` | Compares the key in constant time, so it can't be guessed by timing the answers. |
+| `hostAllowed(host, list)` | Optional `ALLOWED_HOSTS` list of book sites (sub-domains included). Empty = any site. |
+| Settings in Cloudflare | `HELPER_KEY` (secret, required), `ALLOWED_ORIGINS` (default your GitHub Pages site + PC server), `ALLOWED_HOSTS` (optional). |
 
 ## Card: Converter (`public/cards/converter/`) – private
 Everything runs in the browser. Files are read with the File API and never uploaded; the page's
@@ -250,8 +259,8 @@ old `.doc`, `.pptx`, HEIC photos and scanned-PDF text recognition (OCR) are not 
 * **Rule for card CSS:** use these variables, not fixed colours. Fixed colours are only fine for a card's accent and for white text on a coloured button. Quiz Trainer and Tech Table map their own colour names (`--ink`, `--card`, `--tt-green` …) to the variables and add darker right/wrong colours for dark mode.
 * The main page (welcome + card selection) always uses its light daylight look. The Library reader has its own reading themes (light/sepia/dark) under **Aa**.
 
-## FLOWCHART.md
-Diagrams (Mermaid, drawn by GitHub) of the whole system, every card, where data is saved and how it syncs, and the security rules. It has a version number and a change table – update it whenever functionality is added (steps at the bottom of the file).
+## Flowchart (private)
+The diagrams of how everything fits together are kept in your **private** repository: `card-hub-data/docs/FLOWCHART.md` (only you can see it). It has a version number and a change table – update it whenever functionality is added (steps at the bottom of that file).
 
 ## Template (`public/cards/_template/`)
 A minimal working card (`index.html`, `card.js`, `card.css`) with the security rules in its comments. It already loads `theme.js` – use the `--hub-*` colour variables in `card.css` so light/dark mode works. Copy it for every new card – see README "Add a new card".

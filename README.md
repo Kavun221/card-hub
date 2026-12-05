@@ -6,7 +6,7 @@ A personal website that works like a game menu:
 2. **Card select** – choose a card like choosing a character in a game (mouse, or arrow keys + Enter).
 3. **Visitor counter** at the bottom of the card-select screen.
 
-How everything fits together: **[FLOWCHART.md](FLOWCHART.md)** (diagrams of all cards, data and sync).
+How everything fits together: see the flowchart in your private `card-hub-data` repository (`docs/FLOWCHART.md`).
 Every card has a ☀️ light / 🌙 dark switch in its top bar.
 
 Every feature is a **card**. The current cards:

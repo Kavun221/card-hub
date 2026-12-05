@@ -13,11 +13,13 @@
  *
  *  Getting files from other websites
  *    A web page may only read another site's files if that site allows it (CORS).
- *    LIB.fetchFrom(url) first asks the site directly. If the site refuses and you use the
- *    site through your PC server (http://127.0.0.1:8080), it asks the server instead
- *    (server.js → /api/fetch), which can reach any site. On GitHub Pages / the iPhone app
- *    such a source then says: "download it on your PC" – and with "Keep a copy in my sync
- *    repository" ticked, the book reaches your phone from there.
+ *    LIB.fetchFrom(url) tries, in this order:
+ *      1. the site directly (works when the site allows it, e.g. OPDS servers with CORS)
+ *      2. your PC server (only when the page runs on http://127.0.0.1:8080) → /api/fetch
+ *      3. your online DOWNLOAD HELPER (a free Cloudflare Worker you set up once, see
+ *         tools/download-helper/README.md) → works on GitHub Pages and the iPhone app
+ *    The helper's address + key are set under Sources → Download helper. They sync to your
+ *    other devices through your private repository (so you type them only once).
  *
  *  Functions (window.LIB)
  *    LIB.DEFAULT_SOURCES           the built-in sources
@@ -25,6 +27,8 @@
  *    LIB.search(src, query, page)  → { items: [result], next }   result = { title, author, year, lang,
  *                                    cover, download: [{ url, type }], folder?: url }
  *    LIB.download(result)          → File (bytes + a file name), ready for LIB.importFile
+ *    LIB.helper() / LIB.setHelper({ url, key }) / LIB.testHelper()   the download helper
+ *    LIB.newHelperKey()            a new random key (32 random bytes, for HELPER_KEY)
  * ============================================================================
  */
 window.LIB = window.LIB || {};
@@ -52,6 +56,25 @@ window.LIB = window.LIB || {};
   LIB.sourceLogin = id => (HUB.store.get('libSourceLogins', {}) || {})[id] || null;
   LIB.setSourceLogin = (id, user, pass) => { const all = HUB.store.get('libSourceLogins', {}) || {}; if (user) all[id] = { user, pass }; else delete all[id]; HUB.store.set('libSourceLogins', all); };
 
+  /* ----------------------------- download helper ----------------------------- */
+  LIB.helper = () => { const h = HUB.store.get('libHelper', null); return h && h.url && h.key ? h : null; };
+  LIB.helperRecord = () => HUB.store.get('libHelper', null);                 // incl. "removed" record, for sync
+  LIB.setHelper = h => HUB.store.set('libHelper', Object.assign({ url: '', key: '' }, h, { updated: h && h.updated || Date.now() }));
+  LIB.newHelperKey = () => {
+    const b = crypto.getRandomValues(new Uint8Array(32));
+    return btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');   // 43 characters, URL-safe
+  };
+  const helperUrl = (h, extra) => h.url.replace(/\/+$/, '') + '/?' + extra;
+  LIB.testHelper = async (h = LIB.helper()) => {
+    if (!h) throw new Error('add the helper address and key first');
+    let res;
+    try { res = await fetch(helperUrl(h, 'ping=1'), { headers: { 'X-Helper-Key': h.key }, credentials: 'omit' }); }
+    catch { throw new Error('the helper could not be reached – check the address (https://….workers.dev)'); }
+    const text = await res.text();
+    if (!res.ok) throw new Error(text || ('the helper answered ' + res.status));
+    return 'the helper works';
+  };
+
   const viaServer = () => /^https?:$/.test(location.protocol) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 
   /** Get a URL from another site: directly if it allows it, otherwise through the PC server. */
@@ -72,11 +95,21 @@ window.LIB = window.LIB || {};
       if (headers.Authorization) h['X-Upstream-Authorization'] = headers.Authorization;
       res = await fetch('/api/fetch?url=' + encodeURIComponent(url), { headers: h });
     }
+    const helper = LIB.helper();
+    let viaHelper = false;
+    if (!res && helper) {
+      viaHelper = true;
+      const h = { 'X-Helper-Key': helper.key };
+      if (headers.Authorization) h['X-Upstream-Authorization'] = headers.Authorization;
+      try { res = await fetch(helperUrl(helper, 'url=' + encodeURIComponent(url)), { headers: h, credentials: 'omit', referrerPolicy: 'no-referrer' }); }
+      catch { throw new Error('your download helper could not be reached – check the address under Sources → Download helper'); }
+      if (res.status === 403 || res.status === 500) { const t = await res.text(); throw new Error('download helper: ' + t); }
+    }
     if (!res) {
-      const err = new Error('this source doesn’t let web pages download from it directly. Get the book on your PC (open the site through start-windows.bat) – tick “Keep a copy in my sync repository” and it reaches your phone too.');
+      const err = new Error('this source doesn’t let web pages download from it directly. Set up the free download helper once (Sources → Download helper) and it works here too – or get the book on your PC (start-windows.bat).');
       err.cors = true; throw err;
     }
-    if (viaPc && res.status === 502) throw new Error('could not reach the source – check your internet connection');
+    if ((viaPc || viaHelper) && res.status === 502) throw new Error('could not reach the source – check your internet connection');
     if (res.status === 401 || res.status === 403) throw new Error('the source asked for a login – add your username and password under Sources');
     if (!res.ok) throw new Error(`the source answered ${res.status}`);
     return binary ? res.blob() : res.text();

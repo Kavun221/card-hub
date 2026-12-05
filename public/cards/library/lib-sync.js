@@ -6,7 +6,8 @@
  *  What is synced (small, fast – works fine on mobile data)
  *    library/progress.json        every book's details + where you are (chapter/page),
  *                                 % read, finished, last read, manga direction, webtoon mode,
- *                                 and your list of sources (without passwords)
+ *                                 your list of sources (without passwords) and the
+ *                                 download helper's address + key
  *    library/covers/<id>.jpg      small cover pictures (~20 KB), so every device shows covers
  *  Optional, per book (“Keep a copy in my sync repository”, max 25 MB)
  *    library/books/<id>.<format>  the book file itself – then your phone can download it
@@ -39,10 +40,13 @@ window.LIB = window.LIB || {};
   const SYNCED = ['id', 'title', 'author', 'year', 'lang', 'format', 'kind', 'pages', 'size', 'percent', 'pos', 'finished', 'lastRead', 'dir', 'mode', 'inRepo', 'hasCover', 'added', 'source', 'updated', 'deleted'];
   const strip = b => { const o = {}; SYNCED.forEach(k => { if (b[k] !== undefined) o[k] = b[k]; }); return o; };
 
+  const newer = (a, b) => (!a ? b || null : !b ? a : (b.updated || 0) > (a.updated || 0) ? b : a);
   const merge = (remote, local) => ({
     app: 'Card Hub · Library',
     items: HUB.sync.mergeById(remote && remote.items, local.items),
-    sources: HUB.sync.mergeById(remote && remote.sources, local.sources)
+    sources: HUB.sync.mergeById(remote && remote.sources, local.sources),
+    // download helper address + key: the newest change wins (so you type it on one device only)
+    helper: newer(remote && remote.helper, local.helper)
   });
 
   let busy = false, again = false, soon = null;
@@ -57,7 +61,7 @@ window.LIB = window.LIB || {};
     try {
       const local = await LIB.allBooks();
       const byId = new Map(local.map(b => [b.id, b]));
-      const merged = await HUB.sync.update(FILE, merge, { items: local.map(strip), sources: LIB.allSourcesWithDeleted() }, 'Card Hub: library');
+      const merged = await HUB.sync.update(FILE, merge, { items: local.map(strip), sources: LIB.allSourcesWithDeleted(), helper: LIB.helperRecord() }, 'Card Hub: library');
 
       // 1) apply what other devices changed
       for (const item of merged.items) {
@@ -69,6 +73,7 @@ window.LIB = window.LIB || {};
         }
       }
       LIB.saveSources(merged.sources);
+      if (merged.helper && JSON.stringify(merged.helper) !== JSON.stringify(LIB.helperRecord())) { HUB.store.set('libHelper', merged.helper); changedHere = true; }
 
       // 2) covers: upload ours, download missing ones (a few per sync)
       let budget = 25;
