@@ -8,6 +8,9 @@
  *  play(id, level, { daily, saved })   the play screen: ‹ Back, timer, ⏸ Pause, ↻ New;
  *                      creates the "api" the game uses (see gm-core.js)
  *  showResult(...)     solved / score, "New best!", Play again
+ *  helpEl(game)        "How to play" (goal, how, tip, levels, score) – from the game's "help"
+ *  showHelp(game)      the same in a window (the ? button while playing)
+ *  aboutEl()           "How the games work": who makes the puzzles, how the Daily puzzle works
  *  An unfinished game is saved when you leave (and when the app is closed) – Continue it later.
  * ============================================================================
  */
@@ -26,9 +29,37 @@
   function stop() { if (current) { current.timer.stop(); if (current.inst && current.inst.destroy) current.inst.destroy(); current = null; } }
 
   /* --------------------------------- menu --------------------------------- */
+  /* ------------------------------ how to play ------------------------------ */
+  function helpEl(g, open) {
+    const h = g.help; if (!h) return el('span');
+    const d = el('details', 'gm-help'); d.open = !!open;
+    d.append(el('summary', '', '❓ How to play'));
+    d.append(el('p', 'gm-goal', h.goal));
+    const ul = el('ul'); h.how.forEach(t => ul.append(el('li', '', t))); d.append(ul);
+    const row = (label, text) => { const p = el('p'); p.append(el('b', '', label + ' '), document.createTextNode(text)); d.append(p); };
+    row('💡 Tip:', h.tip); row('📶 Levels:', h.levels); row('🏆 Score:', h.score);
+    return d;
+  }
+  function showHelp(g) {
+    const d = $('#result'), body = $('#resultBody'); body.textContent = '';
+    body.classList.add('left');
+    body.append(el('h2', '', `${g.icon} ${g.name}`), helpEl(g, true), btn('Close', 'btn primary', () => d.close()));
+    d.addEventListener('close', () => body.classList.remove('left'), { once: true });
+    d.showModal();
+  }
+  function aboutEl() {
+    const d = el('details', 'gm-help gm-about-box');
+    d.append(el('summary', '', 'ℹ️ How the games work'));
+    const p = t => d.append(el('p', '', t));
+    p('Every puzzle is made right here on your device by the card’s own code, the moment you press ▶ New game – nobody sends puzzles to you and no internet is needed. Sudoku, crosswords and word searches are built by small generators (a Sudoku is always checked to have exactly one solution).');
+    p('📅 Daily puzzle: the generator is started with today’s date as its “seed”. The same seed always gives exactly the same puzzle, so your PC and your phone make the identical Daily puzzle – without talking to each other. At midnight the date changes and there is a new Daily puzzle automatically. A ✓ shows that you solved today’s.');
+    p('You don’t need to pull or update anything from GitHub for new puzzles – there is an endless supply. GitHub only matters when the app itself gets new functions (a merged pull request publishes them automatically), and for GitHub Sync, which copies your results and best times between your devices.');
+    return d;
+  }
+
   function showMenu() {
     stop(); root.textContent = '';
-    root.append(el('p', 'muted', 'New puzzles every time – or the same Daily puzzle on all your devices.'));
+    root.append(el('p', 'muted', 'New puzzles every time – or the same Daily puzzle on all your devices.'), aboutEl());
     const grid = el('div', 'gm-tiles');
     GM.games.forEach(g => {
       const st = GM.stats(g.id);
@@ -47,6 +78,8 @@
     stop(); const g = game(id); root.textContent = '';
     root.append(btn('‹ All games', 'gm-back', showMenu));
     root.append(el('h1', 'gm-h', `${g.icon} ${g.name}`), el('p', 'muted', g.about));
+    // "How to play" – open the first time you look at a game, closed after you've played it
+    root.append(helpEl(g, !GM.stats(id).played));
     const sv = GM.savedGame(id);
     if (sv) {
       const lv = g.levels.find(l => l.id === sv.level);
@@ -97,7 +130,9 @@
     const time = el('span', 'gm-time', '0:00'), info = el('span', 'gm-info');
     const pauseBtn = btn('❚❚', 'gtool', () => togglePause());
     pauseBtn.title = 'Pause'; pauseBtn.setAttribute('aria-label', 'Pause');
-    bar.append(btn('‹', 'gm-back sm', () => showGame(id)), el('b', 'gm-bt', `${g.icon} ${g.name} · ${lv.name}${daily ? ' · Daily' : ''}`), info, time, pauseBtn,
+    const helpBtn = btn('?', 'gtool', () => { if (!current.done && veil.hidden) togglePause(); showHelp(g); });
+    helpBtn.title = 'How to play'; helpBtn.setAttribute('aria-label', 'How to play');
+    bar.append(btn('‹', 'gm-back sm', () => showGame(id)), el('b', 'gm-bt', `${g.icon} ${g.name} · ${lv.name}${daily ? ' · Daily' : ''}`), info, time, helpBtn, pauseBtn,
       btn('↻', 'gtool', () => { if (confirm('Start a new game?')) { GM.clearSaved(id); play(id, level, { daily: null }); } }));
     const box = el('div', 'gm-box'); const veil = el('div', 'gm-veil'); veil.hidden = true;
     veil.append(el('div', 'gm-paused', 'Paused'), btn('▶ Resume', 'btn primary', () => togglePause()));

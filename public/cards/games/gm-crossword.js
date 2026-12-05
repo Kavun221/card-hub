@@ -88,6 +88,13 @@
   GM.register({
     id: 'crossword', name: 'Crossword', icon: '✏️', score: 'time', levels: LEVELS,
     about: 'Fill in the words from the clues. A new grid every time.',
+    help: {
+      goal: 'Find the word for every clue and write it into the grid. Words cross each other, so one letter can help you with two words.',
+      how: ['Tap a square or a clue in the list – the clue is shown above the grid and the word is highlighted.', 'Type the letters; the cursor moves on by itself. Backspace goes back.', 'Tap the same square again to switch between Across (→) and Down (↓). Arrow keys also move.', 'The number in brackets is the word’s length, e.g. (5).', '✔ Check marks wrong letters red · Reveal letter / Reveal word show the answer if you are stuck.'],
+      tip: 'Start with the clues you know for sure – their letters give you a head start on the crossing words.',
+      levels: 'Easy 7 words (grid up to 9×9) · Medium 11 words (11×11) · Hard 15 words (13×13). Words and clues come from a built-in list of 150 words.',
+      score: 'Your time. The number of reveals is shown on the result.'
+    },
     build,
     start(box, { level, rng, saved }, api) {
       const lv = LEVELS.find(l => l.id === level) || LEVELS[0];

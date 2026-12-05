@@ -10,6 +10,13 @@
   GM.register({
     id: 'memory', name: 'Memory', icon: '🃏', score: 'time', levels: LEVELS,
     about: 'Turn two cards at a time and find every pair.',
+    help: {
+      goal: 'Every picture is on two cards. Find all the pairs.',
+      how: ['Tap a card to turn it, then tap a second card.', 'Same picture → the pair stays open (green). Different → both turn back after a moment.', 'Remember where you saw each picture!'],
+      tip: 'Turn cards in a fixed order (row by row) – that makes positions easier to remember.',
+      levels: 'Easy 6 pairs · Medium 8 · Hard 12 · Expert 18.',
+      score: 'Your time. Moves are shown on the result – a perfect game needs as many moves as there are pairs.'
+    },
     start(box, { level, rng, saved }, api) {
       const lv = LEVELS.find(l => l.id === level) || LEVELS[0];
       const s = saved || { deck: GM.shuffle(GM.shuffle(PICS, rng).slice(0, lv.pairs).flatMap(p => [p, p]), rng), matched: [], moves: 0 };

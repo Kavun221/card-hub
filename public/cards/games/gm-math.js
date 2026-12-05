@@ -23,6 +23,13 @@
   GM.register({
     id: 'math', name: 'Mental math', icon: '➗', score: 'points', levels: LEVELS,
     about: '60 seconds: answer as many sums as you can in your head.',
+    help: {
+      goal: 'Solve as many sums as you can in 60 seconds – in your head.',
+      how: ['Type the answer with the number buttons (or your keyboard).', 'A right answer is accepted at once – no need to press OK.', 'Press OK to give a wrong answer and move on; ⌫ deletes a digit.', 'The clock at the top counts down; it turns red in the last 10 seconds.'],
+      tip: 'Don’t get stuck – a quick guess and moving on gives more points than waiting.',
+      levels: 'Easy: + and − up to 20 · Medium: + − × up to 12×12 · Hard: + − × ÷ with bigger numbers. Answers are never negative and divisions always come out even.',
+      score: 'Points = right answers in 60 seconds. Higher is better.'
+    },
     start(box, { level, rng }, api) {
       let t = task(level, rng), typed = '', right = 0, wrong = 0, over = false;
       const wrap = el('div', 'mt');

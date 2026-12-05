@@ -42,6 +42,13 @@
   GM.register({
     id: 'wordsearch', name: 'Word search', icon: '🔍', score: 'time', levels: LEVELS,
     about: 'Find all hidden words – across, down, diagonal and (Hard) backwards.',
+    help: {
+      goal: 'All words in the list below the grid are hidden in the letters. Find them all.',
+      how: ['Drag your finger (or mouse) from the first to the last letter of a word.', 'Or tap the first letter, then tap the last letter.', 'A found word gets a colour and is crossed out in the list.', 'The theme (e.g. Animals) is shown at the top.'],
+      tip: 'Look for an unusual letter in the word (like Z, Q or X) and search for that first.',
+      levels: 'Easy 8×8, 6 words, only → and ↓ · Medium 10×10, 9 words, also diagonal · Hard 12×12, 12 words, all 8 directions – also backwards.',
+      score: 'Your time.'
+    },
     make,
     start(box, { level, rng, saved }, api) {
       const lv = LEVELS.find(l => l.id === level) || LEVELS[0];

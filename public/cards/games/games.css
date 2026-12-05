@@ -120,6 +120,17 @@ body { --accent: #7c5cf0; }
 .mt-key.ok { background: var(--accent); border-color: var(--accent); color: #fff; font-size: 18px; }
 .mt-key:active { transform: scale(.96); }
 
+/* how to play */
+.gm-help { background: var(--hub-panel); border: 1px solid var(--hub-line); border-radius: 12px; padding: 10px 14px; margin: 12px 0; }
+.gm-help summary { cursor: pointer; font-weight: 800; padding: 2px 0; }
+.gm-help p, .gm-help li { font-size: 14px; line-height: 1.5; }
+.gm-help ul { padding-left: 20px; margin: 6px 0; }
+.gm-goal { font-weight: 600; }
+.gm-about-box { margin-top: 4px; }
+#resultBody.left { text-align: left; }
+#resultBody.left .gm-help { border: 0; padding: 0; background: none; }
+#resultBody.left > .btn { display: block; margin: 12px auto 0; }
+
 /* result */
 .gm-result { border: 1px solid var(--hub-line); border-radius: 18px; background: var(--hub-panel); color: var(--hub-ink); padding: 24px; text-align: center; width: min(380px, 92vw); }
 .gm-result::backdrop { background: var(--hub-backdrop); }
