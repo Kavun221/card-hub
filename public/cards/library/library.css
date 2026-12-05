@@ -69,6 +69,26 @@ input, select { font: inherit; font-size: 16px; color: var(--hub-ink); backgroun
 .switch-row.inline { margin: -4px 0 14px; color: var(--hub-muted); }
 .fld { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-size: 13px; color: var(--hub-muted); }
 
+/* ------------------------------ series ------------------------------ */
+.tag.series { right: 6px; left: auto; top: auto; bottom: 10px; background: var(--accent); }
+.chlist { display: flex; flex-direction: column; border: 1px solid var(--hub-line); border-radius: 12px; overflow: hidden; margin: 6px 0 12px; max-height: 46vh; overflow-y: auto; }
+.chrow { display: flex; align-items: center; border-top: 1px solid var(--hub-line); }
+.chrow:first-child { border-top: 0; }
+.chrow.cur { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.ch-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; border: 0; background: none; color: var(--hub-ink); font: inherit; text-align: left; padding: 11px 12px; cursor: pointer; }
+.ch-open:hover { background: var(--hub-field); }
+.ch-mark { width: 16px; flex: none; color: var(--accent); font-weight: 800; }
+.chrow.read .ch-t { color: var(--hub-muted); }
+.ch-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.ch-m { flex: none; font-size: 12px; color: var(--hub-muted); }
+.ch-x { flex: none; border: 0; background: none; color: var(--hub-muted); font: inherit; font-size: 15px; width: 38px; height: 40px; cursor: pointer; }
+.ch-x:hover { color: var(--hub-ink); background: var(--hub-field); }
+/* reader: "Next chapter ▶" at the end of a chapter */
+.r-nextch { position: absolute; z-index: 4; left: 50%; bottom: 76px; transform: translateX(-50%); border: 0; border-radius: 24px; padding: 12px 22px;
+  background: var(--accent, #c9853b); color: #fff; font: 700 15px var(--hub-font); box-shadow: 0 8px 26px rgba(0,0,0,.35); cursor: pointer; max-width: calc(100% - 32px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.r-nextch[hidden] { display: none; }
+.rp-tocitem.cur { font-weight: 800; }
+
 /* ----------------------------- get books ----------------------------- */
 .rgrid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); margin-bottom: 14px; }
 .result { display: flex; gap: 12px; align-items: center; background: var(--hub-panel); border: 1px solid var(--hub-line); border-radius: 14px; padding: 10px; }

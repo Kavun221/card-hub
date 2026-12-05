@@ -4,6 +4,7 @@
     lib-store.js     where books are saved on THIS device (IndexedDB)       LIB.allBooks, putFile …
     lib-formats.js   opens EPUB / PDF / CBZ / TXT, reads title + cover      LIB.importFile …
     lib-reader.js    the reader (pages, webtoon scroll, manga right-to-left) LIB.reader.open
+    lib-series.js    series: all chapters of a comic/manga/book under one entry
     lib-sources.js   Get books + source extensions (Gutenberg, Archive, OPDS)
     lib-sync.js      progress/finished/sources sync through your private GitHub repo
     lib-app.js       this screen (load last)
@@ -44,7 +45,7 @@
     <section id="tabGet" hidden></section>
     <section id="tabSources" hidden></section>
     <div id="space" class="space"></div>
-    <input id="fileIn" type="file" multiple hidden accept=".epub,.pdf,.cbz,.zip,.txt,application/epub+zip,application/pdf,text/plain">
+    <input id="fileIn" type="file" multiple hidden accept=".epub,.pdf,.cbz,.zip,.txt,image/*,application/epub+zip,application/pdf,text/plain">
   </main>
 
   <!-- book details -->
@@ -84,6 +85,7 @@
   <script src="lib-store.js"></script>
   <script src="lib-formats.js"></script>
   <script src="lib-reader.js"></script>
+  <script src="lib-series.js"></script>
   <script src="lib-sources.js"></script>
   <script src="lib-sync.js"></script>
   <script src="lib-app.js"></script>

@@ -11,7 +11,10 @@
  *    drawShelf()        the cover grid + Continue reading
  *    coverEl(book)      a cover picture, or a generated cover with the title if there is none
  *    showBook(book)     the details sheet: Read / Continue, finished, keep a copy in sync,
- *                       edit details, remove from this device, remove everywhere
+ *                       edit details, add to a series, remove from this device / everywhere
+ *    showSeries(series) a SERIES page: all chapters in one list, continue, + Add chapters,
+ *                       read/unread, rename, remove, keep copies in sync (lib-series.js)
+ *    readChapter(series, i)  opens a chapter; the reader goes on to the next one
  *    readBook(book)     opens the reader and saves progress as you read (→ sync)
  *    importFiles(list)  import EPUB/PDF/CBZ/TXT files
  *    drawGet()          Get books tab;  addResult(r)  download + import one search result
@@ -28,6 +31,9 @@
 
   /* --------------------------------- shelves --------------------------------- */
   async function books() { return (await LIB.allBooks()).filter(b => !b.deleted); }
+  // "not on this device": a book without its file, or a series with a chapter missing here
+  const notHere = b => (LIB.isSeries(b) ? b.chapters.some(c => !c.hasFile) : !b.hasFile);
+  const matches = (b, k) => k === 'all' || (k === 'finished' ? b.finished : k === 'missing' ? notHere(b) : b.kind === k);
 
   async function coverEl(b) {
     const box = el('div', 'cover');
@@ -43,7 +49,8 @@
     }
     if (b.kind === 'comic') box.append(el('span', 'tag comic', 'COMIC'));
     if (b.finished) box.append(el('span', 'tag done', '✓'));
-    if (!b.hasFile) box.append(el('span', 'tag cloud', b.inRepo ? '☁ in sync' : '☁ not here'));
+    if (LIB.isSeries(b)) box.append(el('span', 'tag series', `${b.chapters.length} ch.`));
+    else if (!b.hasFile) box.append(el('span', 'tag cloud', b.inRepo ? '☁ in sync' : '☁ not here'));
     if (b.percent > 0 && !b.finished) { const bar = el('div', 'pbar'); const f = el('div'); f.style.width = Math.min(100, b.percent) + '%'; bar.append(f); box.append(bar); }
     return box;
   }
@@ -70,7 +77,7 @@
     const bar = el('div', 'toolbar');
     const chips = el('div', 'chips');
     [['all', 'All'], ['book', 'Books'], ['comic', 'Comics'], ['finished', 'Finished'], ['missing', 'Not on this device']].forEach(([k, label]) => {
-      const n = all.filter(b => k === 'all' || (k === 'finished' ? b.finished : k === 'missing' ? !b.hasFile : b.kind === k)).length;
+      const n = all.filter(b => matches(b, k)).length;
       const c = el('button', 'chip' + (filter === k ? ' on' : ''), `${label} ${n}`); c.type = 'button';
       c.onclick = () => { filter = k; HUB.store.set('libFilter', k); drawShelf(); };
       chips.append(c);
@@ -81,8 +88,9 @@
     [['recent', 'Recently read'], ['added', 'Recently added'], ['title', 'Title'], ['author', 'Author']].forEach(([k, t]) => so.append(new Option(t, k)));
     so.value = sort; so.onchange = () => { sort = so.value; HUB.store.set('libSort', sort); drawGrid(all); };
     const imp = el('button', 'btn primary', '+ Import files'); imp.type = 'button'; imp.onclick = () => $('#fileIn').click();
+    const ser = el('button', 'btn', '+ New series'); ser.type = 'button'; ser.onclick = newSeries;
     bar.append(chips, el('div', 'tb-right'));
-    bar.lastChild.append(search, so, imp);
+    bar.lastChild.append(search, so, ser, imp);
     v.append(bar);
     if (HUB.sync.isOn()) {      // the same choice as on Get books: send new books to the sync repo so the phone gets them
       const keep = el('label', 'switch-row inline'); const kc = el('input'); kc.type = 'checkbox'; kc.checked = HUB.store.get('libKeepRepo', true);
@@ -98,7 +106,7 @@
   async function drawGrid(all) {
     const grid = $('#grid'); if (!grid) return;
     const q = query.trim().toLowerCase();
-    let list = all.filter(b => filter === 'all' || (filter === 'finished' ? b.finished : filter === 'missing' ? !b.hasFile : b.kind === filter))
+    let list = all.filter(b => matches(b, filter))
       .filter(b => !q || `${b.title} ${b.author}`.toLowerCase().includes(q));
     const by = { recent: (a, c) => (c.lastRead || c.added || 0) - (a.lastRead || a.added || 0), added: (a, c) => (c.added || 0) - (a.added || 0),
       title: (a, c) => String(a.title).localeCompare(String(c.title)), author: (a, c) => String(a.author).localeCompare(String(c.author)) }[sort];
@@ -117,6 +125,7 @@
   /* ------------------------------ book details ------------------------------- */
   async function showBook(b) {
     b = (await LIB.getBook(b.id)) || b;
+    if (LIB.isSeries(b)) return showSeries(b);
     const d = $('#sheet'); const body = $('#sheetBody'); body.textContent = '';
     const top = el('div', 'sh-top');
     top.append(await coverEl(b));
@@ -147,9 +156,123 @@
     const more = el('div', 'sh-more');
     const small = (text, fn, danger) => { const x = el('button', 'link' + (danger ? ' danger' : ''), text); x.type = 'button'; x.onclick = fn; more.append(x); };
     small('Edit details', () => editBook(b));
+    if (b.hasFile) small('Add to a series (as a chapter)…', () => pickSeries(b));
     if (b.hasFile) small('Save a copy of the file', async () => { const f = await LIB.getFile(b.id); const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = `${(b.title || 'book').replace(/[\\/:*?"<>|]+/g, ' ')}.${b.format}`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
     if (b.hasFile) small('Remove from this device (keep progress)', async () => { if (!confirm('Remove the file from this device? Your progress stays, and you can download or import it again.')) return; await LIB.delFile(b.id); b.hasFile = false; await LIB.putBook(b); d.close(); refresh(); });
     small('Remove from my library everywhere', async () => { if (!confirm(`Remove “${b.title}” from your library on ALL your devices? Progress is deleted too.`)) return; await LIB.forgetEverywhere(b); d.close(); refresh(); }, true);
+    body.append(more);
+    if (!d.open) d.showModal();
+  }
+
+  /* ---------------------------------- series --------------------------------- */
+  const keepRepoDefault = () => HUB.sync.isOn() && HUB.store.get('libKeepRepo', true);
+  // a hidden file picker for chapters (PDF, CBZ, EPUB, TXT or page pictures)
+  function pickChapterFiles(onFiles) {
+    const inp = document.createElement('input');
+    inp.type = 'file'; inp.multiple = true;
+    inp.accept = '.pdf,.cbz,.zip,.epub,.txt,image/*,application/pdf,application/epub+zip';
+    inp.onchange = () => { if (inp.files.length) onFiles([...inp.files]); };
+    inp.click();
+  }
+  async function newSeries() {
+    const name = prompt('Name of the series (e.g. the comic or manga title)');
+    if (!name || !name.trim()) return;
+    const s = await LIB.newSeries(name.trim(), 'comic');
+    LIB.syncSoon(); refresh(); showSeries(s);
+    HUB.toast('Series created – press “+ Add chapters”');
+  }
+  async function addChaptersTo(series, files) {
+    await LIB.keepStorage();
+    try {
+      const r = await LIB.addChapters(series, files, { inRepo: keepRepoDefault(), onStep: (i, n, name) => HUB.toast(`Adding ${i}/${n}: ${name}`) });
+      HUB.toast(r.added ? `${r.added} chapter${r.added > 1 ? 's' : ''} added` + (r.attached ? `, ${r.attached} already there` : '') : `${r.attached} chapter file${r.attached > 1 ? 's' : ''} now on this device`);
+      LIB.syncSoon(); refresh(); showSeries(r.series);
+    } catch (e) { HUB.toast('⚠ ' + e.message); }
+  }
+  async function pickSeries(book) {
+    const all = (await books()).filter(LIB.isSeries);
+    const body = $('#sheetBody'); body.textContent = '';
+    body.append(el('h2', '', 'Add to a series'), el('p', 'muted small', `“${book.title}” becomes a chapter of the series, with its reading progress. It no longer shows as a separate book.`));
+    const sel = el('select'); all.forEach(x => sel.append(new Option(x.title, x.id))); sel.append(new Option('+ New series…', '__new'));
+    const l = el('label', 'fld'); l.append(el('span', '', 'Series'), sel); body.append(l);
+    const ok = el('button', 'btn primary', 'Add'); ok.type = 'button';
+    ok.onclick = async () => {
+      let target = all.find(x => x.id === sel.value);
+      if (!target) { const n = prompt('Name of the new series', book.title.replace(/[\s._-]*(chapter|ch|kap)?[\s._-]*\d+(\.\d+)?$/i, '').trim() || book.title); if (!n) return; target = await LIB.newSeries(n.trim(), book.kind); }
+      ok.disabled = true;
+      try { const s2 = await LIB.moveBookToSeries(book, target); LIB.syncSoon(); refresh(); showSeries(s2); }
+      catch (e) { HUB.toast('⚠ ' + e.message); ok.disabled = false; }
+    };
+    const cancel = el('button', 'btn', 'Cancel'); cancel.type = 'button'; cancel.onclick = () => showBook(book);
+    const r = el('div', 'sh-acts'); r.append(ok, cancel); body.append(r);
+  }
+
+  /** The series page: every chapter in one list. */
+  async function showSeries(sr) {
+    sr = (await LIB.getBook(sr.id)) || sr;
+    const d = $('#sheet'); const body = $('#sheetBody'); body.textContent = '';
+    const chs = sr.chapters, read = chs.filter(c => c.read).length;
+    const curIdx = sr.pos ? chs.findIndex(c => c.id === sr.pos.ch) : -1;
+    const top = el('div', 'sh-top'); top.append(await coverEl(sr));
+    const info = el('div', 'sh-info');
+    info.append(el('h2', '', sr.title || 'Untitled'), el('div', 'muted', [sr.author, sr.kind === 'comic' ? 'Comic / manga series' : 'Book series'].filter(Boolean).join(' · ')),
+      el('div', 'muted small', `${chs.length} chapter${chs.length === 1 ? '' : 's'} · ${read} read`));
+    if (sr.percent > 0) { const p = el('div', 'sh-prog'); const bar = el('div', 'pbar big'); const f = el('div'); f.style.width = Math.min(100, sr.percent) + '%'; bar.append(f); p.append(bar, el('span', '', sr.finished ? 'Finished ✓' : Math.round(sr.percent) + '%')); info.append(p); }
+    top.append(info); body.append(top);
+
+    const acts = el('div', 'sh-acts');
+    const btn = (text, cls, fn) => { const x = el('button', 'btn ' + (cls || ''), text); x.type = 'button'; x.onclick = fn; acts.append(x); return x; };
+    // continue = the chapter you were in, otherwise the first unread one
+    const nextUnread = chs.findIndex((c, k) => k > curIdx && !c.read);
+    const startIdx = curIdx >= 0 && !chs[curIdx].read ? curIdx : nextUnread >= 0 ? nextUnread : Math.max(0, chs.findIndex(c => !c.read));
+    if (chs.length) btn((curIdx >= 0 ? 'Continue: ' : 'Start: ') + (chs[startIdx] ? chs[startIdx].title : ''), 'primary big', () => { d.close(); readChapter(sr, startIdx); });
+    btn('+ Add chapters', chs.length ? '' : 'primary big', () => pickChapterFiles(files => addChaptersTo(sr, files)));
+    if (chs.length) btn(read === chs.length ? 'Mark all unread' : 'Mark all read ✓', '', async () => {
+      const all = read !== chs.length; chs.forEach(c => { c.read = all; }); sr.finished = all; if (!all) sr.pos = null;
+      sr.percent = all ? 100 : 0; sr.updated = Date.now(); await LIB.putBook(sr); LIB.syncSoon(); showSeries(sr); refresh();
+    });
+    body.append(acts);
+    body.append(el('p', 'muted small', 'Add chapter files you downloaded: PDF, CBZ, EPUB – or select all page pictures of one chapter (JPG/PNG/WEBP) and they become one chapter. Chapters are sorted by the number in the file name.'));
+
+    // the chapter list
+    const list = el('div', 'chlist');
+    chs.forEach((c, i) => {
+      const row = el('div', 'chrow' + (i === curIdx ? ' cur' : '') + (c.read ? ' read' : ''));
+      const open = el('button', 'ch-open'); open.type = 'button';
+      open.append(el('span', 'ch-mark', i === curIdx ? '▶' : c.read ? '✓' : ''), el('span', 'ch-t', c.title), el('span', 'ch-m', c.hasFile ? `${c.format.toUpperCase()} · ${c.pages || '?'} p.` : c.inRepo && HUB.sync.isOn() ? '☁ in sync' : '☁ not here'));
+      open.onclick = async () => {
+        if (c.hasFile) { d.close(); readChapter(sr, i); return; }
+        if (c.inRepo && HUB.sync.isOn()) { HUB.toast('Downloading…'); try { await LIB.fetchChapterFromSync(sr, c); d.close(); readChapter(sr, i); } catch (e) { HUB.toast(e.message); } return; }
+        HUB.toast('This chapter is on another device – add the same file here with “+ Add chapters”');
+      };
+      const mk = (t, title, fn) => { const b = el('button', 'ch-x', t); b.type = 'button'; b.title = title; b.setAttribute('aria-label', title); b.onclick = fn; return b; };
+      const save = async () => { sr.percent = LIB.seriesProgress(sr); sr.finished = chs.length > 0 && chs.every(x => x.read); sr.updated = Date.now(); await LIB.putBook(sr); LIB.syncSoon(); showSeries(sr); refresh(); };
+      row.append(open,
+        mk(c.read ? '↺' : '✓', c.read ? 'Mark as unread' : 'Mark as read', () => { c.read = !c.read; save(); }),
+        mk('✎', 'Rename', () => { const t = prompt('Chapter name', c.title); if (t && t.trim()) { c.title = t.trim().slice(0, 120); const n = LIB.chapterNum(t); if (n !== null) c.num = n; save(); } }),
+        mk('✕', 'Remove chapter', async () => { if (!confirm(`Remove “${c.title}” from this series on all your devices?`)) return; await LIB.removeChapter(sr, c.id); LIB.syncSoon(); showSeries(sr); refresh(); }));
+      list.append(row);
+    });
+    if (!chs.length) list.append(el('p', 'muted', 'No chapters yet.'));
+    body.append(list);
+
+    if (HUB.sync.isOn() && chs.length) {
+      const l = el('label', 'switch-row'); const c = el('input'); c.type = 'checkbox';
+      const small = chs.filter(x => (x.size || 0) <= LIB.REPO_MAX);
+      c.checked = small.length > 0 && small.every(x => x.inRepo);
+      l.append(c, el('span', '', `Keep copies of the chapters in my sync repository (each ≤ ${LIB.fmtSize(LIB.REPO_MAX)}), so my other devices can download them`));
+      c.onchange = async () => { small.forEach(x => { x.inRepo = c.checked; }); sr.updated = Date.now(); await LIB.putBook(sr); LIB.syncSoon(); HUB.toast(c.checked ? 'Copies upload in a moment' : 'Copies will be removed from the repository'); };
+      body.append(l);
+    }
+    const more = el('div', 'sh-more');
+    const link = (text, fn, danger) => { const x = el('button', 'link' + (danger ? ' danger' : ''), text); x.type = 'button'; x.onclick = fn; more.append(x); };
+    link('Edit details', () => editBook(sr));
+    if (chs.some(c => c.hasFile)) link('Remove chapter files from this device (keep progress)', async () => {
+      if (!confirm('Remove all chapter files from this device? Progress stays; download or add them again later.')) return;
+      for (const c of chs) { if (c.hasFile) { await LIB.delFile(c.id); c.hasFile = false; c.fileSynced = false; } }
+      await LIB.putBook(sr); showSeries(sr); refresh();
+    });
+    link('Remove this series everywhere', async () => { if (!confirm(`Remove the series “${sr.title}” and all its chapters from ALL your devices?`)) return; await LIB.forgetEverywhere(sr); d.close(); refresh(); }, true);
     body.append(more);
     if (!d.open) d.showModal();
   }
@@ -165,6 +288,35 @@
     save.onclick = async () => { inputs.forEach(i => { b[i.dataset.k] = i.value.trim().slice(0, 200); }); b.kind = kind.value; b.updated = Date.now(); await LIB.putBook(b); LIB.syncSoon(); refresh(); showBook(b); };
     const cancel = el('button', 'btn', 'Cancel'); cancel.type = 'button'; cancel.onclick = () => showBook(b);
     const r = el('div', 'sh-acts'); r.append(save, cancel); body.append(r);
+  }
+
+  /* --------------------------- reading a series chapter ----------------------- */
+  async function readChapter(sr, i) {
+    await LIB.reader.flush();                                  // save the chapter we leave (marks it read)
+    sr = (await LIB.getBook(sr.id)) || sr;
+    const c = sr.chapters[i];
+    if (!c) return;
+    const blob = c.hasFile ? await LIB.getFile(c.id) : null;
+    if (!blob) { HUB.toast(`${c.title} is not on this device`); if (!LIB.reader.isOpen()) showSeries(sr); return; }
+    const pos = sr.pos && sr.pos.ch === c.id ? sr.pos.pos : null;
+    // the reader gets the chapter like a book; dir/mode belong to the whole series
+    const asBook = { id: c.id, title: `${sr.title} · ${c.title}`, format: c.format, kind: sr.kind, pos, dir: sr.dir, mode: sr.mode };
+    LIB.reader.open(asBook, blob, {
+      chapters: { list: sr.chapters.map(x => ({ title: x.title, read: x.read })), index: i, onPick: j => readChapter(sr, j) },
+      onProgress: async st => {
+        const cur = (await LIB.getBook(sr.id)) || sr;
+        const ch = cur.chapters.find(x => x.id === c.id); if (!ch) return;
+        if (st.atEnd) ch.read = true;
+        cur.pos = { ch: c.id, pos: st.pos };
+        cur.percent = LIB.seriesProgress(cur, c.id, st.atEnd ? 100 : st.percent);
+        cur.finished = cur.chapters.every(x => x.read);
+        cur.lastRead = Date.now(); cur.updated = Date.now();
+        await LIB.putBook(cur); Object.assign(sr, cur);
+        LIB.syncSoon();
+      },
+      onChangeBookSettings: async chg => { const cur = (await LIB.getBook(sr.id)) || sr; Object.assign(cur, chg, { updated: Date.now() }); await LIB.putBook(cur); Object.assign(sr, cur); LIB.syncSoon(); },
+      onClose: () => { refresh(); LIB.syncNow(); }
+    });
   }
 
   /* ---------------------------------- reading -------------------------------- */
@@ -186,7 +338,7 @@
 
   /* ---------------------------------- import --------------------------------- */
   async function importFiles(list, hints) {
-    const files = [...list];
+    const files = await LIB.groupImports(list);          // selected page pictures become ONE comic (CBZ)
     if (!files.length) return 0;
     await LIB.keepStorage();
     let ok = 0;

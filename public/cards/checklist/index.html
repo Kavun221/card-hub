@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!--
+  Checklists card – Trello-style boards with lists, cards and checklists.
+    cl-data.js   boards / lists / cards, saved on this device (CL.*)
+    cl-sync.js   sync with your private repo (checklist/boards.json)
+    cl-app.js    the screen (load last)
+-->
+<html lang="en" data-root="../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Checklists</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Card Hub">
+  <meta name="theme-color" content="#080a18">
+  <script src="../../assets/theme.js"></script>
+  <link rel="stylesheet" href="../../assets/common.css">
+  <link rel="stylesheet" href="checklist.css">
+</head>
+<body class="dark">
+  <main class="cl">
+    <div class="cl-top"><h1>✅ Checklists</h1><span id="syncSlot"></span></div>
+    <nav id="boards" class="boards" aria-label="Boards"></nav>
+    <div id="boardTools" class="btools"></div>
+    <div id="board" class="board"></div>
+  </main>
+
+  <dialog id="cardDlg" class="cdlg">
+    <button id="cardClose" class="dx" type="button" aria-label="Close">✕</button>
+    <div id="cardBody"></div>
+  </dialog>
+
+  <script src="../../assets/site-config.js"></script>
+  <script src="../../assets/cards-registry.js"></script>
+  <script src="../../assets/common.js"></script>
+  <script src="../../assets/sync.js"></script>
+  <script src="cl-data.js"></script>
+  <script src="cl-sync.js"></script>
+  <script src="cl-app.js"></script>
+</body>
+</html>

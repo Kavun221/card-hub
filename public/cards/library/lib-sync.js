@@ -9,6 +9,9 @@
  *                                 your list of sources (without passwords) and the
  *                                 download helper's address + key
  *    library/covers/<id>.jpg      small cover pictures (~20 KB), so every device shows covers
+ *  Series (lib-series.js) sync like books: their chapter list, which chapters are read and
+ *  the place in the current chapter travel in progress.json. Chapter copies (if kept) are
+ *  library/books/ch-<fingerprint>.<format>, one file per chapter (each max 25 MB).
  *  Optional, per book (“Keep a copy in my sync repository”, max 25 MB)
  *    library/books/<id>.<format>  the book file itself – then your phone can download it
  *                                 from your repository without the PC. Meant for small books
@@ -25,6 +28,7 @@
  *  Functions (window.LIB)
  *    LIB.syncNow() / LIB.syncSoon()
  *    LIB.fetchFromSync(book)   download the book file from your repository (if a copy is kept)
+ *    LIB.fetchChapterFromSync(series, chapter)   the same for one chapter of a series
  *    LIB.forgetEverywhere(book) remove the book from all devices and from the repository
  *    LIB.REPO_MAX              25 MB – largest book copy kept in the repository
  * ============================================================================
@@ -37,8 +41,12 @@ window.LIB = window.LIB || {};
   const bookPath = b => `library/books/${b.id}.${b.format}`;
   LIB.REPO_MAX = 25 * 1048576;
   // fields that travel between devices (everything else stays on the device)
-  const SYNCED = ['id', 'title', 'author', 'year', 'lang', 'format', 'kind', 'pages', 'size', 'percent', 'pos', 'finished', 'lastRead', 'dir', 'mode', 'inRepo', 'hasCover', 'added', 'source', 'updated', 'deleted'];
-  const strip = b => { const o = {}; SYNCED.forEach(k => { if (b[k] !== undefined) o[k] = b[k]; }); return o; };
+  const SYNCED = ['id', 'title', 'author', 'year', 'lang', 'format', 'kind', 'pages', 'size', 'percent', 'pos', 'finished', 'lastRead', 'dir', 'mode', 'inRepo', 'hasCover', 'added', 'source', 'updated', 'deleted', 'chapters'];
+  // per chapter: everything except what only describes THIS device
+  const stripChapter = c => { const o = Object.assign({}, c); delete o.hasFile; delete o.fileSynced; return o; };
+  const strip = b => { const o = {}; SYNCED.forEach(k => { if (b[k] !== undefined) o[k] = b[k]; }); if (o.chapters) o.chapters = o.chapters.map(stripChapter); return o; };
+  const chapterPath = c => `library/books/${c.id}.${c.format}`;
+  const MIME = { epub: 'application/epub+zip', pdf: 'application/pdf', cbz: 'application/vnd.comicbook+zip', txt: 'text/plain' };
 
   const newer = (a, b) => (!a ? b || null : !b ? a : (b.updated || 0) > (a.updated || 0) ? b : a);
   const merge = (remote, local) => ({
@@ -68,7 +76,15 @@ window.LIB = window.LIB || {};
         const mine = byId.get(item.id);
         if (item.deleted) { if (mine && !mine.deleted) { await LIB.removeBook(item.id); changedHere = true; } continue; }
         if (!mine || (item.updated || 0) > (mine.updated || 0)) {
-          await LIB.putBook(Object.assign({ hasFile: false }, mine || {}, item));
+          const next = Object.assign({ hasFile: false }, mine || {}, item);
+          if (item.chapters) {
+            // keep this device's "file is here" per chapter; delete files of chapters removed elsewhere
+            const old = new Map(((mine && mine.chapters) || []).map(c => [c.id, c]));
+            next.chapters = item.chapters.map(c => Object.assign({}, c, { hasFile: !!(old.get(c.id) || {}).hasFile, fileSynced: !!(old.get(c.id) || {}).fileSynced }));
+            for (const [id, c] of old) if (!item.chapters.some(x => x.id === id) && c.hasFile) await LIB.delFile(id);
+            next.hasFile = true;
+          }
+          await LIB.putBook(next);
           changedHere = true;
         }
       }
@@ -91,6 +107,7 @@ window.LIB = window.LIB || {};
 
       // 3) book copies kept in the repository ("Keep a copy in my sync repository")
       for (const b of await LIB.allBooks()) {
+        if (LIB.isSeries && LIB.isSeries(b)) { await syncChapterCopies(b); continue; }
         if (b.inRepo && b.hasFile && !b.fileSynced && b.size <= LIB.REPO_MAX) {
           const f = await LIB.getFile(b.id);
           if (f) { HUB.sync.status('library', 'syncing', 'uploading ' + b.title); await HUB.sync.writeBytes(bookPath(b), new Uint8Array(await f.arrayBuffer()), `Card Hub: book copy “${String(b.title).slice(0, 40)}”`); b.fileSynced = true; await LIB.putBook(b); }
@@ -107,6 +124,33 @@ window.LIB = window.LIB || {};
     }
   };
 
+  /** Upload kept chapter copies, remove copies that are no longer wanted. */
+  async function syncChapterCopies(sr) {
+    let dirty = false;
+    for (const c of sr.chapters || []) {
+      if (c.inRepo && c.hasFile && !c.fileSynced && (c.size || 0) <= LIB.REPO_MAX) {
+        const f = await LIB.getFile(c.id);
+        if (f) { HUB.sync.status('library', 'syncing', `uploading ${sr.title} · ${c.title}`); await HUB.sync.writeBytes(chapterPath(c), new Uint8Array(await f.arrayBuffer()), `Card Hub: chapter copy “${String(sr.title).slice(0, 30)} · ${c.title}”`); c.fileSynced = true; dirty = true; }
+      }
+      if (!c.inRepo && c.fileSynced) { await HUB.sync.remove(chapterPath(c), 'Card Hub: remove chapter copy'); c.fileSynced = false; dirty = true; }
+    }
+    for (const id of sr.removedChapters || []) {             // chapters removed on this device
+      for (const ext of ['pdf', 'cbz', 'epub', 'txt']) { try { await HUB.sync.remove(`library/books/${id}.${ext}`); } catch { /* not there */ } }
+    }
+    if ((sr.removedChapters || []).length) { sr.removedChapters = []; dirty = true; }
+    if (dirty) await LIB.putBook(sr);                         // device-only flags: no "updated" change
+  }
+
+  LIB.fetchChapterFromSync = async (sr, c) => {
+    const bytes = await HUB.sync.readBytes(chapterPath(c));
+    if (!bytes) throw new Error('no copy of this chapter in your sync repository yet – open the Library on the device that has it, so it can upload');
+    await LIB.putFile(c.id, new Blob([bytes], { type: MIME[c.format] }));
+    const cur = (await LIB.getBook(sr.id)) || sr;
+    const ch = cur.chapters.find(x => x.id === c.id);
+    if (ch) { ch.hasFile = true; ch.fileSynced = true; }
+    await LIB.putBook(cur); Object.assign(sr, cur);
+  };
+
   LIB.fetchFromSync = async b => {
     const bytes = await HUB.sync.readBytes(bookPath(b));
     if (!bytes) throw new Error('no copy of this book in your sync repository yet – open the Library on the device that has it, so it can upload');
@@ -117,10 +161,15 @@ window.LIB = window.LIB || {};
   };
 
   LIB.forgetEverywhere = async b => {
+    for (const c of b.chapters || []) await LIB.delFile(c.id);          // a series: all its chapter files
     await LIB.removeBook(b.id);
     await LIB.putBook({ id: b.id, deleted: true, updated: Date.now() });   // tombstone for the other devices
     if (HUB.sync.isOn()) {
-      try { await HUB.sync.remove(coverPath(b.id)); if (b.inRepo || b.fileSynced) await HUB.sync.remove(bookPath(b)); } catch { /* tidy-up can wait */ }
+      try {
+        await HUB.sync.remove(coverPath(b.id));
+        if (b.inRepo || b.fileSynced) await HUB.sync.remove(bookPath(b));
+        for (const c of b.chapters || []) if (c.inRepo || c.fileSynced) await HUB.sync.remove(chapterPath(c));
+      } catch { /* tidy-up can wait */ }
     }
     LIB.syncSoon();
   };
