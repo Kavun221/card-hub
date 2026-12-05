@@ -55,7 +55,7 @@ window.QT = window.QT || {};
     for (const q of idx) atts[q.id] = await QT.getAttempts(q.id);
 
     const imp = el('div', 'panel');
-    imp.innerHTML = '<h2>Add a quiz</h2><div class="drop" tabindex="0" role="button"><b>Click to choose a quiz file</b> or drop it here<br><span class="small">Use “⬇ Export quiz (JSON)” in Quiz Collector. Importing the same quiz again updates it and keeps your history.</span></div>';
+    imp.innerHTML = '<h2>Add a quiz</h2><div class="drop" tabindex="0" role="button"><b>Click to choose quiz files</b> – one or several at once – or drop them here<br><span class="small">Use “⬇ Export quiz (JSON)” in Quiz Collector. Each quiz gets its own place in the list. Importing a quiz with the same title again asks whether to replace it (your history is kept) or keep both.</span></div>';
     const drop = imp.querySelector('.drop');
     drop.onclick = () => $('#file').click();
     drop.onkeydown = e => { if (e.key === 'Enter') $('#file').click(); };
