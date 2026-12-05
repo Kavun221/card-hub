@@ -151,20 +151,21 @@ window.HUB_CARDS = [
     name: 'Library',
     icon: '📚',
     tagline: 'Your offline books, comics & manga',
-    description: 'Your own book library that works offline: EPUB, PDF, TXT and comics/manga (CBZ). Books are saved on the device you use, a comfortable reader with page turning, themes and text size, webtoon scrolling and right-to-left manga. Get free books from Project Gutenberg, Internet Archive or any OPDS catalog you add as a source. Your place in every book, what you finished and your sources sync between PC and iPhone with GitHub Sync.',
+    description: 'Your own book library that works offline: EPUB, PDF, TXT and comics/manga (CBZ, or page pictures). Series keep all chapters of a comic or manga under one entry, and the reader goes on to the next chapter. Books are saved on the device you use, a comfortable reader with page turning, themes and text size, webtoon scrolling and right-to-left manga. Get free books from Project Gutenberg, Internet Archive or any OPDS catalog you add as a source. Your place in every book, what you finished and your sources sync between PC and iPhone with GitHub Sync.',
     howTo: [
       'Tap “+ Import files” and choose EPUB, PDF, CBZ or TXT files – or find free books under “Get books”.',
       'Tap a cover → Read. Tap the left/right side (or swipe) to turn pages, the middle to hide the bars, “Aa” for settings.',
       'Comics: “Aa” → Webtoon (scroll) or Pages, and Right-to-left for manga.',
+      'Comic or manga in chapters? “+ New series” → “+ Add chapters” (PDF, CBZ, EPUB or the page pictures). All chapters stay under one entry.',
       'With GitHub Sync on, your progress follows you. Tick “Keep a copy in my sync repository” to get small books on your phone too.'
     ],
     status: 'ready',
     path: 'cards/library/index.html',
     category: 'Reading',
-    version: '1.0',
+    version: '1.1',
     added: '2026-12-05',
     accent: '#c9853b',
-    files: ['cards/library/index.html', 'lib-store.js', 'lib-formats.js', 'lib-reader.js', 'lib-sources.js', 'lib-sync.js', 'lib-app.js', 'library.css', 'assets/sync.js', 'server/server.js (/api/fetch)']
+    files: ['cards/library/index.html', 'lib-store.js', 'lib-formats.js', 'lib-reader.js', 'lib-series.js', 'lib-sources.js', 'lib-sync.js', 'lib-app.js', 'library.css', 'assets/sync.js', 'server/server.js (/api/fetch)']
   },
   { id: 'slot-6', name: 'Coming soon', icon: '🔒', tagline: 'Will come soon', description: 'A future card.', howTo: [], status: 'soon', path: '', category: 'Future', version: '–', added: '', accent: '#59607a', files: [] },
   { id: 'slot-7', name: 'Coming soon', icon: '🔒', tagline: 'Will come soon', description: 'A future card.', howTo: [], status: 'soon', path: '', category: 'Future', version: '–', added: '', accent: '#59607a', files: [] }

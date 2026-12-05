@@ -21,7 +21,11 @@
  *                 "webtoon" = all pages under each other, scroll down. Pictures are
  *                 loaded only around the current page, to save memory on the phone.
  *
- *  LIB.reader.open(book, blob, { onProgress, onClose, onChangeBookSettings })
+ *  LIB.reader.open(book, blob, { onProgress, onClose, onChangeBookSettings, chapters? })
+ *    chapters (only for a SERIES – see lib-series.js): { list: [{ title, read }], index, onPick(i) }
+ *      → the ☰ panel lists all chapters, and at the end of a chapter a "Next chapter ▶"
+ *        button appears (pressing next once more also goes on). open() may be called again
+ *        while the reader is open: it then swaps in the new chapter.
  *    onProgress({ pos, percent, atEnd }) is called (at most every 0.6 s) after each move –
  *    lib-app.js saves it and syncs it, which is how the phone knows where you stopped.
  *  Reading settings (theme, text size, font, line spacing, margins) are kept per device
@@ -242,11 +246,30 @@ table{max-width:100%;font-size:.9em;}`;
     $('#rPct').textContent = Math.round(s.percent) + '%';
     $('#rSlider').value = String(Math.round(s.percent * 10));
     clearTimeout(progressTimer);
-    progressTimer = setTimeout(() => opts.onProgress(Object.assign({}, s, { atEnd: s.atEnd || !!hitEnd })), 600);
-    if (hitEnd) HUB.toast('The end 🎉 – marked as finished');
+    pending = Object.assign({}, s, { atEnd: s.atEnd || !!hitEnd });
+    progressTimer = setTimeout(() => { const p = pending; pending = null; if (p) opts.onProgress(p); }, 600);
+    if (hitEnd) {
+      const c = opts.chapters;
+      if (c && c.index < c.list.length - 1) showNextChapter();       // series: offer the next chapter
+      else HUB.toast(c ? 'Last chapter done 🎉 – marked as finished' : 'The end 🎉 – marked as finished');
+    }
   }
+  /* "Next chapter ▶" button at the end of a chapter (series). A second "next" press also goes on. */
+  function showNextChapter() {
+    const c = opts.chapters;
+    let b = $('#rNextCh');
+    if (b && !b.hidden) { if (Date.now() - lastNextPress < 400) { b.hidden = true; c.onPick(c.index + 1); } return; }   // only a real "next" press goes on (not scrolling)
+    if (!b) { b = el('button', 'r-nextch'); b.id = 'rNextCh'; b.type = 'button'; $('.r-stage').append(b); }
+    b.textContent = 'Next chapter ▶  ' + (c.list[c.index + 1].title || '');
+    b.hidden = false;
+    b.onclick = () => { b.hidden = true; c.onPick(c.index + 1); };
+  }
+  const hideNextChapter = () => { const b = $('#rNextCh'); if (b) b.hidden = true; };
   const isRtl = () => engine && engine.kind === 'comic' && book.dir === 'rtl';
-  const goForward = () => engine && engine.next();
+  let lastNextPress = 0, pending = null;
+  /** Save the last position right now (used before switching chapter, so "read" is never lost). */
+  async function flush() { clearTimeout(progressTimer); const p = pending; pending = null; if (p && opts) await opts.onProgress(p); }
+  const goForward = () => { lastNextPress = Date.now(); return engine && engine.next(); };
   const goBack = () => engine && engine.prev();
   const tapLeft = () => (isRtl() ? goForward() : goBack());
   const tapRight = () => (isRtl() ? goBack() : goForward());
@@ -285,7 +308,17 @@ table{max-width:100%;font-size:.9em;}`;
   /** The ☰ panel: chapters (EPUB) or a page jump. */
   function showToc() {
     const p = $('#rPanel'); p.textContent = ''; p.hidden = false;
-    const head = el('div', 'rp-head'); head.append(el('b', '', engine.kind === 'text' ? 'Contents' : 'Go to page')); const x = el('button', 'rp-x', '✕'); x.onclick = () => { p.hidden = true; }; head.append(x); p.append(head);
+    const head = el('div', 'rp-head'); head.append(el('b', '', opts.chapters ? 'Chapters' : engine.kind === 'text' ? 'Contents' : 'Go to page')); const x = el('button', 'rp-x', '✕'); x.onclick = () => { p.hidden = true; }; head.append(x); p.append(head);
+    if (opts.chapters) {                                       // series: every chapter, current one marked
+      const c = opts.chapters, list = el('div', 'rp-toc');
+      c.list.forEach((ch, i) => {
+        const b = el('button', 'rp-tocitem' + (i === c.index ? ' cur' : ''), (i === c.index ? '▶ ' : ch.read ? '✓ ' : '') + (ch.title || 'Chapter ' + (i + 1)));
+        b.type = 'button'; b.onclick = () => { p.hidden = true; if (i !== c.index) c.onPick(i); };
+        list.append(b);
+      });
+      p.append(list);
+      p.append(el('div', 'rp-label', engine.kind === 'text' ? 'In this chapter' : 'Go to page'));
+    }
     const toc = engine.toc ? engine.toc() : [];
     if (toc.length) {
       const list = el('div', 'rp-toc');
@@ -330,6 +363,8 @@ table{max-width:100%;font-size:.9em;}`;
   const onResize = () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => engine && engine.relayout(), 250); };
 
   async function open(b, blob, options) {
+    if (engine) { await flush(); engine.close(); engine = null; }   // switching chapter in a series
+    hideNextChapter();
     opts = options; book = b;
     const r = $('#reader');
     r.hidden = false; r.classList.remove('chrome-hidden'); chromeHidden = false;
@@ -338,7 +373,7 @@ table{max-width:100%;font-size:.9em;}`;
     $('#rPanel').hidden = true;
     $('#rView').textContent = '';
     applyTheme();
-    $('#rToc').hidden = b.format === 'cbz';
+    $('#rToc').hidden = b.format === 'cbz' && !options.chapters;
     try {
       if (b.format === 'epub') {
         const e = await LIB.openEpub(blob);
@@ -373,11 +408,13 @@ table{max-width:100%;font-size:.9em;}`;
   function close() {
     clearTimeout(progressTimer);
     if (engine) {
-      const s = engine.state();
+      const s = Object.assign(engine.state(), pending && pending.atEnd ? { atEnd: true } : {});
+      pending = null;
       opts.onProgress(s);                                     // save the exact place right away
       engine.close();
     }
     engine = null;
+    hideNextChapter();
     $('#reader').hidden = true;
     document.body.classList.remove('reading');
     if (opts && opts.onClose) opts.onClose();
@@ -397,5 +434,5 @@ table{max-width:100%;font-size:.9em;}`;
     document.addEventListener('visibilitychange', () => { if (document.hidden && engine) opts.onProgress(engine.state()); });
   });
 
-  LIB.reader = { open, close, isOpen: () => !!engine };
+  LIB.reader = { open, close, flush, isOpen: () => !!engine };
 })(window.LIB);

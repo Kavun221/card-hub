@@ -179,17 +179,28 @@ window.LIB = window.LIB || {};
    * Import one file: returns the saved book record. hints = details we already know
    * (from a download source), they win over what is inside the file when filled in.
    */
-  LIB.importFile = async (file, hints = {}) => {
+  /**
+   * LIB.prepareFile(file) – read one file: check the format, fingerprint it, read title/cover.
+   * Used by importFile (a book) and by lib-series.js (a chapter). → { id, format, blob, info }
+   */
+  const MIME = { epub: 'application/epub+zip', pdf: 'application/pdf', cbz: 'application/vnd.comicbook+zip', txt: 'text/plain' };
+  LIB.MIME = MIME;
+  LIB.prepareFile = async file => {
     if (file.size > 2 * 1073741824) throw new Error(`${file.name} is bigger than 2 GB`);
     const buf = await file.arrayBuffer();
     const bytes = new Uint8Array(buf);
     const format = LIB.detect(bytes, file.name);
     if (format === 'cbr') throw new Error(`${file.name} is a CBR (RAR) comic – convert it to CBZ first (e.g. with Calibre)`);
-    if (!['epub', 'pdf', 'cbz', 'txt'].includes(format)) throw new Error(`${file.name}: unknown format – use EPUB, PDF, CBZ or TXT`);
+    if (!['epub', 'pdf', 'cbz', 'txt'].includes(format)) throw new Error(`${file.name}: unknown format – use EPUB, PDF, CBZ, TXT or pictures`);
     const id = await LIB.fingerprint(buf);
-    const blob = new Blob([buf], { type: { epub: 'application/epub+zip', pdf: 'application/pdf', cbz: 'application/vnd.comicbook+zip', txt: 'text/plain' }[format] });
+    const blob = new Blob([buf], { type: MIME[format] });
+    const info = await LIB.readInfo(Object.assign(blob, { name: file.name }), format);
+    return { id, format, blob, info };
+  };
+
+  LIB.importFile = async (file, hints = {}) => {
+    const { id, format, blob, info } = await LIB.prepareFile(file);
     const existing = await LIB.getBook(id);
-    const info = await LIB.readInfo(blob.size ? Object.assign(blob, { name: file.name }) : file, format);
     const now = Date.now();
     const book = Object.assign({
       id, format, kind: format === 'cbz' ? 'comic' : 'book', added: now, percent: 0, pos: null, finished: false, lastRead: 0,
