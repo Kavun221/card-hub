@@ -11,6 +11,10 @@
  *    quiz:<id>      the full quiz (questions, options, answers…)
  *    att:<id>       list of attempts (results) for that quiz
  *    set:<id>       the start settings you last used for that quiz (range, shuffle…)
+ *    reset:<id>     when "Reset history" was pressed (older results are not synced back)
+ *    deleted        { quizId: time } – deleted quizzes, so the delete reaches other devices
+ *  Every change sets a time stamp (index entry .updated / .attUpdated) and asks
+ *  qt-sync.js to sync a moment later (QT.syncSoon).
  *
  *  Functions (all on the global object QT)
  *    QT.db.get(key) / QT.db.set(key, value) / QT.db.del(key)   low-level read/write/delete
@@ -76,6 +80,32 @@ window.QT = window.QT || {};
     const list = (await QT.db.get('att:' + id)) || [];
     list.push(attempt);
     await QT.db.set('att:' + id, list);
+    await QT.touchResults(id);
+  };
+
+  /** Results or settings of a quiz changed: stamp the time, so the sync knows to merge them. */
+  QT.touchResults = async id => {
+    const idx = await QT.getIndex();
+    const e = idx.find(x => x.id === id);
+    if (e) { e.attUpdated = Date.now(); await QT.db.set('index', idx); }
+    if (QT.syncSoon) QT.syncSoon();
+  };
+
+  /** "Reset history": delete the results here and remember when, so other devices drop them too. */
+  QT.resetAttempts = async id => {
+    await QT.db.del('att:' + id);
+    await QT.db.set('reset:' + id, Date.now());
+    await QT.touchResults(id);
+  };
+
+  /** Delete a quiz everywhere: remove it here and leave a "deleted at" note for the other devices. */
+  QT.deleteQuiz = async id => {
+    for (const k of ['quiz:', 'att:', 'set:', 'reset:']) await QT.db.del(k + id);
+    await QT.db.set('index', (await QT.getIndex()).filter(x => x.id !== id));
+    const del = (await QT.db.get('deleted')) || {};
+    del[id] = Date.now();
+    await QT.db.set('deleted', del);
+    if (QT.syncSoon) QT.syncSoon();
   };
 
   /** Default start settings: the whole quiz, in order. */
@@ -85,5 +115,10 @@ window.QT = window.QT || {};
     s.to = HUB.clamp(Number(s.to) || total, s.from, total);
     return s;
   };
-  QT.saveSettings = (id, s) => QT.db.set('set:' + id, s);
+  QT.saveSettings = async (id, s) => {
+    const old = (await QT.db.get('set:' + id)) || {};
+    const same = ['from', 'to', 'shuffleQ', 'shuffleA', 'instant', 'pass'].every(k => old[k] === s[k]);
+    await QT.db.set('set:' + id, Object.assign({}, s, { updated: same ? old.updated || 0 : Date.now() }));
+    if (!same) await QT.touchResults(id);
+  };
 })(window.QT);

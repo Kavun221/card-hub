@@ -13,6 +13,8 @@ Every feature is a **card**. The current cards:
 | **Quiz Trainer** | Practise quizzes exported from Quiz Collector: pick a question range, shuffle, track progress | `public/cards/quiz-trainer/` |
 | **Tech Table** | Spreadsheet of all cards with links and ⓘ info | `public/cards/tech-table/` |
 | **About Me** | Your profile page (edit `about-content.js`) | `public/cards/about-me/` |
+| **Study Timer** ⏱️ | Time your study with your own categories; charts and a summary dataset | `public/cards/timer/` |
+| **GitHub Sync** ☁️ | Same quizzes and study times on PC and iPhone, through a private repository | `public/cards/sync/` |
 | **Converter** 🔒 | Private: Word → PDF, WEBP → JPG, PDF merge/split, Excel/CSV and more – all in the browser | `public/cards/converter/` |
 | Coming soon ×3 | Locked slots for future cards | – |
 

@@ -103,4 +103,16 @@ window.HUB = window.HUB || {};
     document.body.prepend(bar);
     return card;
   };
+
+  /**
+   * App mode (iPhone "Add to Home Screen" / installable app): register the service worker
+   * (public/sw.js) so the site opens offline. Only on https or this PC (browsers require it).
+   */
+  HUB.isApp = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register(HUB.root() + 'sw.js').catch(() => { /* app mode unavailable – the site still works */ });
+    });
+  }
+  if (HUB.isApp()) document.documentElement.classList.add('app-mode');
 })(window.HUB);

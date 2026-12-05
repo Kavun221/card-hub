@@ -71,7 +71,11 @@ window.QT = window.QT || {};
       const S = QT.session;
       if (S && !S.finished && Object.keys(S.ans).length) { e.preventDefault(); e.returnValue = ''; }
     });
+    $('#syncSlot').append(HUB.sync.badge('quiz-trainer', QT.syncNow));
+    window.addEventListener('online', () => QT.syncNow());
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) QT.syncNow(); });
     QT.route();
+    QT.syncNow();
   }
 
   boot();

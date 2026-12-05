@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<!--
+  Study Timer card.
+    timer-data.js    data, sync and statistics (TM.*)
+    timer-charts.js  the SVG charts
+    timer.js         the screen (load last)
+  Syncs through assets/sync.js when GitHub Sync is set up.
+-->
+<html lang="en" data-root="../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Study Timer</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Card Hub">
+  <meta name="theme-color" content="#080a18">
+  <link rel="stylesheet" href="../../assets/common.css">
+  <link rel="stylesheet" href="timer.css">
+</head>
+<body class="dark">
+  <main class="tm">
+    <div class="tm-top"><h1>⏱️ Study Timer</h1><span id="syncSlot"></span></div>
+
+    <div class="tm-grid">
+      <section class="panel timer-panel" id="timerBox" aria-live="polite"></section>
+      <section class="panel" id="catBox"></section>
+    </div>
+
+    <section class="panel">
+      <div class="sum-head">
+        <h2>Summary</h2>
+        <div class="range" role="group" aria-label="Period">
+          <button type="button" data-r="today">Today</button><button type="button" data-r="7">7 days</button><button type="button" data-r="30">30 days</button><button type="button" data-r="365">12 months</button><button type="button" data-r="all">All</button>
+        </div>
+      </div>
+      <div class="tiles" id="tiles"></div>
+      <h3 id="barTitle">Study time per day</h3>
+      <div id="legend" class="legend"></div>
+      <div id="barChart" class="chart"></div>
+      <h3>Time per category</h3>
+      <div id="catChart"></div>
+      <h3>Summary dataset</h3>
+      <div class="table-wrap"><table id="dataset" class="dataset"></table></div>
+    </section>
+
+    <section class="panel">
+      <div class="sum-head">
+        <h2>Sessions</h2>
+        <div class="row"><button id="addSess" class="btn" type="button">+ Add by hand</button><button id="csv" class="btn" type="button">⬇ Export CSV</button></div>
+      </div>
+      <div id="sessions"></div>
+    </section>
+  </main>
+
+  <dialog id="editDlg" class="dlg">
+    <div class="dlg-body">
+      <h2 id="eTitle">Edit session</h2>
+      <label class="fld"><span>Category</span><select id="eCat"></select></label>
+      <div class="row2">
+        <label class="fld"><span>Date</span><input id="eDate" type="date"></label>
+        <label class="fld"><span>Start</span><input id="eTime" type="time"></label>
+      </div>
+      <div class="row2">
+        <label class="fld"><span>Hours</span><input id="eH" type="number" min="0" max="24" inputmode="numeric"></label>
+        <label class="fld"><span>Minutes</span><input id="eM" type="number" min="0" max="59" inputmode="numeric"></label>
+      </div>
+      <label class="fld"><span>Note</span><input id="eNote" maxlength="200"></label>
+      <div id="eMsg" class="emsg"></div>
+      <div class="row end"><button id="eCancel" class="btn" type="button">Cancel</button><button id="eSave" class="btn primary" type="button">Save</button></div>
+    </div>
+  </dialog>
+
+  <script src="../../assets/site-config.js"></script>
+  <script src="../../assets/cards-registry.js"></script>
+  <script src="../../assets/common.js"></script>
+  <script src="../../assets/sync.js"></script>
+  <script src="timer-data.js"></script>
+  <script src="timer-charts.js"></script>
+  <script src="timer.js"></script>
+</body>
+</html>

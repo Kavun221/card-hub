@@ -68,13 +68,15 @@ window.QT = window.QT || {};
         const entry = { id: quiz.id, title: quiz.title, subtitle: quiz.subtitle, count: quiz.questions.length, added: old ? old.added : Date.now(), updated: Date.now() };
         await QT.db.set('quiz:' + quiz.id, quiz);
         await QT.db.set('index', old ? idx.map(x => (x.id === quiz.id ? entry : x)) : [...idx, entry]);
+        const del = (await QT.db.get('deleted')) || {};
+        if (del[quiz.id]) { delete del[quiz.id]; await QT.db.set('deleted', del); }   // importing again un-deletes it
         HUB.toast(old ? `Updated “${quiz.title}” – your history is kept` : `Added “${quiz.title}” (${quiz.questions.length} questions)`);
         added++;
       } catch (e) {
         HUB.toast(`${f.name}: not a quiz file (${e.message})`);
       }
     }
-    if (added) QT.route();
+    if (added) { QT.route(); if (QT.syncSoon) QT.syncSoon(); }
   };
 
   QT.backupAll = async () => {

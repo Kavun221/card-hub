@@ -1,0 +1,88 @@
+/*
+ * ============================================================================
+ *  sw.js – the service worker: makes Card Hub work as an app (offline too).
+ * ============================================================================
+ *  A service worker is a small script the browser keeps next to the site. It sits
+ *  between the pages and the network and can answer from a local cache. That is
+ *  what lets the iPhone "Add to Home Screen" app open without a connection.
+ *
+ *  Rules
+ *    - Pages (HTML): network first, so you always get the newest version when
+ *      online; the cached copy is used when offline.
+ *    - Scripts, styles, icons: answered from the cache at once and refreshed in the
+ *      background ("stale-while-revalidate").
+ *    - NEVER cached / never touched: the private Converter card, the login (/auth/),
+ *      the server API (/api/) and everything on other domains (GitHub sync goes
+ *      straight to api.github.com). So nothing private is ever stored offline.
+ *
+ *  Updating: change VERSION below when you change many files at once – old caches
+ *  are deleted automatically. (Normal edits show up anyway thanks to the rules above.)
+ * ============================================================================
+ */
+'use strict';
+
+const VERSION = 'card-hub-v2';
+
+// Files saved on install so the app works offline right away (paths relative to this file)
+const CORE = [
+  './', 'index.html', 'manifest.webmanifest',
+  'assets/common.css', 'assets/main.css', 'assets/common.js', 'assets/main.js', 'assets/site-config.js',
+  'assets/cards-registry.js', 'assets/visitor-counter.js', 'assets/sync.js', 'assets/favicon.svg',
+  'assets/icons/apple-touch-icon.png', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png',
+  'cards/quiz-trainer/index.html', 'cards/quiz-trainer/quiz-trainer.css', 'cards/quiz-trainer/qt-storage.js',
+  'cards/quiz-trainer/qt-charts.js', 'cards/quiz-trainer/qt-import.js', 'cards/quiz-trainer/qt-library.js',
+  'cards/quiz-trainer/qt-play.js', 'cards/quiz-trainer/qt-sync.js', 'cards/quiz-trainer/qt-app.js',
+  'cards/timer/index.html', 'cards/timer/timer.css', 'cards/timer/timer-data.js', 'cards/timer/timer-charts.js', 'cards/timer/timer.js',
+  'cards/sync/index.html', 'cards/sync/sync-card.css', 'cards/sync/sync-card.js',
+  'cards/tech-table/index.html', 'cards/tech-table/tech-table.css', 'cards/tech-table/tech-table.js',
+  'cards/about-me/index.html', 'cards/about-me/about-me.css', 'cards/about-me/about-me.js', 'cards/about-me/about-content.js'
+];
+
+// Paths that must always go to the network and never be stored
+const NEVER = [/\/cards\/converter\//i, /\/auth\//, /\/api\//];
+
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(VERSION)
+      .then(cache => Promise.all(CORE.map(p => cache.add(new Request(p, { cache: 'reload' })).catch(() => null))))   // one missing file must not break install
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('card-hub-') && k !== VERSION).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET') return;                               // only reads are cached
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;                // other domains (GitHub API): untouched
+  if (NEVER.some(rx => rx.test(url.pathname))) return;            // private / login / API: untouched
+
+  const isPage = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
+  if (isPage) {
+    // network first, cache as fallback (offline)
+    event.respondWith(
+      fetch(req).then(res => {
+        if (res.ok && res.type === 'basic' && !res.redirected) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
+        return res;
+      }).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('index.html')))
+    );
+    return;
+  }
+  // stale-while-revalidate for scripts, styles, images
+  event.respondWith(
+    caches.open(VERSION).then(cache => cache.match(req).then(cached => {
+      const fresh = fetch(req).then(res => {
+        if (res.ok && res.type === 'basic') cache.put(req, res.clone());
+        return res;
+      }).catch(() => cached);
+      return cached || fresh;
+    }))
+  );
+});

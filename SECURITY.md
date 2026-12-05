@@ -12,6 +12,22 @@
 `data/` (visitor count **and `auth.json`, your password hash**), every `.json` except `package.json`
 (exported quizzes and backups are third-party content), `.env` / key files, editor and OS files.
 
+## GitHub Sync (token)
+* Data goes to a **private** repository you own (`card-hub-data`). `HUB.sync.test` refuses a public one.
+* The token is a **fine-grained** token limited to that one repository with only *Contents: Read and write*.
+  It is typed in on each device and kept **only in that browser/app** (localStorage) – never in the code,
+  never in any repository.
+* Requests go only to `https://api.github.com` – the only extra address allowed by the Content-Security-Policy
+  (`connect-src 'self' https://api.github.com`). The private Converter page still allows no outside connections.
+* Lost a device? Delete the token on GitHub (Settings → Developer settings → Fine-grained tokens) – it stops
+  working everywhere at once – then make a new one. “Forget on this device” removes it from one device.
+* Give the token an expiry date (e.g. 1 year); the Sync card tells you when it no longer works.
+* Quiz files contain third-party content: keep `card-hub-data` private.
+
+## App mode (service worker)
+* The service worker only caches public files of this site. The Converter, `/auth/`, `/api/` and all
+  other domains are never cached, so nothing private is stored for offline use.
+
 ## Password for private cards (Converter)
 * The password is **never** in the code, in GitHub or in the browser. `node server/set-password.js`
   saves only a **salted scrypt hash** in `data/auth.json` on your PC (file permission: owner only).
