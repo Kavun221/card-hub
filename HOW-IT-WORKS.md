@@ -61,6 +61,8 @@ A web server built only from Node's own modules.
 | `readVisits()` / `writeVisits()` | Read/save `data/visits.json`. Writing goes to a temp file first, then rename (no half-written file). |
 | `tooMany(ip)` | Flood protection: max 20 counted visits per IP per minute. |
 | `handleVisits()` | `GET /api/visits` → `{count}`. `POST /api/visits` (must have header `X-Requested-With: card-hub`) → count + 1. |
+| `handleFetch()` | `GET /api/fetch?url=…` for the Library: fetches a book/catalog from a site that doesn't allow web pages to download from it. Only http(s), only with the header `X-Requested-With: card-hub`, only from this PC (127.0.0.1), max 5 redirects / 300 MB / 90 s, no cookies. |
+| `LIBRARY_CSP` | The Library pages get a slightly wider CSP: they may connect to and show images from https sites (book search + covers). Scripts are still only from this site. |
 | `serveFile()` | Serves files from `public/` only. Refuses hidden files (`.git`, `.env`) and `../` path tricks. A folder serves its `index.html`. Private folders (see auth.js) redirect to the login unless you are logged in – checked on the real file path in lower case, so `/CARDS/Converter/` can't sneak past on Windows. |
 
 ## server/auth.js and server/set-password.js (password for private cards)
@@ -184,6 +186,34 @@ Saved attempt fields: `at, right, wrong, skipped, unscored, pct, secs, from, to,
 | `timer-data.js` | The data object `{ categories, sessions, running }` (localStorage `hub:timerData`, GitHub `timer/timer.json`). `TM.start/stop` (the running timer stores its **start time**, so it keeps counting when the app is closed and can be stopped on another device) · `TM.addCategory/renameCategory/deleteCategory` (each category keeps a fixed colour slot) · `TM.saveSession/deleteSession` (tombstones) · `TM.merge` (newest wins per item; a running timer already saved as a session elsewhere is stopped) · `TM.syncNow/syncSoon` · `TM.stats(range)` (totals, per category, buckets per day/week/month, daily average, longest, best day, streak – calendar-safe on daylight-saving days) · `TM.fmt/clock`. |
 | `timer-charts.js` | `TM.barChart` (stacked bars per period, 2px gaps, rounded tops, hover tooltip) and `TM.catChart` (time per category with value + share written out). Colour-blind-safe palette in fixed order; built with DOM calls, no innerHTML. |
 | `timer.js` | The screen: `drawTimer`, `drawCategories`, `drawSummary` (tiles + charts + the summary dataset table), `drawSessions`, `editSession` (add/edit by hand), `exportCsv` (sessions + summary, `;`-separated for Norwegian Excel). Syncs on open, when the app comes back to the screen, when online again and after changes; never redraws an input you are typing in. |
+
+## Card: Library (`public/cards/library/`)
+Your own book, comic and manga library. Each file has one job:
+
+| File | What it holds |
+|---|---|
+| `lib-store.js` | Where things are saved **on this device**: IndexedDB database `card-hub-library` with three stores – `books` (details + progress), `files` (the book files), `covers` (small JPEGs). `LIB.allBooks/getBook/putBook`, `getFile/putFile/delFile`, `getCover/putCover`, `removeBook`. `LIB.fingerprint(bytes)` = the first 24 hex characters of the file's SHA-256 → the book's **id**, so the same file gets the same id on every device (that is how progress finds its book). `LIB.space()` (used/available), `LIB.keepStorage()` (asks the browser to never clear it), `LIB.fmtSize`. |
+| `lib-formats.js` | Opens the formats. `LIB.detect` (EPUB/PDF/CBZ/TXT from the first bytes; CBR/RAR is refused with a tip to convert to CBZ) · `LIB.openEpub` (container.xml → OPF → spine, table of contents, title/author/year/language, cover) · `LIB.openComic` (images in the zip, natural sort: 2 before 10) · `LIB.openPdf` (pdf.js, scripts off) · `LIB.readInfo` (details + cover thumbnail) · `LIB.importFile(file, hints)` → saves file, cover and book record. Zips that unpack to more than 1.5 GB are refused. |
+| `lib-reader.js` | `LIB.reader.open(book, file, { onProgress, onClose, onChangeBookSettings })`. Three engines: **TextEngine** (EPUB/TXT – a chapter in a sandboxed frame, laid out in CSS columns so one column = one page; position saved as chapter + fraction, so it lands on the same spot on a phone and a PC even though page numbers differ), **PdfEngine** (one page on a canvas, zoom ×1–×3), **ComicEngine** (Pages or Webtoon scroll, right-to-left for manga, pictures loaded only when near, old ones freed to save phone memory). Tap left/right or swipe to turn, tap the middle to hide the bars, arrow keys/space on a PC, slider to jump. **Aa** = theme (light/sepia/dark), text size, font, line spacing, margins (saved per device in `hub:libReader`). |
+| `lib-sources.js` | **Get books** and **source extensions**. A source = `{ id, name, type, url, enabled }`; types: `gutendex` (Project Gutenberg search), `archive` (Internet Archive), `opds` (any OPDS catalog: Standard Ebooks, Calibre-Web, Kavita, Komga, COPS…). `LIB.search(source, text, page)`, `LIB.download(result)`, `LIB.fetchFrom(url)` (direct, or through the PC server's `/api/fetch` when the site doesn't allow it). Logins for a source: `LIB.setSourceLogin` – kept only on this device (`hub:libSourceLogins`), sent only over https. |
+| `lib-sync.js` | `LIB.syncNow/syncSoon` – see "Where your books are saved" below. `LIB.fetchFromSync(book)` downloads a kept copy from your repository; `LIB.forgetEverywhere(book)` removes a book from all devices. |
+| `lib-app.js` | The screen: tabs (My library / Get books / Sources), `drawShelf` (Continue reading row, filters, search, sort, cover grid), `coverEl` (real cover or a generated one with the title), `showBook` (details sheet), `editBook`, `readBook` (opens the reader and saves progress → sync), `importFiles`, `drawGet`, `drawSources`, `testSource`, `drawSpace`. |
+| `vendor/` | JSZip and pdf.js (same pinned copies as the Converter, licences in `vendor/licenses/`). |
+
+**Add a new source type** (a new "extension"): write a function `mytype(src, query, page)` in `lib-sources.js` that returns `{ items: [{ title, author, cover, download: [{ url, type: 'epub' }] }], next }`, add it to `LIB.search`, and add a default entry to `LIB.DEFAULT_SOURCES`. Most sites already offer OPDS – then you only paste the address under Sources, no code.
+
+### Where your books are saved
+| What | Where | Synced? |
+|---|---|---|
+| Book files (EPUB, PDF, CBZ, TXT) | **On each device**, inside the browser/app (IndexedDB). Works fully offline. On iPhone add Card Hub to the Home Screen and tap "Keep it permanently", so iOS doesn't clear it. | Only if you tick **Keep a copy in my sync repository** (books up to 25 MB) → `library/books/<id>.<format>` in your private `card-hub-data` repo. The other device then shows "☁ Download from my sync". |
+| Progress: chapter/page, % read, finished, last read, manga direction, webtoon mode, title/author edits | On each device + `library/progress.json` in `card-hub-data` | ✅ Yes – newest change wins, so you continue on the phone where you stopped on the PC. |
+| Covers | On each device + `library/covers/<id>.jpg` (~20 KB each) | ✅ Yes |
+| Your source list | On each device + inside `library/progress.json` | ✅ Yes (without passwords) |
+| Source logins, reader look (text size, theme), which books are downloaded where | This device only | ❌ No |
+
+Big comics (over 25 MB): copy the file to the phone (Files app, iCloud Drive, OneDrive) and import it there – it gets the same id from its fingerprint, so your progress is picked up automatically. GitHub warns above 50 MB and refuses files over 100 MB, and a private repository should stay under ~1 GB – that is why the limit is 25 MB.
+
+**On GitHub Pages / the iPhone app** there is no PC server, so sources that don't allow web pages to download from them (many sites, including Gutenberg's own download links) answer "get it on your PC". Search on your PC (through `start-windows.bat`), keep the copy in sync, and it reaches the phone.
 
 ## Card: Converter (`public/cards/converter/`) – private
 Everything runs in the browser. Files are read with the File API and never uploaded; the page's
