@@ -56,6 +56,22 @@
 * SVG pictures are drawn as images, so scripts inside them never run.
 * CSV exports can neutralise cells starting with `= + - @` (Excel formula injection).
 
+## Library safety
+* **Book code never runs.** EPUB chapters are shown in an `<iframe sandbox>` without `allow-scripts`;
+  scripts, forms, frames and objects are also removed from each chapter before it is shown.
+  PDFs open with pdf.js scripting and eval off. Comics are only pictures.
+* Book text and titles are put on the page with `textContent` (never as HTML).
+* Zip bombs: EPUB/CBZ files that unpack to more than 1.5 GB are refused.
+* The Library page's CSP allows `connect-src https:` and `img-src https:` – needed to search
+  book sources and show their covers. Scripts are still only allowed from this site.
+* Source logins (username/password for an OPDS catalog) stay on the device where you type them,
+  are never synced to GitHub and are only sent over https.
+* Book copies in your sync repository go only to your **private** repository (public ones are refused).
+* `/api/fetch` (PC server): GET only, http(s) only, header `X-Requested-With: card-hub`, only from
+  127.0.0.1, size/time/redirect limits, no cookies – so it can't be used by other websites or other computers.
+* No downloader or extension for scanlation/pirate sites is included; sources are public-domain
+  libraries and OPDS catalogs you choose (for example your own Calibre/Kavita/Komga server).
+
 ## Browser side
 * **Content-Security-Policy** on every page (meta tag) and from the server (header): scripts only
   from this site, no inline scripts, no plugins, no other domains, no form posts, no framing.

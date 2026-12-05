@@ -24,6 +24,8 @@
  *    read(path)                        -> { data, sha }   (data null if the file doesn't exist)
  *    write(path, data, sha, msg)       -> new sha; throws { conflict: true } if someone changed it meanwhile
  *    update(path, merge, local)        read → merge(remote, local) → write, retried on conflict
+ *    readBytes(path) / writeBytes(path, bytes, msg)   binary files (Library covers and book copies)
+ *    remove(path)                      delete a file (ignored if it is already gone)
  *    mergeById(a, b)                   merge two lists of { id, updated, deleted? } items
  *    status(card, state, text)         remembers the last result per card (shown in the Sync card)
  *    onStatus(fn)                      get told when the status changes (for the ☁ badge)
@@ -142,6 +144,41 @@ window.HUB = window.HUB || {};
       catch (e) { if (!e.conflict) throw e; await new Promise(r => setTimeout(r, 400 + Math.random() * 600)); }
     }
     throw new Error('GitHub copy kept changing – try again');
+  };
+
+  /* ------------------------------ binary files ----------------------------- */
+  const bytesToB64 = bytes => {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  };
+  /** Read a binary file → Uint8Array, or null if it doesn't exist. */
+  sync.readBytes = async (path, s = sync.settings()) => {
+    const res = await call(pathUrl(s, path), s, { headers: { Accept: 'application/vnd.github.raw+json' } });
+    if (res.status === 404) return null;
+    if (!res.ok) throw await httpError(res, 'Reading ' + path);
+    return new Uint8Array(await res.arrayBuffer());
+  };
+  /** Write a binary file (creates or replaces it). */
+  sync.writeBytes = async (path, bytes, message, s = sync.settings()) => {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const meta = await call(pathUrl(s, path), s);
+      const sha = meta.ok ? (await meta.json()).sha : null;
+      const res = await call(pathUrl(s, path), s, { method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.assign({ message: message || 'Card Hub sync', content: bytesToB64(bytes) }, sha ? { sha } : {})) });
+      if (res.ok) return;
+      if (res.status !== 409) throw await httpError(res, 'Saving ' + path);
+    }
+    throw new Error('GitHub copy kept changing – try again');
+  };
+  /** Delete a file from the repository. */
+  sync.remove = async (path, message, s = sync.settings()) => {
+    const meta = await call(pathUrl(s, path), s);
+    if (meta.status === 404) return;
+    if (!meta.ok) throw await httpError(meta, 'Reading ' + path);
+    const { sha } = await meta.json();
+    const res = await call(pathUrl(s, path), s, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: message || 'Card Hub sync', sha }) });
+    if (!res.ok && res.status !== 404) throw await httpError(res, 'Deleting ' + path);
   };
 
   /** Merge lists of { id, updated, deleted? }: union by id, newest `updated` wins (deleted items stay as tombstones). */

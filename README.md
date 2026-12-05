@@ -14,9 +14,10 @@ Every feature is a **card**. The current cards:
 | **Tech Table** | Spreadsheet of all cards with links and ⓘ info | `public/cards/tech-table/` |
 | **About Me** | Your profile page (edit `about-content.js`) | `public/cards/about-me/` |
 | **Study Timer** ⏱️ | Time your study with your own categories; charts and a summary dataset | `public/cards/timer/` |
+| **Library** 📚 | Offline books, comics & manga (EPUB, PDF, CBZ, TXT); reader, free-book sources, progress synced | `public/cards/library/` |
 | **GitHub Sync** ☁️ | Same quizzes and study times on PC and iPhone, through a private repository | `public/cards/sync/` |
 | **Converter** 🔒 | Private: Word → PDF, WEBP → JPG, PDF merge/split, Excel/CSV and more – all in the browser | `public/cards/converter/` |
-| Coming soon ×3 | Locked slots for future cards | – |
+| Coming soon ×2 | Locked slots for future cards | – |
 
 
 

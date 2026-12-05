@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<!--
+  Library card – your own offline book & comic library (EPUB, PDF, CBZ comics/manga, TXT).
+    lib-store.js     where books are saved on THIS device (IndexedDB)       LIB.allBooks, putFile …
+    lib-formats.js   opens EPUB / PDF / CBZ / TXT, reads title + cover      LIB.importFile …
+    lib-reader.js    the reader (pages, webtoon scroll, manga right-to-left) LIB.reader.open
+    lib-sources.js   Get books + source extensions (Gutenberg, Archive, OPDS)
+    lib-sync.js      progress/finished/sources sync through your private GitHub repo
+    lib-app.js       this screen (load last)
+  Security: book pages are shown in a sandboxed frame without scripts; this page may contact
+  https sites only to search book sources and show their cover pictures (see the CSP below).
+-->
+<html lang="en" data-root="../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https:; frame-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Library</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Card Hub">
+  <meta name="theme-color" content="#080a18">
+  <link rel="stylesheet" href="../../assets/common.css">
+  <link rel="stylesheet" href="library.css">
+</head>
+<body class="dark">
+  <main class="lib">
+    <div class="lib-top">
+      <h1>📚 Library</h1>
+      <span id="syncSlot"></span>
+    </div>
+    <div class="tabs" role="tablist">
+      <button type="button" data-tab="shelf" class="on">My library</button>
+      <button type="button" data-tab="get">Get books</button>
+      <button type="button" data-tab="sources">Sources</button>
+    </div>
+    <section id="tabShelf"></section>
+    <section id="tabGet" hidden></section>
+    <section id="tabSources" hidden></section>
+    <div id="space" class="space"></div>
+    <input id="fileIn" type="file" multiple hidden accept=".epub,.pdf,.cbz,.zip,.txt,application/epub+zip,application/pdf,text/plain">
+  </main>
+
+  <!-- book details -->
+  <dialog id="sheet" class="sheet">
+    <button id="sheetClose" class="sheet-x" type="button" aria-label="Close">✕</button>
+    <div id="sheetBody"></div>
+  </dialog>
+
+  <!-- the reader (full screen) – lib-reader.js fills #rView -->
+  <div id="reader" hidden>
+    <header class="r-bar r-top">
+      <button id="rBack" type="button" aria-label="Back to library">‹ Library</button>
+      <div id="rTitle" class="r-title"></div>
+      <button id="rToc" type="button" aria-label="Contents">☰</button>
+      <button id="rSet" type="button" aria-label="Reading settings">Aa</button>
+    </header>
+    <div class="r-stage">
+      <div id="rView"></div>
+      <div id="rTap" aria-hidden="true"></div>
+      <div id="rPanel" class="r-panel" hidden></div>
+    </div>
+    <footer class="r-bar r-bottom">
+      <button id="rPrev" type="button" aria-label="Previous page">‹</button>
+      <div class="r-slide">
+        <input id="rSlider" type="range" min="0" max="1000" value="0" aria-label="Position in the book">
+        <div class="r-meta"><span id="rPage"></span><span id="rPct"></span></div>
+      </div>
+      <button id="rNext" type="button" aria-label="Next page">›</button>
+    </footer>
+  </div>
+
+  <script src="../../assets/site-config.js"></script>
+  <script src="../../assets/cards-registry.js"></script>
+  <script src="../../assets/common.js"></script>
+  <script src="../../assets/sync.js"></script>
+  <script src="vendor/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG"></script>
+  <script src="lib-store.js"></script>
+  <script src="lib-formats.js"></script>
+  <script src="lib-reader.js"></script>
+  <script src="lib-sources.js"></script>
+  <script src="lib-sync.js"></script>
+  <script src="lib-app.js"></script>
+</body>
+</html>

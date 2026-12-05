@@ -12,6 +12,8 @@
  *    Only Node's built-in modules are used (http, fs, path). Nothing to install,
  *    and no third-party code that could be compromised.
  *
+ *    4. Fetches book files for the Library card from sites that don't allow web pages to
+ *       download from them (GET /api/fetch?url=…) – see handleFetch() below.
  *    3. Protects "private" cards with a password (see auth.js). The password is
  *       created on your PC with `node server/set-password.js` and only its hash is
  *       kept in ../data/auth.json – never in the code, never on GitHub.
@@ -27,6 +29,7 @@
 'use strict';
 
 const http = require('http');
+const https = require('https');
 const fs = require('fs');
 const path = require('path');
 const auth = require('./auth');
@@ -78,6 +81,13 @@ const SECURITY_HEADERS = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
   'Cross-Origin-Opener-Policy': 'same-origin'
 };
+
+// The Library card searches book sites and shows their cover pictures, so its pages may
+// connect to / show images from https sites. Scripts are still only allowed from this site.
+const LIBRARY_CSP = SECURITY_HEADERS['Content-Security-Policy']
+  .replace("img-src 'self' data: blob:", "img-src 'self' data: blob: https:")
+  .replace("connect-src 'self' https://api.github.com", "connect-src 'self' https:")
+  .replace("default-src 'self'", "default-src 'self'; frame-src 'self' blob:; worker-src 'self' blob:");
 
 /** Send a response with the security headers added. */
 function send(res, status, body, type, extra = {}) {
@@ -132,6 +142,48 @@ function handleVisits(req, res) {
   return send(res, 405, 'Method not allowed', undefined, { Allow: 'GET, POST' });
 }
 
+/* -------------------------- Library: fetch helper --------------------------- */
+// Some book sites don't let web pages download from them (no CORS). The Library card then
+// asks this server, which fetches the file and passes it on. Safety:
+//   - only GET, only http(s), at most 5 redirects, 300 MB, 90 seconds
+//   - the page must send the header X-Requested-With: card-hub. Other websites can't send
+//     that header to us (the browser would ask permission first, and we never give it),
+//     so only Card Hub's own pages can use this helper
+//   - only from this PC (127.0.0.1); no cookies are sent and the reply never sets cookies
+const FETCH_MAX = 300 * 1024 * 1024;
+function handleFetch(req, res, u) {
+  if (req.method !== 'GET') return send(res, 405, 'Method not allowed');
+  if (req.headers['x-requested-with'] !== 'card-hub') return send(res, 403, 'Forbidden');
+  // only for the browser on THIS PC – even if the server is later opened to the network,
+  // nobody else can use it as a free download relay
+  const ip = String(req.socket.remoteAddress || '');
+  if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(ip)) return send(res, 403, 'Only from this PC');
+  let target;
+  try { target = new URL(u.searchParams.get('url') || ''); } catch { return send(res, 400, 'Bad url'); }
+  if (!/^https?:$/.test(target.protocol)) return send(res, 400, 'Only http(s)');
+  const auth = req.headers['x-upstream-authorization'];
+  const go = (url, left) => {
+    const lib = url.protocol === 'https:' ? https : http;
+    const up = lib.get(url, { headers: Object.assign({ 'User-Agent': 'CardHub-Library/1.0', Accept: '*/*' }, auth && url.host === target.host ? { Authorization: auth } : {}), timeout: 90000 }, r => {
+      if ([301, 302, 303, 307, 308].includes(r.statusCode) && r.headers.location && left > 0) {
+        r.resume();
+        let next; try { next = new URL(r.headers.location, url); } catch { return send(res, 502, 'Bad redirect'); }
+        if (!/^https?:$/.test(next.protocol)) return send(res, 502, 'Bad redirect');
+        return go(next, left - 1);
+      }
+      const len = Number(r.headers['content-length'] || 0);
+      if (len > FETCH_MAX) { r.resume(); return send(res, 413, 'File too large'); }
+      res.writeHead(r.statusCode, Object.assign({}, SECURITY_HEADERS, { 'Content-Type': r.headers['content-type'] || 'application/octet-stream', 'Cache-Control': 'no-store' }));
+      let size = 0;
+      r.on('data', c => { size += c.length; if (size > FETCH_MAX) { up.destroy(); res.destroy(); } });
+      r.pipe(res);
+    });
+    up.on('timeout', () => up.destroy(new Error('timeout')));
+    up.on('error', () => { if (!res.headersSent) send(res, 502, 'Could not reach the source'); else res.destroy(); });
+  };
+  go(target, 5);
+}
+
 /* ------------------------------ static files ------------------------------- */
 
 function serveFile(req, res) {
@@ -162,7 +214,9 @@ function serveFile(req, res) {
     if (!type) return send(res, 404, 'Not found');
     fs.readFile(file, (err2, data) => {
       if (err2) return send(res, 404, 'Not found');
-      send(res, 200, req.method === 'HEAD' ? undefined : data, type, { 'Cache-Control': auth.isProtected(real + '/') ? 'no-store' : 'no-cache' });
+      const extra = { 'Cache-Control': auth.isProtected(real + '/') ? 'no-store' : 'no-cache' };
+      if ((real + '/').startsWith('/cards/library/')) extra['Content-Security-Policy'] = LIBRARY_CSP;
+      send(res, 200, req.method === 'HEAD' ? undefined : data, type, extra);
     });
   });
 }
@@ -178,6 +232,7 @@ const server = http.createServer((req, res) => {
     return auth.handleAuth(req, res, send, u.pathname, u.searchParams).catch(() => send(res, 500, 'Error'));
   }
   if (req.url === '/api/visits' || req.url.startsWith('/api/visits?')) return handleVisits(req, res);
+  if (u.pathname === '/api/fetch') return handleFetch(req, res, u);
   if (req.url.startsWith('/api/')) return send(res, 404, 'Not found');
   return serveFile(req, res);
 });
