@@ -14,7 +14,8 @@
  *    LIB.detect(bytes, name)       → 'epub' | 'pdf' | 'cbz' | 'txt' (looks at the first bytes, not only the name)
  *    LIB.readInfo(file, format)    → { title, author, year, lang, pages, coverBlob }
  *    LIB.importFile(file, hints)   the whole import: fingerprint, details, cover, save → book record
- *    LIB.openEpub(blob)            → { zip, opfDir, spine:[{href, id}], toc:[{title, href}], resolve(rel, base) }
+ *    LIB.openEpub(blob)            → { zip, opfDir, spine:[{href, id}], toc:[{title, href, frag, depth}], resolve(rel, base) }
+ *    LIB.splitHref(rel, base)      → { path, frag }  ("#spot" kept, broken "%" links don't crash)
  *    LIB.comicPages(zip)           → the page pictures of a CBZ in reading order
  *    LIB.loadPdfJs()               loads pdf.js only when a PDF is opened
  *  Safety: book files are treated as untrusted. XML is parsed with DOMParser (no
@@ -52,15 +53,29 @@ window.LIB = window.LIB || {};
     return zip;
   }
 
-  /** Resolve a path inside the EPUB ("../images/a.png" relative to "OEBPS/text/ch1.xhtml"). */
+  /** Decode "%20" etc. – but never crash on a broken link like "100%.xhtml" (keep it as it is). */
+  const safeDecode = t => { try { return decodeURIComponent(t); } catch { return t; } };
+  /**
+   * Resolve a path inside the EPUB ("../images/a.png" relative to "OEBPS/text/ch1.xhtml").
+   * The "#spot" part is dropped here – use LIB.splitHref when you need it.
+   * An empty path ("#note1") means the same file.
+   */
   const resolve = (rel, baseFile) => {
-    const clean = decodeURIComponent(String(rel).split('#')[0]);
+    const clean = safeDecode(String(rel).split('#')[0]);
+    if (!clean) return baseFile;
     if (/^[a-z]+:/i.test(clean)) return clean;
     const parts = (baseFile.includes('/') ? baseFile.slice(0, baseFile.lastIndexOf('/') + 1) : '').concat(clean).split('/');
     const out = [];
     parts.forEach(p => { if (p === '..') out.pop(); else if (p && p !== '.') out.push(p); });
     return out.join('/');
   };
+
+  /** "part2.xhtml#ch8" (relative to base) → { path: 'OEBPS/Text/part2.xhtml', frag: 'ch8' } */
+  LIB.splitHref = (rel, baseFile) => {
+    const str = String(rel || ''), i = str.indexOf('#');
+    return { path: resolve(i < 0 ? str : str.slice(0, i), baseFile), frag: i < 0 ? '' : safeDecode(str.slice(i + 1)) };
+  };
+  LIB.resolvePath = resolve;
 
   LIB.openEpub = async blob => {
     const zip = await loadZip(blob);
@@ -81,13 +96,24 @@ window.LIB = window.LIB || {};
       if (nav && zip.file(nav.href)) {
         const doc = new DOMParser().parseFromString(await zip.file(nav.href).async('string'), 'application/xhtml+xml');
         const navEl = [...doc.getElementsByTagName('nav')].find(n => /toc/.test(n.getAttribute('epub:type') || n.getAttribute('type') || '')) || doc.getElementsByTagName('nav')[0];
-        if (navEl) toc = [...navEl.getElementsByTagName('a')].map(a => ({ title: a.textContent.trim(), href: resolve(a.getAttribute('href') || '', nav.href) })).filter(t => t.title);
+        if (navEl) toc = [...navEl.getElementsByTagName('a')].map(a => {
+          let depth = 0; for (let n = a.parentNode; n && n !== navEl; n = n.parentNode) if (n.localName === 'ol' || n.localName === 'ul') depth++;
+          const h = LIB.splitHref(a.getAttribute('href') || '', nav.href);
+          return { title: a.textContent.replace(/\s+/g, ' ').trim(), href: h.path, frag: h.frag, depth: Math.max(0, depth - 1) };
+        }).filter(t => t.title);
       }
       if (!toc.length) {
         const ncx = Object.values(manifest).find(m => /ncx/.test(m.type));
         if (ncx && zip.file(ncx.href)) {
           const d = xml(await zip.file(ncx.href).async('string')).documentElement;
-          toc = kids(d, 'navPoint').map(np => ({ title: (kids(np, 'text')[0] || {}).textContent || '', href: resolve((kids(np, 'content')[0] || { getAttribute: () => '' }).getAttribute('src') || '', ncx.href) })).filter(t => t.title.trim());
+          toc = kids(d, 'navPoint').map(np => {
+            let depth = 0; for (let n = np.parentNode; n; n = n.parentNode) if (n.localName === 'navPoint') depth++;
+            const h = LIB.splitHref((kids(np, 'content')[0] || { getAttribute: () => '' }).getAttribute('src') || '', ncx.href);
+            // the title is the navPoint's OWN label (not a sub-chapter's)
+            const label = [...np.children].find(c => c.localName === 'navLabel');
+            const text = label ? (kids(label, 'text')[0] || {}).textContent || '' : '';
+            return { title: text.replace(/\s+/g, ' ').trim(), href: h.path, frag: h.frag, depth };
+          }).filter(t => t.title);
         }
       }
     } catch { toc = []; }
