@@ -300,7 +300,7 @@
     if (!blob) { HUB.toast(`${c.title} is not on this device`); if (!LIB.reader.isOpen()) showSeries(sr); return; }
     const pos = sr.pos && sr.pos.ch === c.id ? sr.pos.pos : null;
     // the reader gets the chapter like a book; dir/mode belong to the whole series
-    const asBook = { id: c.id, title: `${sr.title} · ${c.title}`, format: c.format, kind: sr.kind, pos, dir: sr.dir, mode: sr.mode };
+    const asBook = { id: c.id, title: `${sr.title} · ${c.title}`, format: c.format, kind: sr.kind, pos, dir: sr.dir, mode: sr.mode, layout: sr.layout };
     LIB.reader.open(asBook, blob, {
       chapters: { list: sr.chapters.map(x => ({ title: x.title, read: x.read })), index: i, onPick: j => readChapter(sr, j) },
       onProgress: async st => {

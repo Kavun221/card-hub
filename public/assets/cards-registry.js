@@ -155,14 +155,14 @@ window.HUB_CARDS = [
     howTo: [
       'Tap “+ Import files” and choose EPUB, PDF, CBZ or TXT files – or find free books under “Get books”.',
       'Tap a cover → Read. Tap the left/right side (or swipe) to turn pages, the middle to hide the bars, “Aa” for settings.',
-      'Comics: “Aa” → Webtoon (scroll) or Pages, and Right-to-left for manga.',
+      'Aa → Layout: ↔ Horizontal (turn pages) or ↕ Vertical (scroll down) – for books, PDFs and comics. Comics also have Right-to-left for manga.',
       'Comic or manga in chapters? “+ New series” → “+ Add chapters” (PDF, CBZ, EPUB or the page pictures). All chapters stay under one entry.',
       'With GitHub Sync on, your progress follows you. Tick “Keep a copy in my sync repository” to get small books on your phone too.'
     ],
     status: 'ready',
     path: 'cards/library/index.html',
     category: 'Reading',
-    version: '1.1',
+    version: '1.2',
     added: '2026-12-05',
     accent: '#c9853b',
     files: ['cards/library/index.html', 'lib-store.js', 'lib-formats.js', 'lib-reader.js', 'lib-series.js', 'lib-sources.js', 'lib-sync.js', 'lib-app.js', 'library.css', 'assets/sync.js', 'server/server.js (/api/fetch)']
