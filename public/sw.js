@@ -21,7 +21,7 @@
  */
 'use strict';
 
-const VERSION = 'card-hub-v7';
+const VERSION = 'card-hub-v8';
 
 // Files saved on install so the app works offline right away (paths relative to this file)
 const CORE = [
@@ -36,6 +36,7 @@ const CORE = [
   'cards/sync/index.html', 'cards/sync/sync-card.css', 'cards/sync/sync-card.js',
   'cards/tech-table/index.html', 'cards/tech-table/tech-table.css', 'cards/tech-table/tech-table.js',
   'cards/about-me/index.html', 'cards/about-me/about-me.css', 'cards/about-me/about-me.js', 'cards/about-me/about-content.js',
+  'cards/checklist/index.html', 'cards/checklist/checklist.css', 'cards/checklist/cl-data.js', 'cards/checklist/cl-sync.js', 'cards/checklist/cl-app.js',
   'cards/library/index.html', 'cards/library/library.css', 'cards/library/lib-store.js', 'cards/library/lib-formats.js',
   'cards/library/lib-reader.js', 'cards/library/lib-series.js', 'cards/library/lib-sources.js', 'cards/library/lib-sync.js', 'cards/library/lib-app.js',
   'cards/library/vendor/jszip.min.js', 'cards/library/vendor/pdf.min.mjs', 'cards/library/vendor/pdf.worker.min.mjs'

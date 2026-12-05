@@ -131,7 +131,7 @@ window.HUB_CARDS = [
     name: 'GitHub Sync',
     icon: '☁️',
     tagline: 'Same data on PC and iPhone',
-    description: 'Connects this device to your PRIVATE GitHub repository (card-hub-data) with a token that can only touch that repository. Quiz Trainer, Study Timer and Library then keep their data in sync between your PC and your iPhone app – also on mobile data. Public repositories are refused.',
+    description: 'Connects this device to your PRIVATE GitHub repository (card-hub-data) with a token that can only touch that repository. Quiz Trainer, Study Timer, Library and Checklists then keep their data in sync between your PC and your iPhone app – also on mobile data. Public repositories are refused.',
     howTo: [
       'Create a private repository card-hub-data on GitHub.',
       'Create a fine-grained token: only that repository, Contents: Read and write.',
@@ -167,6 +167,25 @@ window.HUB_CARDS = [
     accent: '#c9853b',
     files: ['cards/library/index.html', 'lib-store.js', 'lib-formats.js', 'lib-reader.js', 'lib-series.js', 'lib-sources.js', 'lib-sync.js', 'lib-app.js', 'library.css', 'assets/sync.js', 'server/server.js (/api/fetch)']
   },
-  { id: 'slot-6', name: 'Coming soon', icon: '🔒', tagline: 'Will come soon', description: 'A future card.', howTo: [], status: 'soon', path: '', category: 'Future', version: '–', added: '', accent: '#59607a', files: [] },
+  {
+    id: 'checklist',
+    name: 'Checklists',
+    icon: '✅',
+    tagline: 'Boards, lists and checklists – like Trello',
+    description: 'Plan anything on boards: lists (To do / Doing / Done), cards you drag between them, and checklists inside each card that you tick off. Labels, due dates and descriptions. Syncs between your PC and iPhone with GitHub Sync.',
+    howTo: [
+      'Pick a board at the top or press “+ New board”.',
+      '“+ Add a card” at the bottom of a list. Drag cards between lists (on a phone: hold the card a moment, then drag).',
+      'Tap a card to add a checklist, labels, a due date or a description. Tick items off as you go.',
+      'The round tick on a card marks the whole card as done. “Hide done cards” keeps the board tidy.'
+    ],
+    status: 'ready',
+    path: 'cards/checklist/index.html',
+    category: 'Productivity',
+    version: '1.0',
+    added: '2026-12-05',
+    accent: '#2fa36b',
+    files: ['cards/checklist/index.html', 'cl-data.js', 'cl-sync.js', 'cl-app.js', 'checklist.css', 'assets/sync.js']
+  },
   { id: 'slot-7', name: 'Coming soon', icon: '🔒', tagline: 'Will come soon', description: 'A future card.', howTo: [], status: 'soon', path: '', category: 'Future', version: '–', added: '', accent: '#59607a', files: [] }
 ];
