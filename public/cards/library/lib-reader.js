@@ -144,6 +144,7 @@ table{max-width:100%;font-size:.9em;}`;
         d.body.append(end);
         const y = where === 'end' ? 1 : typeof where === 'number' ? where : 0;
         win().scrollTo(0, y * scrollMax());
+        if (where && where.frag) jumpTo(where.frag);
         let atBottom = false;
         win().addEventListener('scroll', () => {
           measure(); changed();
@@ -157,6 +158,7 @@ table{max-width:100%;font-size:.9em;}`;
         page = 0; measure();
         page = where === 'end' ? pages - 1 : typeof where === 'number' ? Math.round(where * (pages - 1)) : 0;
         measure();
+        if (where && where.frag) jumpTo(where.frag);
         requestAnimationFrame(() => { if (d.body) d.body.style.transition = ''; });
       }
       d.addEventListener('click', e => {
@@ -164,13 +166,45 @@ table{max-width:100%;font-size:.9em;}`;
         const a = e.target.closest && e.target.closest('a[data-href]');
         if (!a) { if (vertical) toggleChrome(); return; }      // vertical: a tap on the text shows/hides the bars
         e.preventDefault(); e.stopPropagation();
-        const target = a.getAttribute('data-href').split('#')[0];
-        const idx = tocTarget(target);
-        if (idx >= 0) { load(idx, 0).then(changed); }
+        followLink(a);
       });
       changed();
     }
-    const tocTarget = href => (LIB._spineHrefs || []).findIndex(h => h === href);
+    /** spine index of a file path (exact, else ignoring upper/lower case) – -1 if not a chapter */
+    const tocTarget = href => { const sp = LIB._spineHrefs || []; const i = sp.indexOf(href); return i >= 0 ? i : sp.findIndex(h => h.toLowerCase() === String(href).toLowerCase()); };
+    /** Follow a link inside the book: "path#spot" (data-href, made in build()). */
+    function followLink(a) {
+      const target = a.getAttribute('data-href') || '';
+      const i = target.indexOf('#'); const path = i < 0 ? target : target.slice(0, i); const frag = i < 0 ? '' : target.slice(i + 1);
+      const idx = tocTarget(path);
+      if (idx === ch && frag) { jumpTo(frag); changed(); return; }      // a spot in this same chapter (e.g. a footnote)
+      if (idx >= 0) { load(idx, frag ? { frag } : 0); return; }
+      HUB.toast('This link points to a part of the book that can’t be shown');
+    }
+    /** Show the element with id/name "frag" (a chapter heading, a footnote …) on screen. */
+    function jumpTo(frag) {
+      const d = frame.contentDocument; if (!d || !frag) return false;
+      const esc = window.CSS && CSS.escape ? CSS.escape(frag) : frag.replace(/["\\]/g, '\\$&');
+      const target = d.getElementById(frag) || d.querySelector(`[name="${esc}"]`);
+      if (!target) return false;
+      if (vertical) { win().scrollTo(0, Math.max(0, target.getBoundingClientRect().top + win().scrollY - 12)); measure(); return true; }
+      // horizontal: find the column (page) the element is in – measured with the book at page 0
+      const keep = d.body.style.transition; d.body.style.transition = 'none';
+      page = 0; measure();
+      const left = target.getBoundingClientRect().left;
+      page = HUB.clamp(Math.floor((left + 2) / W), 0, pages - 1); measure();
+      requestAnimationFrame(() => { if (d.body) d.body.style.transition = keep; });
+      return true;
+    }
+    /** Horizontal mode: the tap layer covers the book – is there a link under this point? Then follow it. */
+    function linkAt(x, y) {
+      const d = frame.contentDocument; if (!d) return false;
+      const r = frame.getBoundingClientRect();
+      const hit = d.elementFromPoint(x - r.left, y - r.top);
+      const a = hit && hit.closest && hit.closest('a[data-href]');
+      if (!a) return false;
+      followLink(a); return true;
+    }
 
     const frac = () => (vertical ? vfrac : pages > 1 ? page / (pages - 1) : 0);
     const atBottom = () => win() && win().scrollY >= scrollMax() - 4;
@@ -197,7 +231,16 @@ table{max-width:100%;font-size:.9em;}`;
       setMode: m => { const f = frac(); vertical = m === 'scroll'; return load(ch, f); },
       mode: () => (vertical ? 'scroll' : 'page'),
       toc: () => tocList,
-      goChapter: i => load(i, 0),
+      goChapter: (i, frag) => (i === ch && frag && jumpTo(frag) ? changed() : load(i, frag ? { frag } : 0)),
+      chapter: () => ch,
+      linkAt,
+      /** has the reader reached the spot "frag" in this chapter (it is on screen or above/before it)? */
+      passed: frag => {
+        const d = frame.contentDocument; if (!d || !frag) return true;
+        const t = d.getElementById(frag); if (!t) return true;
+        const r = t.getBoundingClientRect();
+        return vertical ? r.top <= 60 : r.left < W;
+      },
       close: () => { urls.forEach(u => URL.revokeObjectURL(u)); frame.remove(); },
       kind: 'text'
     };
@@ -452,7 +495,16 @@ table{max-width:100%;font-size:.9em;}`;
     const toc = engine.toc ? engine.toc() : [];
     if (toc.length) {
       const list = el('div', 'rp-toc');
-      toc.forEach(t => { const b = el('button', 'rp-tocitem', t.title); b.type = 'button'; b.onclick = () => { p.hidden = true; if (t.ch >= 0) engine.goChapter(t.ch); }; list.append(b); });
+      // the entry you are in: the last one that starts in the current file (or before it)
+      const curCh = engine.chapter ? engine.chapter() : -1;
+      let cur = -1; toc.forEach((t, i) => { if (t.ch < curCh || (t.ch === curCh && (!t.frag || !engine.passed || engine.passed(t.frag)))) cur = i; });
+      toc.forEach((t, i) => {
+        const b = el('button', 'rp-tocitem' + (i === cur ? ' cur' : ''), t.title); b.type = 'button';
+        b.style.paddingLeft = (4 + Math.min(4, t.depth || 0) * 16) + 'px';
+        b.onclick = () => { p.hidden = true; if (t.ch >= 0) engine.goChapter(t.ch, t.frag); };
+        list.append(b);
+      });
+      requestAnimationFrame(() => { const c = list.querySelector('.cur'); if (c) c.scrollIntoView({ block: 'center' }); });
       p.append(list);
     } else {
       const s = engine.state();
@@ -483,6 +535,7 @@ table{max-width:100%;font-size:.9em;}`;
       if (!$('#rPanel').hidden) { $('#rPanel').hidden = true; return; }
       if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) { (dx < 0 ? tapRight : tapLeft)(); return; }      // swipe
       if (Math.abs(dx) > 10 || Math.abs(dy) > 10 || Date.now() - t0 > 600) return;
+      if (engine && engine.linkAt && engine.linkAt(e.clientX, e.clientY)) return;     // tapped a link in the book
       const w = layer.clientWidth, x = e.clientX - layer.getBoundingClientRect().left;
       if (x < w * 0.3) tapLeft(); else if (x > w * 0.7) tapRight(); else toggleChrome();
     };
@@ -509,7 +562,8 @@ table{max-width:100%;font-size:.9em;}`;
       if (b.format === 'epub') {
         const e = await LIB.openEpub(blob);
         LIB._spineHrefs = e.spine.map(s => s.href);
-        const toc = e.toc.map(t => ({ title: t.title, ch: e.spine.findIndex(s => s.href === t.href.split('#')[0]) })).filter(t => t.ch >= 0);
+        const spineIdx = href => { const i = e.spine.findIndex(sp => sp.href === href); return i >= 0 ? i : e.spine.findIndex(sp => sp.href.toLowerCase() === String(href).toLowerCase()); };
+        const toc = e.toc.map(t => ({ title: t.title, ch: spineIdx(t.href), frag: t.frag || '', depth: t.depth || 0 })).filter(t => t.ch >= 0);
         engine = TextEngine(e.spine.length, async i => {
           const path = e.spine[i].href;
           const html = await e.zip.file(path).async('string');
@@ -518,7 +572,7 @@ table{max-width:100%;font-size:.9em;}`;
           const links = [...html.matchAll(/<link[^>]+href=["']([^"']+\.css)["'][^>]*>/gi)].map(m => e.resolve(m[1], path));
           for (const c of links) { const f = e.zip.file(c); if (f) css += await f.async('string'); }
           return { html, css, base: path, xhtml: /\.x?html?$/i.test(path) && /xmlns/.test(html.slice(0, 600)), image: async src => { const f = e.zip.file(e.resolve(src, path)); return f ? f.async('blob') : null; } };
-        }, toc, (h, base) => e.resolve(h, base), layoutOf(b));
+        }, toc, (h, base) => { const x = LIB.splitHref(h, base); return x.path + (x.frag ? '#' + x.frag : ''); }, layoutOf(b));
       } else if (b.format === 'txt') {
         const text = await blob.text();
         const parts = []; const CH = 30000;
