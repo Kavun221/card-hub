@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <!--
-  index.html – the main page.
-  It has two "screens" in one page:
-    #welcome  – "Welcome Mr. Buell" (click or Enter to continue)
-    #select   – the card-select screen (like choosing a character in a game)
-  All behaviour is in assets/main.js. The cards come from assets/cards-registry.js.
+  index.html – the main page. Two "screens" in one page:
+    #welcome  – "Welcome Mr. Buell" (click, tap or Enter to continue)
+    #select   – the card select: a game-style carousel (one big card in the middle,
+                the neighbours angled to the sides), with ‹ › arrows, dots and a detail panel
+  All behaviour is in assets/main.js, all looks in assets/main.css.
+  The cards come from assets/cards-registry.js.
   data-root="" tells the shared scripts that this page sits in the top folder.
 -->
 <html lang="en" data-root="">
@@ -20,39 +21,53 @@
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Card Hub">
-  <meta name="theme-color" content="#080a18">
+  <meta name="theme-color" content="#f4f0ff">
   <link rel="stylesheet" href="assets/common.css">
   <link rel="stylesheet" href="assets/main.css">
 </head>
-<body class="dark">
+<body class="daylight">
 
   <!-- Screen 1: welcome -->
-  <section id="welcome" class="welcome" tabindex="0" aria-label="Welcome screen. Click or press Enter to continue.">
-    <canvas id="stars" class="stars" aria-hidden="true"></canvas>
+  <section id="welcome" class="welcome" tabindex="0" aria-label="Welcome screen. Click, tap or press Enter to continue.">
+    <canvas id="sky" class="sky" aria-hidden="true"></canvas>
+    <div class="blob b1" aria-hidden="true"></div>
+    <div class="blob b2" aria-hidden="true"></div>
+    <div class="blob b3" aria-hidden="true"></div>
     <div class="welcome-inner">
-      <p class="eyebrow">Player detected</p>
+      <p class="pill"><span class="pulse"></span> Player detected</p>
       <h1 class="welcome-title"><span class="w-hi">Welcome</span> <span id="welcomeName" class="w-name"></span></h1>
-      <p class="press"><span class="blink">▶</span> Click anywhere or press <kbd>Enter</kbd></p>
+      <p class="press">Press <kbd>Enter</kbd> or tap anywhere to start</p>
     </div>
   </section>
 
-  <!-- Screen 2: choose a card -->
+  <!-- Screen 2: choose a card (carousel) -->
   <main id="select" class="select" hidden>
     <header class="select-head">
       <p class="eyebrow">Select your card</p>
       <h2 id="siteName" class="select-title">Card Hub</h2>
-      <p class="hint">Use the mouse, or the arrow keys and <kbd>Enter</kbd></p>
     </header>
-    <div id="cardGrid" class="card-grid" role="list"></div>
+
+    <div class="carousel">
+      <button id="prev" class="nav-arrow" type="button" aria-label="Previous card">‹</button>
+      <div id="stage" class="stage" aria-roledescription="carousel" aria-label="Cards"></div>
+      <button id="next" class="nav-arrow" type="button" aria-label="Next card">›</button>
+    </div>
+    <div id="dots" class="dots" aria-label="Choose a card"></div>
+
     <section id="detail" class="detail" aria-live="polite">
-      <div class="detail-icon" id="dIcon"></div>
-      <div class="detail-text">
-        <div class="detail-name" id="dName"></div>
-        <div class="detail-desc" id="dDesc"></div>
+      <div class="detail-top">
+        <div>
+          <div class="detail-name" id="dName"></div>
+          <div class="detail-tag" id="dTag"></div>
+        </div>
+        <div class="detail-pos" id="dPos"></div>
       </div>
+      <div class="detail-stats" id="dStats"></div>
+      <p class="detail-desc" id="dDesc"></p>
       <button id="dGo" class="play-btn" type="button">Play ▶</button>
+      <p class="hint">‹ › keys, swipe or click a side card · <kbd>Enter</kbd> to play</p>
     </section>
   </main>
 

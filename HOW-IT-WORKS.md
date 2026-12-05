@@ -76,17 +76,25 @@ A web server built only from Node's own modules.
 | HTTPS rule | `isLocal()` / `isHttps()`: the login page and form only work on the PC itself or over HTTPS; anywhere else they show “Login needs HTTPS”. |
 | Other protections | Logins from other websites are refused (Sec-Fetch-Site / Origin check); the “go back to” address after login must be one of our own pages (no open redirect). |
 
-## public/index.html + assets/main.js (main page)
+## public/index.html + assets/main.js + assets/main.css (main page)
+Light “daylight” theme (colours = the `--day-*` variables at the top of `main.css`).
+The card select works like a game character select: an ordered **roster** (the cards from
+`cards-registry.js`) and a **current index**; next/previous move the index and **wrap around** at both ends.
+
 | Function | What it does |
 |---|---|
-| `init()` | Puts your name and the site name on the page, builds the cards, shows the welcome screen – or skips it if you already entered in this session / came back with `#cards`. |
-| `enterHub()` | Runs on click/Enter on the welcome screen: fade-out, remember "entered", count the visit, show the cards. |
-| `showSelect()` | Shows the card grid and the counter. |
-| `buildCards()` | Creates one `<button class="game-card">` per entry in `HUB_CARDS` (icon, name, tagline, READY/SOON badge, accent colour). |
-| `focusCard(i)` | Highlights card *i* and fills the detail strip (name, description, Play button). |
-| `openCard(card)` | Ready card → short animation, then go to its page. Locked card → shake + "will come soon". |
-| `onKeys(e)` | Enter on welcome; arrow keys move between cards; Enter opens. |
-| `starfield(canvas)` | The flying stars. Stops itself when you leave the welcome screen. Respects "reduce motion". |
+| `init()` | Puts your name and the site name on the page, builds the carousel, shows the welcome screen – or skips it if you already entered in this session / came back with `#cards`. Remembers which card was in the middle (`sessionStorage hub:lastCard`). |
+| `enterHub()` | Click/tap/Enter on the welcome screen: fade-out, remember “entered”, count the visit, show the cards. |
+| `showSelect()` | Shows the card select and the counter. |
+| `buildCards()` | One `<button class="game-card">` per roster entry (picture, name, tagline, READY/SOON/PRIVATE badge, accent colour) + one dot each. Clicking the middle card plays it; clicking a side card brings it to the middle. |
+| `offsetOf(i)` | Shortest signed distance from card *i* to the current one with wrap-around (with 9 cards, card 9 is at −1 when card 1 is in the middle). |
+| `layout()` | Places every card from its offset: 0 = big in the middle, ±1 = smaller and turned towards the middle, ±2 = further back and faded, further = hidden. Done with CSS `transform` (the animation comes from the CSS `transition`). Change the numbers here to change the look of the carousel. |
+| `goTo(i)` / `next()` / `prev()` | Change the current card (wrapping), then `layout()` and `showDetail()`. |
+| `showDetail()` | The panel under the carousel: name, tagline, “1 / 9”, stat chips (Type, Level, Status), description, Play button. |
+| `openCard(card)` | The “spawn” step: opens the card’s page – or shakes it and says “will come soon” / “private”. |
+| `onKeys(e)` | ← → move, Home/End first/last, Enter plays (Enter/Space on the welcome screen enters). |
+| `enableSwipe(area)` | A horizontal swipe of 40 px or more moves one card (phones, trackpads); a swipe is never also a click. |
+| `sky(canvas)` | Soft pastel bubbles drifting up behind the welcome text (paused when “reduce motion” is on). |
 
 ## assets/visitor-counter.js
 | Function | What it does |
