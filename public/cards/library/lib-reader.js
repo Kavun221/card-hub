@@ -29,7 +29,14 @@
  *    onProgress({ pos, percent, atEnd }) is called (at most every 0.6 s) after each move –
  *    lib-app.js saves it and syncs it, which is how the phone knows where you stopped.
  *  Reading settings (theme, text size, font, line spacing, margins) are kept per device
- *  in localStorage "libReader"; manga direction and webtoon mode are saved per book.
+ *  in localStorage "libReader"; manga direction and LAYOUT are saved per book.
+ *
+ *  LAYOUT (Aa → Layout) – for every format:
+ *    ↔ Horizontal 'page'   turn pages sideways (tap the sides / swipe)
+ *    ↕ Vertical  'scroll'  scroll down: books scroll through a chapter ("Next chapter ▼" at the
+ *                          end), PDFs show all pages under each other, comics = webtoon
+ *    layoutOf(book): the book's own choice (book.layout) – otherwise your default for books or
+ *    for comics (prefs.layoutDefault, set by your last choice) – otherwise horizontal.
  * ============================================================================
  */
 window.LIB = window.LIB || {};
@@ -37,12 +44,17 @@ window.LIB = window.LIB || {};
   'use strict';
   const { $, el } = HUB;
   const THEMES = { light: { bg: '#fdfcf9', fg: '#1d1d22' }, sepia: { bg: '#f4ecd8', fg: '#433422' }, dark: { bg: '#15161c', fg: '#d9d8de' } };
-  const prefs = Object.assign({ theme: 'light', size: 18, font: 'serif', line: 1.6, margin: 22 }, HUB.store.get('libReader', {}) || {});
+  const prefs = Object.assign({ theme: 'light', size: 18, font: 'serif', line: 1.6, margin: 22, layoutDefault: {} }, HUB.store.get('libReader', {}) || {});
+  const kindKey = b => (b.format === 'cbz' || b.kind === 'comic' ? 'comic' : 'book');
+  /** Horizontal ('page') or vertical ('scroll') for this book. */
+  const layoutOf = b => b.layout || (b.format === 'cbz' && b.mode === 'scroll' ? 'scroll' : null) || (prefs.layoutDefault || {})[kindKey(b)] || 'page';
+  LIB.layoutOf = layoutOf;
   const savePrefs = () => HUB.store.set('libReader', prefs);
   let engine = null, opts = null, book = null, progressTimer = null, chromeHidden = false;
 
   /* ============================== text (EPUB/TXT) ============================== */
-  function TextEngine(chapters, getChapter, tocList, resolveHref) {
+  function TextEngine(chapters, getChapter, tocList, resolveHref, layout) {
+    let vertical = layout === 'scroll';                         // ↕ scroll through a chapter instead of pages
     const view = $('#rView');
     const frame = el('iframe', 'r-frame');
     frame.setAttribute('sandbox', 'allow-same-origin');      // no allow-scripts: book scripts never run
@@ -53,9 +65,13 @@ window.LIB = window.LIB || {};
     const baseCss = () => {
       const t = THEMES[prefs.theme] || THEMES.light;
       const padX = prefs.margin, padY = 26;
+      const layoutCss = vertical
+        ? `html{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+body{box-sizing:border-box;max-width:${Math.min(W, 760)}px;margin:0 auto !important;padding:${padY}px ${padX}px 30px;`
+        : `html{height:100%;overflow:hidden;}
+body{box-sizing:border-box;width:${W}px;height:${H}px;padding:${padY}px ${padX}px;column-width:${W - 2 * padX}px;column-gap:${2 * padX}px;column-fill:auto;`;
       return `html,body{margin:0;background:${t.bg};color:${t.fg};}
-html{height:100%;overflow:hidden;}
-body{box-sizing:border-box;width:${W}px;height:${H}px;padding:${padY}px ${padX}px;column-width:${W - 2 * padX}px;column-gap:${2 * padX}px;column-fill:auto;
+${layoutCss}
  font-family:${prefs.font === 'serif' ? 'Georgia,"Iowan Old Style","Times New Roman",serif' : '-apple-system,"Segoe UI",system-ui,sans-serif'} !important;
  font-size:${prefs.size}px !important;line-height:${prefs.line} !important;transition:transform .28s ease;overflow-wrap:break-word;-webkit-text-size-adjust:100%;}
 body *{font-family:inherit;line-height:inherit;max-width:100%;color:inherit !important;background-color:transparent !important;}
@@ -63,6 +79,9 @@ p{margin:0 0 .8em;text-align:justify;hyphens:auto;-webkit-hyphens:auto;}
 h1,h2,h3{line-height:1.25 !important;break-after:avoid;}
 img,svg,image{max-width:100%;max-height:${H - 2 * padY - 10}px;height:auto;object-fit:contain;break-inside:avoid;display:block;margin:.6em auto;}
 a{color:inherit !important;text-decoration:underline;}
+.r-chend{margin:2.4em 0 1em;text-align:center;font-family:-apple-system,"Segoe UI",system-ui,sans-serif;}
+.r-chend button{font:inherit;font-size:16px;font-weight:700;padding:12px 22px;border-radius:24px;border:0;background:#c9853b;color:#fff;cursor:pointer;}
+.r-chend span{opacity:.6;}
 pre{white-space:pre-wrap;}
 table{max-width:100%;font-size:.9em;}`;
     };
@@ -91,8 +110,18 @@ table{max-width:100%;font-size:.9em;}`;
       return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${css}</style><style>${baseCss()}</style></head><body>${body.innerHTML}</body></html>`;
     }
 
+    // vertical: how far down the chapter you are (0–1), and "pages" = screens, for the label
+    const win = () => frame.contentWindow;
+    const scrollMax = () => { const d = frame.contentDocument; return d ? Math.max(0, d.documentElement.scrollHeight - H) : 0; };
+    let vfrac = 0;
     function measure() {
       const d = frame.contentDocument; if (!d || !d.body) return;
+      if (vertical) {
+        pages = Math.max(1, Math.ceil(d.documentElement.scrollHeight / H));
+        const y = win().scrollY; vfrac = scrollMax() ? HUB.clamp(y / scrollMax(), 0, 1) : 1;
+        page = Math.min(pages - 1, Math.floor((y + H * 0.5) / H));
+        return;
+      }
       pages = Math.max(1, Math.round(d.body.scrollWidth / W));
       page = HUB.clamp(page, 0, pages - 1);
       d.body.style.transform = `translateX(${-page * W}px)`;
@@ -107,14 +136,33 @@ table{max-width:100%;font-size:.9em;}`;
       await new Promise(res => { frame.onload = res; frame.srcdoc = html; });
       const d = frame.contentDocument;
       await Promise.all([...d.images].map(im => (im.complete ? 0 : new Promise(r2 => { im.onload = im.onerror = r2; setTimeout(r2, 3000); }))));
-      d.body.style.transition = 'none';
-      page = 0; measure();
-      page = where === 'end' ? pages - 1 : typeof where === 'number' ? Math.round(where * (pages - 1)) : 0;
-      measure();
-      requestAnimationFrame(() => { if (d.body) d.body.style.transition = ''; });
+      if (vertical) {
+        // end of the chapter: a "Next chapter ▼" button (or "The end")
+        const end = d.createElement('div'); end.className = 'r-chend';
+        if (ch < chapters - 1) { const b = d.createElement('button'); b.type = 'button'; b.dataset.next = '1'; b.textContent = 'Next chapter ▼'; end.append(b); }
+        else { const sp = d.createElement('span'); sp.textContent = '— The end —'; end.append(sp); }
+        d.body.append(end);
+        const y = where === 'end' ? 1 : typeof where === 'number' ? where : 0;
+        win().scrollTo(0, y * scrollMax());
+        let atBottom = false;
+        win().addEventListener('scroll', () => {
+          measure(); changed();
+          const bottom = win().scrollY >= scrollMax() - 4;
+          if (bottom && !atBottom && ch === chapters - 1) changed(true);       // reached the very end of the book
+          atBottom = bottom;
+        }, { passive: true });
+        measure();
+      } else {
+        d.body.style.transition = 'none';
+        page = 0; measure();
+        page = where === 'end' ? pages - 1 : typeof where === 'number' ? Math.round(where * (pages - 1)) : 0;
+        measure();
+        requestAnimationFrame(() => { if (d.body) d.body.style.transition = ''; });
+      }
       d.addEventListener('click', e => {
+        if (e.target.closest && e.target.closest('[data-next]')) { e.preventDefault(); load(ch + 1, 0); return; }
         const a = e.target.closest && e.target.closest('a[data-href]');
-        if (!a) return;
+        if (!a) { if (vertical) toggleChrome(); return; }      // vertical: a tap on the text shows/hides the bars
         e.preventDefault(); e.stopPropagation();
         const target = a.getAttribute('data-href').split('#')[0];
         const idx = tocTarget(target);
@@ -124,15 +172,30 @@ table{max-width:100%;font-size:.9em;}`;
     }
     const tocTarget = href => (LIB._spineHrefs || []).findIndex(h => h === href);
 
-    const frac = () => (pages > 1 ? page / (pages - 1) : 0);
+    const frac = () => (vertical ? vfrac : pages > 1 ? page / (pages - 1) : 0);
+    const atBottom = () => win() && win().scrollY >= scrollMax() - 4;
     const api = {
       open: pos => load(pos && Number.isFinite(pos.ch) ? pos.ch : 0, pos && Number.isFinite(pos.frac) ? pos.frac : 0),
-      next: () => { if (page < pages - 1) { page++; measure(); changed(); } else if (ch < chapters - 1) load(ch + 1, 0); else changed(true); },
-      prev: () => { if (page > 0) { page--; measure(); changed(); } else if (ch > 0) load(ch - 1, 'end'); },
-      goPercent: p => { const x = HUB.clamp(p, 0, 0.99999) * chapters; const c = Math.floor(x); if (c === ch) { page = Math.round((x - c) * (pages - 1)); measure(); changed(); } else load(c, x - c); },
-      state: () => ({ pos: { ch, frac: frac() }, percent: chapters ? Math.min(100, ((ch + (pages > 1 ? page / (pages - 1) : 1)) / chapters) * 100) : 0,
-        label: `Chapter ${ch + 1}/${chapters} · page ${page + 1}/${pages}`, atEnd: ch === chapters - 1 && page === pages - 1 }),
+      next: () => {
+        if (vertical) { if (!atBottom()) win().scrollBy({ top: H * 0.85, behavior: 'smooth' }); else if (ch < chapters - 1) load(ch + 1, 0); else changed(true); return; }
+        if (page < pages - 1) { page++; measure(); changed(); } else if (ch < chapters - 1) load(ch + 1, 0); else changed(true);
+      },
+      prev: () => {
+        if (vertical) { if (win().scrollY > 4) win().scrollBy({ top: -H * 0.85, behavior: 'smooth' }); else if (ch > 0) load(ch - 1, 'end'); return; }
+        if (page > 0) { page--; measure(); changed(); } else if (ch > 0) load(ch - 1, 'end');
+      },
+      goPercent: p => {
+        const x = HUB.clamp(p, 0, 0.99999) * chapters; const c = Math.floor(x);
+        if (c !== ch) return load(c, x - c);
+        if (vertical) { win().scrollTo(0, (x - c) * scrollMax()); measure(); changed(); return; }
+        page = Math.round((x - c) * (pages - 1)); measure(); changed();
+      },
+      state: () => ({ pos: { ch, frac: frac() }, percent: chapters ? Math.min(100, ((ch + (vertical ? vfrac : pages > 1 ? page / (pages - 1) : 1)) / chapters) * 100) : 0,
+        label: `Chapter ${ch + 1}/${chapters} · ${vertical ? Math.round(vfrac * 100) + '%' : `page ${page + 1}/${pages}`}`,
+        atEnd: ch === chapters - 1 && (vertical ? vfrac >= 0.999 : page === pages - 1) }),
       relayout: () => load(ch, frac()),
+      setMode: m => { const f = frac(); vertical = m === 'scroll'; return load(ch, f); },
+      mode: () => (vertical ? 'scroll' : 'page'),
       toc: () => tocList,
       goChapter: i => load(i, 0),
       close: () => { urls.forEach(u => URL.revokeObjectURL(u)); frame.remove(); },
@@ -142,10 +205,12 @@ table{max-width:100%;font-size:.9em;}`;
   }
 
   /* ==================================== PDF ==================================== */
-  function PdfEngine(doc) {
+  function PdfEngine(doc, layout) {
     const view = $('#rView');
-    const wrap = el('div', 'r-pdf'); const canvas = el('canvas'); wrap.append(canvas); view.append(wrap);
-    let page = 1, zoom = 1, rendering = null;
+    let vertical = layout === 'scroll', page = 1, zoom = 1, rendering = null, wrap = null, canvas = null, observer = null, slots = [];
+    const n = doc.numPages;
+
+    // ↔ horizontal: one page at a time, fitted to the screen
     async function render() {
       const token = {}; rendering = token;
       const p = await doc.getPage(page);
@@ -162,16 +227,68 @@ table{max-width:100%;font-size:.9em;}`;
       await p.render({ canvasContext: canvas.getContext('2d'), canvas, viewport: vp }).promise.catch(() => {});
       changed();
     }
+
+    // ↕ vertical: all pages under each other, fitted to the width. A page is drawn when it comes
+    // near the screen and cleared again when far away (keeps phones fast with long PDFs).
+    async function drawSlot(i) {
+      const s = slots[i]; if (s.drawn || s.busy) return;
+      s.busy = true;
+      const p = await doc.getPage(i + 1);
+      const width = s.el.clientWidth;
+      const base = p.getViewport({ scale: 1 });
+      const dpr = Math.min(2.5, window.devicePixelRatio || 1);
+      const vp = p.getViewport({ scale: (width / base.width) * dpr });
+      const c = s.el.querySelector('canvas');
+      c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+      s.el.style.aspectRatio = `${base.width} / ${base.height}`;
+      await p.render({ canvasContext: c.getContext('2d'), canvas: c, viewport: vp }).promise.catch(() => {});
+      s.drawn = true; s.busy = false;
+    }
+    function clearFar() { slots.forEach((s, i) => { if (s.drawn && Math.abs(i + 1 - page) > 8) { const c = s.el.querySelector('canvas'); c.width = c.height = 0; s.drawn = false; } }); }
+    async function buildVertical() {
+      const first = (await doc.getPage(1)).getViewport({ scale: 1 });
+      wrap.classList.add('vertical'); wrap.style.setProperty('--pdfw', Math.round(100 * zoom) + '%'); wrap.style.setProperty('--pz', zoom);
+      slots = [...Array(n)].map((_, i) => {
+        const d = el('div', 'r-pdfpage'); d.dataset.p = i + 1; d.style.aspectRatio = `${first.width} / ${first.height}`;
+        d.append(el('canvas')); wrap.append(d); return { el: d, drawn: false };
+      });
+      observer = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) drawSlot(Number(e.target.dataset.p) - 1); }), { root: wrap, rootMargin: '900px 0px' });
+      slots.forEach(s => observer.observe(s.el));
+      let atEnd = false;
+      wrap.addEventListener('scroll', () => {
+        const top = wrap.scrollTop + 40;
+        let i = slots.findIndex(s => s.el.offsetTop + s.el.offsetHeight > top); if (i < 0) i = n - 1;
+        if (i + 1 !== page) { page = i + 1; clearFar(); }
+        changed();
+        const bottom = wrap.scrollTop + wrap.clientHeight >= wrap.scrollHeight - 4;
+        if (bottom && !atEnd) changed(true);
+        atEnd = bottom;
+      }, { passive: true });
+      requestAnimationFrame(() => { slots[page - 1].el.scrollIntoView(); changed(); });
+    }
+    function build() {
+      if (observer) observer.disconnect();
+      if (wrap) wrap.remove();
+      wrap = el('div', 'r-pdf'); view.append(wrap);
+      $('#reader').classList.toggle('scroll-mode', vertical);
+      $('#reader').classList.remove('pdf-zoomed');
+      if (vertical) return buildVertical();
+      canvas = el('canvas'); wrap.append(canvas);
+      return render();
+    }
+    const scrollToPage = () => { if (slots[page - 1]) slots[page - 1].el.scrollIntoView(); changed(); };
     return {
-      open: pos => { page = HUB.clamp((pos && pos.page) || 1, 1, doc.numPages); return render(); },
-      next: () => { if (page < doc.numPages) { page++; wrap.scrollTo(0, 0); render(); } else changed(true); },
-      prev: () => { if (page > 1) { page--; wrap.scrollTo(0, 0); render(); } },
-      goPercent: p => { page = HUB.clamp(Math.round(p * (doc.numPages - 1)) + 1, 1, doc.numPages); render(); },
-      state: () => ({ pos: { page }, percent: (page / doc.numPages) * 100, label: `Page ${page} / ${doc.numPages}`, atEnd: page === doc.numPages }),
-      relayout: render,
-      setZoom: z => { zoom = z; render(); },
+      open: pos => { page = HUB.clamp((pos && pos.page) || 1, 1, n); return build(); },
+      next: () => { if (vertical) { wrap.scrollBy({ top: wrap.clientHeight * 0.85, behavior: 'smooth' }); return; } if (page < n) { page++; wrap.scrollTo(0, 0); render(); } else changed(true); },
+      prev: () => { if (vertical) { wrap.scrollBy({ top: -wrap.clientHeight * 0.85, behavior: 'smooth' }); return; } if (page > 1) { page--; wrap.scrollTo(0, 0); render(); } },
+      goPercent: p => { page = HUB.clamp(Math.round(p * (n - 1)) + 1, 1, n); if (vertical) scrollToPage(); else render(); },
+      state: () => ({ pos: { page }, percent: (page / n) * 100, label: `Page ${page} / ${n}`, atEnd: page === n }),
+      relayout: build,
+      setZoom: z => { zoom = z; build(); },
       zoom: () => zoom,
-      close: () => { $('#reader').classList.remove('pdf-zoomed'); wrap.remove(); try { doc.destroy ? doc.destroy() : doc.loadingTask && doc.loadingTask.destroy(); } catch { /* closed */ } },
+      setMode: m => { vertical = m === 'scroll'; zoom = 1; return build(); },
+      mode: () => (vertical ? 'scroll' : 'page'),
+      close: () => { if (observer) observer.disconnect(); $('#reader').classList.remove('pdf-zoomed', 'scroll-mode'); if (wrap) wrap.remove(); try { doc.destroy ? doc.destroy() : doc.loadingTask && doc.loadingTask.destroy(); } catch { /* closed */ } },
       kind: 'pdf'
     };
   }
@@ -180,7 +297,7 @@ table{max-width:100%;font-size:.9em;}`;
   function ComicEngine(comic, b) {
     const view = $('#rView');
     const cache = new Map();                                  // page index → blob URL (only a few kept)
-    let page = 0, mode = b.mode === 'scroll' ? 'scroll' : 'page', box = null, observer = null;
+    let page = 0, mode = layoutOf(b), box = null, observer = null;
     const n = comic.pages.length;
     const url = async i => {
       if (cache.has(i)) return cache.get(i);
@@ -298,11 +415,24 @@ table{max-width:100%;font-size:.9em;}`;
       row('Line spacing', ...[1.35, 1.6, 1.9].map(v => btn({ 1.35: 'Tight', 1.6: 'Normal', 1.9: 'Wide' }[v], prefs.line === v, () => { prefs.line = v; savePrefs(); engine.relayout(); })));
       row('Margins', ...[12, 22, 40].map(v => btn({ 12: 'Small', 22: 'Normal', 40: 'Wide' }[v], prefs.margin === v, () => { prefs.margin = v; savePrefs(); engine.relayout(); })));
     }
+    // Layout: ↔ pages sideways or ↕ scroll down – saved for this book, and your default for new ones
+    row('Layout', btn('↔ Horizontal', engine.mode() === 'page', () => setLayout('page')), btn(engine.kind === 'comic' ? '↕ Vertical (webtoon)' : '↕ Vertical (scroll)', engine.mode() === 'scroll', () => setLayout('scroll')));
     if (engine.kind === 'comic') {
-      row('Reading', btn('Pages', engine.mode() === 'page', () => { book.mode = 'page'; engine.setMode('page'); opts.onChangeBookSettings({ mode: 'page' }); }), btn('Webtoon (scroll)', engine.mode() === 'scroll', () => { book.mode = 'scroll'; engine.setMode('scroll'); opts.onChangeBookSettings({ mode: 'scroll' }); }));
       row('Direction', btn('Left → right', book.dir !== 'rtl', () => { book.dir = 'ltr'; opts.onChangeBookSettings({ dir: 'ltr' }); }), btn('Manga ← (right to left)', book.dir === 'rtl', () => { book.dir = 'rtl'; opts.onChangeBookSettings({ dir: 'rtl' }); }));
     }
     if (engine.kind === 'pdf') row('Zoom', ...[1, 1.5, 2, 3].map(z => btn('×' + z, engine.zoom() === z, () => engine.setZoom(z))));
+  }
+
+  /** Switch ↔/↕ for the open book: saved on the book (synced) and as default for this kind of book. */
+  async function setLayout(m) {
+    if (!engine || !engine.setMode || engine.mode() === m) return;
+    book.layout = m;
+    const ch = { layout: m };
+    if (engine.kind === 'comic') { book.mode = m; ch.mode = m; }   // older versions read "mode" for comics
+    prefs.layoutDefault = Object.assign({}, prefs.layoutDefault, { [kindKey(book)]: m }); savePrefs();
+    await engine.setMode(m);
+    $('#reader').classList.toggle('scroll-mode', m === 'scroll');
+    opts.onChangeBookSettings(ch);
   }
 
   /** The ☰ panel: chapters (EPUB) or a page jump. */
@@ -356,7 +486,8 @@ table{max-width:100%;font-size:.9em;}`;
       const w = layer.clientWidth, x = e.clientX - layer.getBoundingClientRect().left;
       if (x < w * 0.3) tapLeft(); else if (x > w * 0.7) tapRight(); else toggleChrome();
     };
-    $('#rView').onclick = e => { if (engine && engine.kind === 'comic' && engine.mode() === 'scroll' && !e.target.closest('button')) toggleChrome(); };
+    // vertical comics and PDFs: a tap on the page shows/hides the bars (books do this inside their frame)
+    $('#rView').onclick = e => { if (engine && engine.kind !== 'text' && engine.mode && engine.mode() === 'scroll' && !e.target.closest('button')) toggleChrome(); };
   }
 
   let resizeTimer = null;
@@ -387,18 +518,20 @@ table{max-width:100%;font-size:.9em;}`;
           const links = [...html.matchAll(/<link[^>]+href=["']([^"']+\.css)["'][^>]*>/gi)].map(m => e.resolve(m[1], path));
           for (const c of links) { const f = e.zip.file(c); if (f) css += await f.async('string'); }
           return { html, css, base: path, xhtml: /\.x?html?$/i.test(path) && /xmlns/.test(html.slice(0, 600)), image: async src => { const f = e.zip.file(e.resolve(src, path)); return f ? f.async('blob') : null; } };
-        }, toc, (h, base) => e.resolve(h, base));
+        }, toc, (h, base) => e.resolve(h, base), layoutOf(b));
       } else if (b.format === 'txt') {
         const text = await blob.text();
         const parts = []; const CH = 30000;
         for (let i = 0; i < text.length; i += CH) { let end = Math.min(text.length, i + CH); const nl = text.indexOf('\n\n', end); if (nl > 0 && nl - end < 4000) end = nl; parts.push(text.slice(i, end)); i = end - CH; }
         LIB._spineHrefs = [];
-        engine = TextEngine(parts.length, async i => ({ html: '<body>' + parts[i].split(/\n\s*\n/).map(pp => '<p>' + HUB.esc(pp).replace(/\n/g, '<br>') + '</p>').join('') + '</body>' }), [], null);
+        engine = TextEngine(parts.length, async i => ({ html: '<body>' + parts[i].split(/\n\s*\n/).map(pp => '<p>' + HUB.esc(pp).replace(/\n/g, '<br>') + '</p>').join('') + '</body>' }), [], null, layoutOf(b));
       } else if (b.format === 'pdf') {
-        engine = PdfEngine(await LIB.openPdf(blob));
+        engine = PdfEngine(await LIB.openPdf(blob), layoutOf(b));
       } else if (b.format === 'cbz') {
         engine = ComicEngine(await LIB.openComic(blob), b);
       } else throw new Error('unknown format');
+      // ↕ vertical: the page scrolls itself, so the tap layer steps aside
+      $('#reader').classList.toggle('scroll-mode', engine.mode && engine.mode() === 'scroll');
       await engine.open(b.pos);
     } catch (err) {
       $('#rView').append(el('div', 'r-error', 'This file could not be opened: ' + err.message));

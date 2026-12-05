@@ -41,7 +41,7 @@ window.LIB = window.LIB || {};
   const bookPath = b => `library/books/${b.id}.${b.format}`;
   LIB.REPO_MAX = 25 * 1048576;
   // fields that travel between devices (everything else stays on the device)
-  const SYNCED = ['id', 'title', 'author', 'year', 'lang', 'format', 'kind', 'pages', 'size', 'percent', 'pos', 'finished', 'lastRead', 'dir', 'mode', 'inRepo', 'hasCover', 'added', 'source', 'updated', 'deleted', 'chapters'];
+  const SYNCED = ['id', 'title', 'author', 'year', 'lang', 'format', 'kind', 'pages', 'size', 'percent', 'pos', 'finished', 'lastRead', 'dir', 'mode', 'inRepo', 'hasCover', 'added', 'source', 'updated', 'deleted', 'chapters', 'layout'];
   // per chapter: everything except what only describes THIS device
   const stripChapter = c => { const o = Object.assign({}, c); delete o.hasFile; delete o.fileSynced; return o; };
   const strip = b => { const o = {}; SYNCED.forEach(k => { if (b[k] !== undefined) o[k] = b[k]; }); if (o.chapters) o.chapters = o.chapters.map(stripChapter); return o; };
