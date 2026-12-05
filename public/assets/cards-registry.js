@@ -131,7 +131,7 @@ window.HUB_CARDS = [
     name: 'GitHub Sync',
     icon: '☁️',
     tagline: 'Same data on PC and iPhone',
-    description: 'Connects this device to your PRIVATE GitHub repository (card-hub-data) with a token that can only touch that repository. Quiz Trainer, Study Timer, Library and Checklists then keep their data in sync between your PC and your iPhone app – also on mobile data. Public repositories are refused.',
+    description: 'Connects this device to your PRIVATE GitHub repository (card-hub-data) with a token that can only touch that repository. Quiz Trainer, Study Timer, Library, Checklists and Mind Games then keep their data in sync between your PC and your iPhone app – also on mobile data. Public repositories are refused.',
     howTo: [
       'Create a private repository card-hub-data on GitHub.',
       'Create a fine-grained token: only that repository, Contents: Read and write.',
@@ -187,5 +187,24 @@ window.HUB_CARDS = [
     accent: '#2fa36b',
     files: ['cards/checklist/index.html', 'cl-data.js', 'cl-sync.js', 'cl-app.js', 'checklist.css', 'assets/sync.js']
   },
-  { id: 'slot-7', name: 'Coming soon', icon: '🔒', tagline: 'Will come soon', description: 'A future card.', howTo: [], status: 'soon', path: '', category: 'Future', version: '–', added: '', accent: '#59607a', files: [] }
+  {
+    id: 'games',
+    name: 'Mind Games',
+    icon: '🧠',
+    tagline: 'Sudoku, crosswords and more – new every time',
+    description: 'Puzzles to train your brain, generated fresh every time: Sudoku (4 levels, always one solution), crosswords, word search, memory and a mental-math sprint. A Daily puzzle that is the same on all your devices, best times and statistics synced with GitHub Sync, and unfinished games you can continue later.',
+    howTo: [
+      'Pick a game, then a level and “▶ New game” – or “📅 Daily” for today’s puzzle.',
+      'Sudoku: tap a cell, then a number. ✎ Notes for pencil marks, 💡 Hint if you are stuck.',
+      'Crossword: tap a cell or a clue and type. Tap the cell again to switch across/down.',
+      'Leave any time – “Continue” brings you back where you stopped.'
+    ],
+    status: 'ready',
+    path: 'cards/games/index.html',
+    category: 'Brain training',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#7c5cf0',
+    files: ['cards/games/index.html', 'gm-core.js', 'gm-words.js', 'gm-sudoku.js', 'gm-crossword.js', 'gm-wordsearch.js', 'gm-memory.js', 'gm-math.js', 'gm-app.js', 'games.css']
+  },
 ];

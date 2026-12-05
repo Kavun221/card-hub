@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<!--
+  Mind Games card – new puzzles every time, in levels.
+    gm-core.js        shared tools: random numbers, timer, results + sync (GM.*)
+    gm-words.js       words and clues for Crossword and Word search
+    gm-sudoku.js      Sudoku (4 levels, always one solution)
+    gm-crossword.js   Crossword (generated from the word list)
+    gm-wordsearch.js  Word search
+    gm-memory.js      Memory (pairs)
+    gm-math.js        Mental math sprint
+    gm-app.js         the screens (load last)
+  Add a game: a new gm-<name>.js that calls GM.register({...}) – see gm-core.js – and a
+  <script> line below, before gm-app.js.
+-->
+<html lang="en" data-root="../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Mind Games</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Card Hub">
+  <meta name="theme-color" content="#080a18">
+  <script src="../../assets/theme.js"></script>
+  <link rel="stylesheet" href="../../assets/common.css">
+  <link rel="stylesheet" href="games.css">
+</head>
+<body class="dark">
+  <div class="gm-wrap">
+    <div class="gm-top"><h1>🧠 Mind Games</h1><span id="syncSlot"></span></div>
+    <main id="gm"></main>
+  </div>
+  <dialog id="result" class="gm-result"><div id="resultBody"></div></dialog>
+
+  <script src="../../assets/site-config.js"></script>
+  <script src="../../assets/cards-registry.js"></script>
+  <script src="../../assets/common.js"></script>
+  <script src="../../assets/sync.js"></script>
+  <script src="gm-core.js"></script>
+  <script src="gm-words.js"></script>
+  <script src="gm-sudoku.js"></script>
+  <script src="gm-crossword.js"></script>
+  <script src="gm-wordsearch.js"></script>
+  <script src="gm-memory.js"></script>
+  <script src="gm-math.js"></script>
+  <script src="gm-app.js"></script>
+</body>
+</html>
