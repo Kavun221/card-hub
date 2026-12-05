@@ -106,6 +106,45 @@ window.HUB_CARDS = [
     accent: '#0e9aa7',
     files: ['cards/converter/index.html', 'cv-core.js', 'cv-layout.js', 'cv-images.js', 'cv-pdf.js', 'cv-word.js', 'cv-data.js', 'cv-units.js', 'cv-app.js', 'converter.css', 'vendor/ (libraries + licences)', 'server/auth.js', 'server/set-password.js']
   },
+  {
+    id: 'timer',
+    name: 'Study Timer',
+    icon: '⏱️',
+    tagline: 'Time your study, see your progress',
+    description: 'Press Start when you study and Stop when you are done – every session is saved with its category. See charts per day/week/month, time per category and a summary dataset. Your own categories, edit or add sessions by hand, export CSV. Keeps counting if you close the app, and syncs between PC and iPhone with GitHub Sync.',
+    howTo: [
+      'Pick a category (add your own under Categories), press ▶ Start.',
+      'Press ■ Stop when you finish – the session is saved.',
+      'Choose a period (Today, 7 days, 30 days, 12 months, All) to see charts and the summary table.',
+      'Forgot to start? “+ Add by hand”. Set up the GitHub Sync card to see the same data on your phone.'
+    ],
+    status: 'ready',
+    path: 'cards/timer/index.html',
+    category: 'Learning',
+    version: '1.0',
+    added: '2026-12-05',
+    accent: '#00a888',
+    files: ['cards/timer/index.html', 'timer-data.js', 'timer-charts.js', 'timer.js', 'timer.css', 'assets/sync.js']
+  },
+  {
+    id: 'sync',
+    name: 'GitHub Sync',
+    icon: '☁️',
+    tagline: 'Same data on PC and iPhone',
+    description: 'Connects this device to your PRIVATE GitHub repository (card-hub-data) with a token that can only touch that repository. Quiz Trainer and Study Timer then keep their data in sync between your PC and your iPhone app – also on mobile data. Public repositories are refused.',
+    howTo: [
+      'Create a private repository card-hub-data on GitHub.',
+      'Create a fine-grained token: only that repository, Contents: Read and write.',
+      'Paste user name, repository and token in this card on every device (also in the iPhone app) and press Connect & test.'
+    ],
+    status: 'ready',
+    path: 'cards/sync/index.html',
+    category: 'Tools',
+    version: '1.0',
+    added: '2026-12-05',
+    accent: '#338ced',
+    files: ['cards/sync/index.html', 'sync-card.js', 'sync-card.css', 'assets/sync.js']
+  },
   // ---- locked slots: replace one with a real card when you build it ----
   { id: 'slot-5', name: 'Coming soon', icon: '🔒', tagline: 'Will come soon', description: 'A future card.', howTo: [], status: 'soon', path: '', category: 'Future', version: '–', added: '', accent: '#59607a', files: [] },
   { id: 'slot-6', name: 'Coming soon', icon: '🔒', tagline: 'Will come soon', description: 'A future card.', howTo: [], status: 'soon', path: '', category: 'Future', version: '–', added: '', accent: '#59607a', files: [] },

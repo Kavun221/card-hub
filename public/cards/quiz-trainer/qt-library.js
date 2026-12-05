@@ -106,7 +106,7 @@ window.QT = window.QT || {};
     const foot = el('div', 'row');
     const b1 = el('button', 'btn', '⬇ Backup all (quizzes + history)'); b1.onclick = QT.backupAll;
     const b2 = el('button', 'btn', 'Load backup'); b2.onclick = () => $('#file').click();
-    foot.append(b1, b2, el('span', 'small muted', 'Your quizzes and results are saved in this browser.'));
+    foot.append(b1, b2, el('span', 'small muted', HUB.sync.isOn() ? 'Saved in this browser and synced to your private GitHub repository.' : 'Your quizzes and results are saved in this browser. Set up the GitHub Sync card to use them on your phone too.'));
     v.append(foot);
   };
 
@@ -241,12 +241,11 @@ window.QT = window.QT || {};
 
     const d = el('div', 'row');
     const clr = el('button', 'btn', 'Reset history');
-    clr.onclick = async () => { if (confirm('Delete all attempts for this quiz?')) { await QT.db.del('att:' + id); QT.route(); } };
+    clr.onclick = async () => { if (confirm('Delete all attempts for this quiz? (On all your synced devices.)')) { await QT.resetAttempts(id); QT.route(); } };
     const del = el('button', 'btn danger', 'Delete quiz');
     del.onclick = async () => {
       if (!confirm(`Delete “${quiz.title}” and its history?`)) return;
-      await QT.db.del('quiz:' + id); await QT.db.del('att:' + id); await QT.db.del('set:' + id);
-      await QT.db.set('index', (await QT.getIndex()).filter(x => x.id !== id));
+      await QT.deleteQuiz(id);
       location.hash = '';
     };
     d.append(clr, del);

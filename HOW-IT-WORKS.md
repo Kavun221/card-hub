@@ -29,6 +29,26 @@ welcome screen ── click/Enter ──► visit counted (once per session) ─
 
 ---
 
+## Setup: iPhone app and GitHub Sync
+
+**Install on the iPhone**
+1. Open **https://kavun221.github.io/card-hub/** in **Safari**.
+2. Tap **Share** (square with arrow) → **Add to Home Screen** → **Add**.
+3. Open **Card Hub** from the home screen: full screen, own icon, works offline.
+The home-screen app has its **own storage** (separate from Safari), so connect GitHub Sync inside the app.
+
+**Connect GitHub Sync (once per device)**
+1. github.com → **+ → New repository** → `card-hub-data` → **Private** → tick *Add a README file* → Create.
+2. Your picture → **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**:
+   *Only select repositories* → `card-hub-data`; *Repository permissions* → **Contents: Read and write**; expiry e.g. 1 year.
+3. Open the **GitHub Sync** card → user name, `card-hub-data`, token → **Connect & test**.
+   Do the same in the iPhone app (keep the token in your password manager to paste it).
+Quiz Trainer and Study Timer then sync by themselves. Files in `card-hub-data`:
+`quiz-trainer/index.json`, `quiz-trainer/quiz-<id>.json`, `quiz-trainer/results-<id>.json`, `timer/timer.json`.
+
+**Extend:** add a card's files to `CORE` in `public/sw.js` to make it work offline; use
+`HUB.sync.update(path, merge, local)` to make it sync (see `TM.syncNow` in `timer-data.js`).
+
 ## server/server.js
 A web server built only from Node's own modules.
 
@@ -56,17 +76,25 @@ A web server built only from Node's own modules.
 | HTTPS rule | `isLocal()` / `isHttps()`: the login page and form only work on the PC itself or over HTTPS; anywhere else they show “Login needs HTTPS”. |
 | Other protections | Logins from other websites are refused (Sec-Fetch-Site / Origin check); the “go back to” address after login must be one of our own pages (no open redirect). |
 
-## public/index.html + assets/main.js (main page)
+## public/index.html + assets/main.js + assets/main.css (main page)
+Light “daylight” theme (colours = the `--day-*` variables at the top of `main.css`).
+The card select works like a game character select: an ordered **roster** (the cards from
+`cards-registry.js`) and a **current index**; next/previous move the index and **wrap around** at both ends.
+
 | Function | What it does |
 |---|---|
-| `init()` | Puts your name and the site name on the page, builds the cards, shows the welcome screen – or skips it if you already entered in this session / came back with `#cards`. |
-| `enterHub()` | Runs on click/Enter on the welcome screen: fade-out, remember "entered", count the visit, show the cards. |
-| `showSelect()` | Shows the card grid and the counter. |
-| `buildCards()` | Creates one `<button class="game-card">` per entry in `HUB_CARDS` (icon, name, tagline, READY/SOON badge, accent colour). |
-| `focusCard(i)` | Highlights card *i* and fills the detail strip (name, description, Play button). |
-| `openCard(card)` | Ready card → short animation, then go to its page. Locked card → shake + "will come soon". |
-| `onKeys(e)` | Enter on welcome; arrow keys move between cards; Enter opens. |
-| `starfield(canvas)` | The flying stars. Stops itself when you leave the welcome screen. Respects "reduce motion". |
+| `init()` | Puts your name and the site name on the page, builds the carousel, shows the welcome screen – or skips it if you already entered in this session / came back with `#cards`. Remembers which card was in the middle (`sessionStorage hub:lastCard`). |
+| `enterHub()` | Click/tap/Enter on the welcome screen: fade-out, remember “entered”, count the visit, show the cards. |
+| `showSelect()` | Shows the card select and the counter. |
+| `buildCards()` | One `<button class="game-card">` per roster entry (picture, name, tagline, READY/SOON/PRIVATE badge, accent colour) + one dot each. Clicking the middle card plays it; clicking a side card brings it to the middle. |
+| `offsetOf(i)` | Shortest signed distance from card *i* to the current one with wrap-around (with 9 cards, card 9 is at −1 when card 1 is in the middle). |
+| `layout()` | Places every card from its offset: 0 = big in the middle, ±1 = smaller and turned towards the middle, ±2 = further back and faded, further = hidden. Done with CSS `transform` (the animation comes from the CSS `transition`). Change the numbers here to change the look of the carousel. |
+| `goTo(i)` / `next()` / `prev()` | Change the current card (wrapping), then `layout()` and `showDetail()`. |
+| `showDetail()` | The panel under the carousel: name, tagline, “1 / 9”, stat chips (Type, Level, Status), description, Play button. |
+| `openCard(card)` | The “spawn” step: opens the card’s page – or shakes it and says “will come soon” / “private”. |
+| `onKeys(e)` | ← → move, Home/End first/last, Enter plays (Enter/Space on the welcome screen enters). |
+| `enableSwipe(area)` | A horizontal swipe of 40 px or more moves one card (phones, trackpads); a swipe is never also a click. |
+| `sky(canvas)` | Soft pastel bubbles drifting up behind the welcome text (paused when “reduce motion” is on). |
 
 ## assets/visitor-counter.js
 | Function | What it does |
@@ -102,6 +130,7 @@ Scripts load in this order (see its `index.html`); `qt-app.js` is last and start
 | `qt-import.js` | `QT.normalizeQuiz()` checks and cleans a quiz file · `QT.importFiles()` · `QT.backupAll()` · `QT.restoreBackup()` (merges, no duplicates) · `QT.setupDrop()` drag-and-drop. |
 | `qt-library.js` | `QT.renderHome()` quizzes + overall progress · `QT.renderQuiz(id)` start panel (range, shuffle, pass mark) and results (tiles, chart with **Full quiz / All attempts** switch, history table) · `buildRangePicker()` From/To boxes + presets · `QT.rangeText()` / `QT.rangeTag()`. |
 | `qt-play.js` | `QT.startSession(quiz, set, onlyIds)` · `QT.renderQuestion()` · `needCount()` · `isRight()` · `pick()` · `go()` · keyboard handler · `finish()` saves the attempt · `QT.renderResults()`. |
+| `qt-sync.js` | `QT.syncNow()` / `QT.syncSoon()`: quiz list (`quiz-trainer/index.json` with deleted quizzes), each quiz (`quiz-<id>.json`, newest copy wins) and its results + reset time + settings (`results-<id>.json`, merged so no result is lost). Never redraws in the middle of a quiz. Storage helpers it relies on: `QT.touchResults`, `QT.resetAttempts`, `QT.deleteQuiz` (qt-storage.js). |
 | `qt-app.js` | `QT.route()` picks the screen from the URL (`#quiz/<id>`) · `QT.ordered(quiz)` · `QT.scored(q)` · `QT.paras()` · `QT.fmtDur()` · `QT.setTop()` · `boot()`. |
 
 **The question range**
@@ -125,6 +154,36 @@ Saved attempt fields: `at, right, wrong, skipped, unscored, pct, secs, from, to,
 | `selectCell(td)` | Shows the cell address and value in the formula bar. |
 | `showInfo(card)` | The ⓘ dialog: description, how to use, files, "Open card". |
 | `exportCsv()` | Downloads `tech-table.csv` (cells are quoted; text starting with `= + - @` is neutralised so Excel can't run it as a formula). |
+
+## App mode: `public/manifest.webmanifest` + `public/sw.js`
+* The **manifest** gives the name, icons (`assets/icons/`), colours and “open full screen”. Every page links it
+  and has the iPhone tags (`apple-touch-icon`, `apple-mobile-web-app-capable`, …).
+* **`sw.js`** (service worker) is registered by `common.js` on https and on this PC.
+  Pages: network first, cache when offline. Scripts/styles/icons: from cache, refreshed in the background.
+  **Never cached:** `/cards/converter/`, `/auth/`, `/api/`, and other domains (the GitHub API).
+  `CORE` = files stored at install. Bump `VERSION` to throw away old caches.
+* `HUB.isApp()` tells whether the page runs as the installed app (adds the `app-mode` class).
+
+## `assets/sync.js` – GitHub Sync (HUB.sync)
+| Function | What it does |
+|---|---|
+| `settings()` / `save()` / `forget()` | User name + repository (localStorage `hub:sync`) and the token (localStorage `hub:syncToken`) **for this device only**. |
+| `test(s)` | Checks the token format, reads the repository, **refuses public repositories**, then writes `card-hub-sync.json` to prove write access. |
+| `read(path)` | GitHub contents API → `{ data, sha }`; files over 1 MB are fetched raw. 404 → `{ data: null }`. |
+| `write(path, data, sha)` | Saves JSON (UTF-8 → base64). If the file changed meanwhile GitHub answers 409 → `{ conflict: true }`. |
+| `update(path, merge, local)` | read → `merge(remote, local)` → write; on a conflict it reads and merges again (up to 4 times). Skips the write when nothing changed. |
+| `mergeById(a, b)` | Union of `{ id, updated, deleted? }` lists; newest `updated` wins; deleted items stay as tombstones so deletes sync. |
+| `status()` / `onStatus()` / `badge()` | Last result per card and the ☁ pill in the card headers (click = sync now). |
+
+## Card: GitHub Sync (`public/cards/sync/`)
+`sync-card.js`: `drawStatus()` (connected? last sync per card), `connect()` (runs `HUB.sync.test`, then saves), `forget()`.
+
+## Card: Study Timer (`public/cards/timer/`)
+| File | What it holds |
+|---|---|
+| `timer-data.js` | The data object `{ categories, sessions, running }` (localStorage `hub:timerData`, GitHub `timer/timer.json`). `TM.start/stop` (the running timer stores its **start time**, so it keeps counting when the app is closed and can be stopped on another device) · `TM.addCategory/renameCategory/deleteCategory` (each category keeps a fixed colour slot) · `TM.saveSession/deleteSession` (tombstones) · `TM.merge` (newest wins per item; a running timer already saved as a session elsewhere is stopped) · `TM.syncNow/syncSoon` · `TM.stats(range)` (totals, per category, buckets per day/week/month, daily average, longest, best day, streak – calendar-safe on daylight-saving days) · `TM.fmt/clock`. |
+| `timer-charts.js` | `TM.barChart` (stacked bars per period, 2px gaps, rounded tops, hover tooltip) and `TM.catChart` (time per category with value + share written out). Colour-blind-safe palette in fixed order; built with DOM calls, no innerHTML. |
+| `timer.js` | The screen: `drawTimer`, `drawCategories`, `drawSummary` (tiles + charts + the summary dataset table), `drawSessions`, `editSession` (add/edit by hand), `exportCsv` (sessions + summary, `;`-separated for Norwegian Excel). Syncs on open, when the app comes back to the screen, when online again and after changes; never redraws an input you are typing in. |
 
 ## Card: Converter (`public/cards/converter/`) – private
 Everything runs in the browser. Files are read with the File API and never uploaded; the page's

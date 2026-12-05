@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!--
+  GitHub Sync card – connect this device to your PRIVATE data repository.
+  Logic: sync-card.js. The sync itself: assets/sync.js (used by Quiz Trainer and Study Timer).
+-->
+<html lang="en" data-root="../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>GitHub Sync</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Card Hub">
+  <meta name="theme-color" content="#080a18">
+  <link rel="stylesheet" href="../../assets/common.css">
+  <link rel="stylesheet" href="sync-card.css">
+</head>
+<body class="dark">
+  <main class="sc">
+    <header class="sc-head">
+      <div class="sc-icon">☁️</div>
+      <div><h1>GitHub Sync</h1><p class="muted">Use your quizzes and study times on your PC <b>and</b> your iPhone – also on mobile data.</p></div>
+    </header>
+
+    <section class="box" id="statusBox"></section>
+
+    <section class="box">
+      <h2>Connect this device</h2>
+      <p class="muted">Do this once on every device – also inside the iPhone home-screen app (it has its own storage, separate from Safari).</p>
+      <label class="fld"><span>GitHub user name</span><input id="owner" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="Kavun221"></label>
+      <label class="fld"><span>Private data repository</span><input id="repo" autocapitalize="off" spellcheck="false" placeholder="card-hub-data"></label>
+      <label class="fld"><span>Token (starts with github_pat_)</span><input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"></label>
+      <div class="row">
+        <button id="connect" class="btn primary" type="button">Connect &amp; test</button>
+        <button id="forget" class="btn" type="button">Forget on this device</button>
+      </div>
+      <div id="msg" class="msg" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="box">
+      <h2>First time? Make the repository and the token (5 minutes, on your PC)</h2>
+      <ol class="steps">
+        <li><b>Create the private repository.</b> On github.com: <b>+ → New repository</b> → name <code>card-hub-data</code> → choose <b>Private</b> → tick <b>Add a README file</b> → <b>Create repository</b>.</li>
+        <li><b>Create the token.</b> GitHub → your picture → <b>Settings</b> → <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li>
+        <li>Name: <code>Card Hub sync</code> · Expiration: e.g. 1 year · Repository access: <b>Only select repositories</b> → <code>card-hub-data</code>.</li>
+        <li>Permissions → Repository permissions → <b>Contents: Read and write</b>. Nothing else. → <b>Generate token</b> → copy it.</li>
+        <li>Paste it above with your user name and press <b>Connect &amp; test</b>. Save the token in your password manager so you can paste it on the iPhone too.</li>
+      </ol>
+      <p class="muted small">Safety: the token can only touch <code>card-hub-data</code>. It is stored only on the device where you typed it – not in the code and not on GitHub. Lost your phone? Delete the token on GitHub (same page) and make a new one.</p>
+    </section>
+  </main>
+
+  <script src="../../assets/site-config.js"></script>
+  <script src="../../assets/cards-registry.js"></script>
+  <script src="../../assets/common.js"></script>
+  <script src="../../assets/sync.js"></script>
+  <script src="sync-card.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "Card Hub",
+  "short_name": "Card Hub",
+  "description": "Mr. Buell's card hub: Quiz Trainer, Study Timer, Tech Table and more.",
+  "start_url": "./index.html#cards",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f0ff",
+  "theme_color": "#f4f0ff",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

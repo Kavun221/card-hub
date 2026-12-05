@@ -25,7 +25,7 @@ kbd { font: 600 12px var(--hub-mono); border: 1px solid currentColor; border-bot
 :focus-visible { outline: 3px solid var(--hub-gold); outline-offset: 3px; }
 
 /* Top bar on card pages */
-.hub-bar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 14px; padding: 8px 16px;
+.hub-bar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 14px; padding: 8px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
   background: rgba(8, 10, 24, .92); backdrop-filter: blur(6px); color: var(--hub-ink); border-bottom: 1px solid var(--hub-line); font-size: 14px; }
 .hub-back { color: var(--hub-gold); text-decoration: none; font-weight: 700; letter-spacing: .02em; }
 .hub-back:hover { text-decoration: underline; }
@@ -40,3 +40,14 @@ kbd { font: 600 12px var(--hub-mono); border: 1px solid currentColor; border-bot
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Sync status pill (assets/sync.js → HUB.sync.badge) */
+.sync-badge { border: 1px solid var(--hub-line); background: rgba(14, 17, 48, .6); color: var(--hub-muted); border-radius: 20px; padding: 5px 12px; font: 600 12.5px var(--hub-font); cursor: pointer; white-space: nowrap; }
+.sync-badge[data-state="ok"] { color: #57d68d; border-color: #2d6e4b; }
+.sync-badge[data-state="syncing"] { color: var(--hub-gold); }
+.sync-badge[data-state="error"] { color: #ff8f8f; border-color: #7a3a3a; }
+.sync-badge[data-state="offline"] { color: var(--hub-gold); }
+
+/* iPhone app mode: bigger tap targets, no accidental text selection on buttons */
+.app-mode button { -webkit-tap-highlight-color: transparent; }
+.app-mode body { -webkit-touch-callout: none; }
