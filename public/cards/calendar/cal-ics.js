@@ -7,7 +7,8 @@
  *
  *  CAL.ics(items) → the file text. One item:
  *    { uid, title, date: 'YYYY-MM-DD', time: 'HH:MM' | '', mins (length, default 60),
- *      note, repeat: '' | 'weekly' | 'monthly' | 'yearly', alarm: minutes before | null }
+ *      note, repeat: '' | 'weekly' | 'monthly' | 'yearly', alarm: minutes before | null,
+ *      alarms: [minutes before the start, …] (several reminders), rrule: 'FREQ=YEARLY;BYMONTH=2;BYDAY=2SU' (Important dates) }
  *  All-day items use DATE values; timed items use "floating" local time (no time zone),
  *  so 18:00 stays 18:00 on your phone.
  *  CAL.download(name, text)  saves the file (iPhone Safari offers "Add to Calendar").
@@ -54,7 +55,9 @@ window.CAL = window.CAL || {};
         L.push('DTSTART;VALUE=DATE:' + dateOnly(it.date), 'DTEND;VALUE=DATE:' + `${next.getFullYear()}${pad(next.getMonth() + 1)}${pad(next.getDate())}`);
       }
       if (it.note) L.push('DESCRIPTION:' + esc(it.note));
-      if (it.repeat && /^(weekly|monthly|yearly)$/.test(it.repeat)) L.push('RRULE:FREQ=' + it.repeat.toUpperCase());
+      if (it.rrule && /^FREQ=YEARLY(;BYMONTH=\d{1,2})?(;BYDAY=-?\d[A-Z]{2})?$/.test(it.rrule)) L.push('RRULE:' + it.rrule);
+      else if (it.repeat && /^(weekly|monthly|yearly)$/.test(it.repeat)) L.push('RRULE:FREQ=' + it.repeat.toUpperCase());
+      (Array.isArray(it.alarms) ? it.alarms : []).filter(m => Number.isFinite(m)).slice(0, 8).forEach(m => L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(it.title), `TRIGGER:${m >= 0 ? '-' : ''}PT${Math.abs(Math.round(m))}M`, 'END:VALARM'));
       if (Number.isFinite(it.alarm) && it.alarm !== null) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(it.title), `TRIGGER:-PT${Math.max(0, Math.round(it.alarm))}M`, 'END:VALARM');
       L.push('END:VEVENT');
     });

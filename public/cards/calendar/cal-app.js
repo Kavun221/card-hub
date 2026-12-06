@@ -56,6 +56,11 @@
       const l = lists.get(c.list), b = l && boards.get(l.board);
       out.push({ kind: 'task', icon: '✅', title: c.title, date: c.due, time: '', sub: [b && b.title, l && l.title].filter(Boolean).join(' › '), href: '../checklist/', uid: 'task-' + c.id });
     });
+    // 🎂 Important dates – this year, last year and next year, so every month view has them
+    if (window.DTR) (HUB.store.get('rec:dates', []) || []).filter(d => !d.deleted).forEach(d => {
+      const y = new Date().getFullYear();
+      [y - 1, y, y + 1].forEach(yy => { const o = DTR.on(d, yy); if (o) out.push({ kind: 'date', icon: d.icon || '🎂', title: d.title, date: o, time: d.time || '', sub: 'Important date', href: '../dates/', uid: 'date-' + d.id + '-' + yy }); });
+    });
     return out;
   }
   const itemsOn = (k, fixed) => fixed.filter(i => i.date === k)

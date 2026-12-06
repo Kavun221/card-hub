@@ -9,10 +9,13 @@
  *                   After every try the coach adapts (sk-engine.js): good → harder questions,
  *                   difficult → easier ones; your level (A1–B2) moves with you.
  *  🔁 Tricky words  the words you often miss, to practise one by one.
+ *  🎭 Role play     small conversations in real situations (sk-roleplay.js): café, doctor, shop,
+ *                   job interview … – their lines are read out loud, you answer by voice.
  *  📖 Read aloud    a reading text from the Languages card, sentence by sentence.
  *  No speech recognition in this browser → 🎙️ records you instead: listen to yourself next to
  *  the model and rate it (😕 / 🙂 / 😃) – the coach adapts from that.
- *  URL options: ?lang=no|ta  &level=A1..B2 (start there)  &read=B1.textId (open a text)
+ *  Languages: Norwegian, Tamil, German, French, Mandarin, Japanese (Chinese/Japanese scored per character).
+ *  URL options: ?lang=no|ta|de|fr|zh|ja  &level=A1..B2 (start there)  &read=B1.textId (open a text)
  * ============================================================================
  */
 (function () {
@@ -21,13 +24,16 @@
   HUB.cardShell('speak');
   const root = $('#sk');
   const P = new URLSearchParams(location.search);
-  const LANG = { no: { code: 'nb-NO', name: 'Norwegian', flag: '🇳🇴' }, ta: { code: 'ta-IN', name: 'Tamil', flag: '🇮🇳' } };
+  const LANG = { no: { code: 'nb-NO', name: 'Norwegian', flag: '🇳🇴' }, ta: { code: 'ta-IN', name: 'Tamil', flag: '🇮🇳' }, de: { code: 'de-DE', name: 'German', flag: '🇩🇪' }, fr: { code: 'fr-FR', name: 'French', flag: '🇫🇷' }, zh: { code: 'zh-CN', name: 'Mandarin', flag: '🇨🇳' }, ja: { code: 'ja-JP', name: 'Japanese', flag: '🇯🇵' } };
   let lang = LANG[P.get('lang')] ? P.get('lang') : (HUB.store.get('speakLang', 'no') || 'no');
   let mode = P.get('read') ? 'read' : 'talk', prompt = null, target = 0, free = false, busy = false;
   const btn = (t, cls, fn, title) => { const b = el('button', 'btn ' + (cls || ''), t); b.type = 'button'; b.onclick = fn; if (title) { b.title = title; b.setAttribute('aria-label', title); } return b; };
   const myName = () => HUB.store.get('speakName', '') || String((window.SITE_CONFIG || {}).ownerName || '').replace(/^(mr|mrs|ms|dr)\.?\s+/i, '') || 'Alex';
   const textOf = s => (Array.isArray(s) ? s[0] : s).replace('{name}', myName());
-  const trOf = s => (Array.isArray(s) ? s[1] : '').replace('{name}', myName());
+  const trOf = s => (Array.isArray(s) ? s[1] || '' : '').replace('{name}', myName());
+  /** all accepted spellings of a suggestion (Japanese: kana and kanji …) */
+  const variants = s => [Array.isArray(s) ? s[0] : s].concat(Array.isArray(s) && Array.isArray(s[2]) ? s[2] : []).map(v => v.replace('{name}', '{name}'));
+  let targetVariants = null;
   const C = () => LANG[lang].code;
 
   if (P.get('level') && SK.START[P.get('level')]) {
@@ -49,7 +55,7 @@
     top.append(langs, lvBox);
     root.append(top);
     const tabs = el('div', 'tabs');
-    [['talk', '💬 Conversation'], ['words', `🔁 Tricky words ${Object.keys(st.weak).length ? '(' + Object.keys(st.weak).length + ')' : ''}`], ['read', '📖 Read aloud']].forEach(([k, t]) => { const b = el('button', 'tab' + (mode === k ? ' on' : ''), t); b.type = 'button'; b.onclick = () => { mode = k; draw(); }; tabs.append(b); });
+    [['talk', '💬 Conversation'], ['role', '🎭 Role play'], ['words', `🔁 Tricky words ${Object.keys(st.weak).length ? '(' + Object.keys(st.weak).length + ')' : ''}`], ['read', '📖 Read aloud']].forEach(([k, t]) => { const b = el('button', 'tab' + (mode === k ? ' on' : ''), t); b.type = 'button'; b.onclick = () => { mode = k; draw(); }; tabs.append(b); });
     root.append(tabs);
     if (!SK.canListen()) root.append(el('p', 'note', SK.canRecord() ? '🎙️ This browser can’t turn speech into text, so you will record yourself and compare with the model. (Chrome on PC/Android and Safari on iPhone can listen.)' : 'This browser can neither listen nor record – you can still listen to the questions and answers.'));
     if (!SK.canSay(C())) root.append(el('p', 'note', `🔈 No ${LANG[lang].name} voice on this device – add one in the system settings (Language / Speech) to hear the questions.`));
@@ -59,6 +65,7 @@
     root.textContent = '';
     header();
     if (mode === 'talk') talk();
+    else if (mode === 'role') roleplay();
     else if (mode === 'words') words();
     else read();
     root.append(el('p', 'muted small', 'Privacy: speech-to-text is done by your browser (Chrome uses Google, Safari uses Apple). Card Hub never stores your voice; recordings in record mode stay on this device and disappear when you leave.'));
@@ -85,7 +92,7 @@
     const fr = el('label', 'tgl'); const fc = el('input'); fc.type = 'checkbox'; fc.checked = free; fc.onchange = () => { free = fc.checked; draw(); }; fr.append(fc, el('span', '', 'Answer in my own words'));
     sug.append(fr); root.append(sug);
     const out = el('div'); out.id = 'skOut';
-    root.append(micArea(() => free ? null : textOf(p.say[target]), res => feedback(out, res, p)), out);
+    root.append(micArea(() => { targetVariants = free ? null : variants(p.say[target]); return free ? null : textOf(p.say[target]); }, res => feedback(out, res, p)), out);
     const nx = el('div', 'row center'); nx.append(btn('Skip ›', 'sm', () => { prompt = null; draw(); })); root.append(nx);
   }
 
@@ -133,7 +140,8 @@
       if (!ok) card.append(el('div', 'small', 'Tip: use one of the ideas above, for example: ' + textOf(p.say[0])));
       return finish(res, card);
     }
-    res = SK.compare(r.target, r.heard, lang, myName());
+    res = targetVariants && targetVariants.length > 1 ? SK.best(targetVariants, r.heard, lang, myName()) : SK.compare(r.target, r.heard, lang, myName());
+    targetVariants = null;
     finish(res, card);
 
     function finish(rs, c) {
@@ -155,6 +163,44 @@
       cardEl.append(row);
       if (!cardEl.parentNode) out.append(cardEl); else if (cardEl.parentNode !== out) out.append(cardEl);
     }
+  }
+
+  /* -------------------------------- role play ------------------------------- */
+  /** a short conversation in a real situation (sk-roleplay.js): their lines are read out loud,
+      on your turn you say one of the suggestions and get feedback, then the story goes on */
+  function roleplay(id) {
+    const list = (window.SK_ROLE || {})[lang] || [];
+    if (!id) {
+      const p = el('div', 'panel'); p.append(el('h2', '', '🎭 Role play'), el('p', 'small muted', 'Real situations, turn by turn. Listen to the other person, then answer with your voice.'));
+      if (!list.length) p.append(el('p', 'muted', 'Role plays for this language are coming.'));
+      list.forEach(r => { const b = el('button', 'unit wide'); b.type = 'button'; b.append(el('b', '', `${r.icon} ${r.title}`), el('span', 'small muted', `  ${r.level} · ${r.turns.filter(t => t.you).length} answers`)); b.onclick = () => { root.textContent = ''; header(); roleplay(r.id); }; p.append(b); });
+      root.append(p); return;
+    }
+    const r = list.find(x => x.id === id); let i = 0; const scores = [];
+    const chat = el('div', 'chat'); root.append(el('h2', '', `${r.icon} ${r.title}`), chat);
+    const stage = el('div'); root.append(stage);
+    const step = () => {
+      stage.textContent = '';
+      if (i >= r.turns.length) { const avg = Math.round(scores.reduce((a, b) => a + b, 0) / Math.max(1, scores.length)); stage.append(el('div', 'panel endp', `🎉 Conversation finished – average ${avg} %`)); const b = btn('Another role play', 'primary', () => { mode = 'role'; draw(); }); stage.append(b); if (window.SND) SND.play('win'); return; }
+      const t = r.turns[i];
+      if (t.them) {
+        const m = el('div', 'msg them'); m.append(el('div', '', t.them)); if (t.tr) m.append(el('div', 'tr small', t.tr)); const en = el('div', 'small muted', t.en); en.hidden = true; m.append(en); m.onclick = () => { en.hidden = !en.hidden; };
+        chat.append(m); SK.say(t.them, C()); i++; setTimeout(step, 400); return;
+      }
+      let pick = 0;
+      const box = el('div', 'panel'); box.append(el('div', 'small muted', 'Your turn – choose and say:'));
+      const draw2 = () => {
+        box.querySelectorAll('.sug').forEach(x => x.remove());
+        t.you.forEach((s, k) => { const c = el('div', 'sug' + (k === pick ? ' on' : '')); const tx = el('div', 'grow'); tx.append(el('div', 'st', textOf(s))); if (trOf(s)) tx.append(el('div', 'tr small', trOf(s))); tx.onclick = () => { pick = k; draw2(); SK.say(textOf(s), C(), true); }; c.append(tx, btn('🔊', 'sm', () => SK.say(textOf(s), C()), 'Listen'), btn('🐢', 'sm', () => SK.say(textOf(s), C(), true), 'Slowly')); box.insertBefore(c, box.querySelector('.micbox')); });
+      };
+      const res = el('div');
+      box.append(micArea(() => { targetVariants = variants(t.you[pick]); return textOf(t.you[pick]); }, rr => feedback(res, rr, { q: r.id + ':' + i, d: 0 }, () => {
+        scores.push(SK.state(lang).seen[r.id + ':' + i] || 0);
+        const m = el('div', 'msg you'); m.append(el('div', '', textOf(t.you[pick]))); chat.append(m); i++; step();
+      })), res);
+      draw2(); stage.append(box);
+    };
+    step();
   }
 
   /* ------------------------------ tricky words ----------------------------- */

@@ -118,10 +118,11 @@ window.LGS = window.LGS || {};
         p.append(el('div', 'small muted', 'Free writing'), el('p', 'rq', t.prompt));
         const ta = el('textarea'); ta.rows = 6; ta.maxLength = 3000; ta.setAttribute('aria-label', 'Your text'); ta.value = HUB.store.get(`lgDraft:${lang}:${level}`, '') || '';
         ta.oninput = () => HUB.store.set(`lgDraft:${lang}:${level}`, ta.value);
-        const cnt = el('div', 'small muted'); const upd = () => { cnt.textContent = `${ta.value.trim() ? ta.value.trim().split(/\s+/).length : 0} words (aim: ${t.min}+)`; }; ta.addEventListener('input', upd); upd();
+        const cjk = lang === 'zh' || lang === 'ja', count = v => cjk ? [...v.replace(/[\s.,!?。、！？，a-z()]/gi, '')].length / 2 : (v.trim() ? v.trim().split(/\s+/).length : 0);   // Chinese/Japanese: 2 characters ≈ 1 word
+        const cnt = el('div', 'small muted'); const upd = () => { cnt.textContent = `${Math.floor(count(ta.value))} ${cjk ? 'words (≈ 2 characters each)' : 'words'} (aim: ${t.min}+)`; }; ta.addEventListener('input', upd); upd();
         p.append(ta, cnt, ctx.btn('Check my text', 'primary', () => {
           if (p.dataset.done) return; p.dataset.done = '1';
-          const words = ta.value.trim() ? ta.value.trim().split(/\s+/).length : 0, low = ctx.norm(ta.value);
+          const words = Math.floor(count(ta.value)), low = ctx.norm(ta.value);
           const keys = t.keys.map(k => ({ k: k.split('|')[0], ok: k.split('|').some(x => low.includes(ctx.norm(x))) }));
           const ok = words >= t.min && keys.every(k => k.ok);
           const list = el('ul', 'small');

@@ -39,3 +39,18 @@ body { --accent: #0ca678; }
 .wchip:disabled { opacity: .3; }
 .model { background: var(--hub-field); border-radius: 10px; padding: 10px; white-space: pre-wrap; }
 .good { color: var(--hub-good); } .wrong { color: var(--hub-bad); }
+/* growth path, tests, grammar (lg-app.js / lg-test.js) */
+.path { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 6px; }
+.pstage { text-align: center; display: grid; justify-items: center; gap: 2px; padding: 6px 2px; border-radius: 12px; opacity: .45; filter: grayscale(1); font-size: 12px; }
+.pstage.done { opacity: 1; filter: none; } .pstage.now { opacity: 1; filter: none; background: color-mix(in srgb, var(--accent) 16%, var(--hub-field)); outline: 2px solid var(--accent); }
+.pstage .pic { font-size: 30px; } .pstage b { font-size: 12px; } .pstage span { font-size: 10px; }
+.stage-mini { font-size: 13px; font-weight: 700; }
+.wod { margin-top: 6px; color: var(--accent); }
+.guide ol { margin: 6px 0 0; padding-left: 20px; line-height: 1.7; }
+.panel.locked { opacity: .7; }
+.unit.gram { border-style: dashed; }
+.gexp p { line-height: 1.6; margin: 8px 0; }
+.exr { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--hub-line); }
+.small-r { font-size: 15px; }
+.grow-up { font-size: 44px; } .grow-up .pic { font-size: 54px; }
+@media (max-width: 520px) { .pstage span { display: none; } .pstage .pic { font-size: 24px; } }

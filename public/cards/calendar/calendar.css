@@ -28,3 +28,4 @@ body { --accent: #f0803c; }
   .dots { flex-direction: row; flex-wrap: wrap; gap: 3px; }
   .study { position: static; font-size: 9px; }
 }
+.ditem.k-date { background: color-mix(in srgb, #d6336c 25%, var(--hub-field)); }

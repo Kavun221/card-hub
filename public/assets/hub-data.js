@@ -68,12 +68,23 @@
     study30: { name: 'Study 30 minutes', icon: '📚', test: (day) => HUB.data.studySecs(dayStart(day), dayStart(day) + 86400000) >= 1800 },
     puzzle: { name: 'Solve the Daily puzzle', icon: '🧩', test: (day, c) => c.games.some(r => r.daily === day && r.won) },
     read: { name: 'Read', icon: '📖', test: (day, c) => c.books.some(b => b.lastRead && HUB.data.dayKey(b.lastRead) === day) },
-    focus: { name: 'One focus session', icon: '🍅', test: (day, c) => c.focus.some(f => HUB.data.dayKey(f.start) === day) }
+    focus: { name: 'One focus session', icon: '🍅', test: (day, c) => c.focus.some(f => HUB.data.dayKey(f.start) === day) },
+    workout: { name: 'Work out', icon: '🏋️', test: (day, c) => c.fitness.some(r => r.kind === 'workout' && r.date === day) },
+    water: { name: 'Reach the water goal', icon: '💧', test: (day, c) => HUB.data.fitDay(day, c.fitness).water >= HUB.data.fitGoals(c.fitness).water },
+    steps: { name: 'Reach the step goal', icon: '👟', test: (day, c) => HUB.data.fitDay(day, c.fitness).steps >= HUB.data.fitGoals(c.fitness).steps }
   };
+  /* Fitness card data (cards/fitness): a day's steps = highest value, water = imported or the sum tapped on all devices */
+  HUB.data.fitDay = (day, recs) => {
+    const r = (recs || (HUB.store.get('rec:fitness', []) || [])).filter(x => !x.deleted && x.kind === 'day' && x.date === day);
+    const imp = r.find(x => String(x.id).endsWith('-import')) || {};
+    return { steps: Math.max(0, ...r.map(x => x.steps || 0)), water: Math.max(imp.water || 0, r.filter(x => !String(x.id).endsWith('-import')).reduce((a, x) => a + (x.water || 0), 0)) };
+  };
+  HUB.data.fitGoals = recs => Object.assign({ water: 2500, steps: 8000, perWeek: 3 }, (recs || (HUB.store.get('rec:fitness', []) || [])).find(x => x.id === 'goals' && !x.deleted) || {});
   HUB.habitContext = async () => ({
     books: await HUB.data.books(),
     games: HUB.data.gameResults(),
-    focus: (HUB.store.get('rec:focus', []) || []).filter(r => !r.deleted)
+    focus: (HUB.store.get('rec:focus', []) || []).filter(r => !r.deleted),
+    fitness: (HUB.store.get('rec:fitness', []) || []).filter(r => !r.deleted)
   });
   HUB.habitDone = (h, day, ctx) => !!((h.days || {})[day]) || !!(h.auto && HUB.habitAuto[h.auto] && ctx && HUB.habitAuto[h.auto].test(day, ctx));
   /** current streak: days in a row up to today (today may still be open) */

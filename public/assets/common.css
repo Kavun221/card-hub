@@ -62,7 +62,15 @@ kbd { font: 600 12px var(--hub-mono); border: 1px solid currentColor; border-bot
 /* Top bar on card pages */
 .hub-bar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 14px; padding: 8px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
   background: var(--hub-bar); backdrop-filter: blur(6px); color: var(--hub-ink); border-bottom: 1px solid var(--hub-line); font-size: 14px; }
-.hub-back { color: var(--hub-gold); text-decoration: none; font-weight: 700; letter-spacing: .02em; }
+.hub-back { color: var(--hub-gold); text-decoration: none; font-weight: 700; letter-spacing: .02em; display: inline-flex; align-items: center; min-height: 40px; padding: 4px 12px 4px 8px; margin-left: -8px;
+  border-radius: 12px; border: 1px solid color-mix(in srgb, var(--hub-gold) 45%, transparent); }
+/* ⌂ back to all cards – bottom-right on every card page (common.js HUB.backHelpers) */
+.hub-home { position: fixed; right: calc(14px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 44; width: 52px; height: 52px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 26px; line-height: 1; text-decoration: none; color: var(--hub-ink); background: var(--hub-panel); border: 1px solid var(--hub-line);
+  box-shadow: 0 6px 18px var(--hub-shadow); opacity: .92; }
+.hub-home:hover, .hub-home:focus-visible { opacity: 1; border-color: var(--hub-gold); }
+body.has-pet, body:has(.hub-home) { padding-bottom: 84px; }
+@media print { .hub-home { display: none; } }
 .hub-back:hover { text-decoration: underline; }
 .hub-bar-title { font-weight: 700; color: var(--hub-muted); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* ☀ / 🌙 button on the right of the top bar (theme.js + HUB.cardShell) */

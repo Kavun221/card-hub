@@ -3,7 +3,7 @@
  *   SK_DATA.<lang> = [{ d, q, tr?, en, say: [suggested answers], keys: [words a free answer should contain] }]
  *     d    difficulty 1 (first words) … 10 (B2 discussion) – the adaptive coach picks around your level
  *     q    the question Card Hub asks (read out loud)       tr  Latin letters (Tamil)
- *     say  answers you can repeat: 'text' or ['Tamil text', 'latin letters']; {name} = your name
+ *     say  answers you can repeat: 'text' or ['text', 'latin letters', [other spellings the recognizer may give]]; {name} = your name
  *     keys a free answer counts as an answer when it contains one of these (a|b = either)
  *   Difficulty ↔ level: 1–2 A1 · 3–4 A2 · 5–7 B1 · 8–10 B2
  */
@@ -56,5 +56,41 @@ window.SK_DATA = {
     { d: 8, q: 'உங்கள் வேலையைப் பற்றி சொல்லுங்கள்.', tr: 'ungal velaiyai patri sollungal.', en: 'Tell me about your work.', say: [['நான் ஒரு அலுவலகத்தில் வேலை செய்கிறேன். வேலை கடினமாக இருந்தாலும் எனக்கு பிடிக்கும்.', 'naan oru aluvalagathil velai seigiren. velai kadinamaaga irundhaalum enakku pidikkum.']], keys: ['வேலை'] },
     { d: 9, q: 'சுற்றுச்சூழலைப் பாதுகாக்க நாம் என்ன செய்யலாம்?', tr: 'sutruchoozhalai paadhukaakka naam enna seiyalaam?', en: 'What can we do to protect the environment?', say: [['நாம் குறைவாக பிளாஸ்டிக் பயன்படுத்தலாம்.', 'naam kuraivaaga plastic payanpaduthalaam.']], keys: ['பயன்படுத்தலாம்|செய்யலாம்|குறைவாக'] },
     { d: 10, q: 'பொங்கல் பண்டிகையை எப்படி கொண்டாடுவீர்கள்?', tr: 'pongal pandigaiyai eppadi kondaaduveergal?', en: 'How do you celebrate Pongal?', say: [['முதலில் வீட்டை கோலத்தால் அலங்கரிப்போம். பிறகு பொங்கல் சமைப்போம்.', 'mudhalil veettai kolathaal alangarippom. piragu pongal samaippom.']], keys: ['முதலில்|பிறகு'] }
+  ],
+  de: [
+    { d: 1, q: 'Hallo!', en: 'Hello!', say: ['Hallo!', 'Hallo, wie geht’s?'], keys: ['hallo'] },
+    { d: 1, q: 'Wie heißt du?', en: 'What is your name?', say: ['Ich heiße {name}.'], keys: ['heiße|bin'] },
+    { d: 1, q: 'Wie geht es dir?', en: 'How are you?', say: ['Gut, danke!', 'Mir geht es gut, danke.'], keys: ['gut'] },
+    { d: 2, q: 'Woher kommst du?', en: 'Where are you from?', say: ['Ich komme aus Norwegen.'], keys: ['komme aus'] },
+    { d: 2, q: 'Wo wohnst du?', en: 'Where do you live?', say: ['Ich wohne in Oslo.'], keys: ['wohne'] },
+    { d: 3, q: 'Was trinkst du gern?', en: 'What do you like to drink?', say: ['Ich trinke gern Kaffee.'], keys: ['trinke|gern'] },
+    { d: 4, q: 'Was machst du am Wochenende?', en: 'What are you doing at the weekend?', say: ['Am Wochenende gehe ich wandern.'], keys: ['wochenende|gehe|mache'] },
+    { d: 5, q: 'Was hast du gestern gemacht?', en: 'What did you do yesterday?', say: ['Gestern habe ich gearbeitet.'], keys: ['habe|gestern|bin'] }
+  ],
+  fr: [
+    { d: 1, q: 'Bonjour !', en: 'Hello!', say: ['Bonjour !', 'Bonjour, ça va ?'], keys: ['bonjour|salut'] },
+    { d: 1, q: 'Comment tu t’appelles ?', en: 'What is your name?', say: ['Je m’appelle {name}.'], keys: ['appelle|suis'] },
+    { d: 1, q: 'Comment ça va ?', en: 'How are you?', say: ['Ça va bien, merci.'], keys: ['bien|ça va'] },
+    { d: 2, q: 'Tu viens d’où ?', en: 'Where are you from?', say: ['Je viens de Norvège.'], keys: ['viens'] },
+    { d: 2, q: 'Où est-ce que tu habites ?', en: 'Where do you live?', say: ['J’habite à Oslo.'], keys: ['habite'] },
+    { d: 3, q: 'Qu’est-ce que tu aimes boire ?', en: 'What do you like to drink?', say: ['J’aime le café.'], keys: ['aime'] },
+    { d: 4, q: 'Qu’est-ce que tu fais ce week-end ?', en: 'What are you doing this weekend?', say: ['Ce week-end, je vais faire une randonnée.'], keys: ['vais|week-end|weekend'] },
+    { d: 5, q: 'Qu’est-ce que tu as fait hier ?', en: 'What did you do yesterday?', say: ['Hier, j’ai travaillé.'], keys: ['hier|ai'] }
+  ],
+  zh: [
+    { d: 1, q: '你好！', tr: 'nǐ hǎo!', en: 'Hello!', say: [['你好！', 'nǐ hǎo!']], keys: ['你好'] },
+    { d: 1, q: '你叫什么名字？', tr: 'nǐ jiào shénme míngzi?', en: 'What is your name?', say: [['我叫{name}。', 'wǒ jiào {name}.']], keys: ['叫'] },
+    { d: 1, q: '你好吗？', tr: 'nǐ hǎo ma?', en: 'How are you?', say: [['我很好，谢谢。', 'wǒ hěn hǎo, xièxie.']], keys: ['好'] },
+    { d: 2, q: '你是哪国人？', tr: 'nǐ shì nǎ guó rén?', en: 'Which country are you from?', say: [['我是挪威人。', 'wǒ shì Nuówēi rén.']], keys: ['人'] },
+    { d: 2, q: '你住在哪儿？', tr: 'nǐ zhù zài nǎr?', en: 'Where do you live?', say: [['我住在奥斯陆。', 'wǒ zhù zài Àosīlù.']], keys: ['住'] },
+    { d: 3, q: '你喜欢喝什么？', tr: 'nǐ xǐhuan hē shénme?', en: 'What do you like to drink?', say: [['我喜欢喝茶。', 'wǒ xǐhuan hē chá.']], keys: ['喜欢'] }
+  ],
+  ja: [
+    { d: 1, q: 'こんにちは！', tr: 'konnichiwa!', en: 'Hello!', say: [['こんにちは！', 'konnichiwa!', ['今日は']]], keys: ['こんにちは|今日は'] },
+    { d: 1, q: 'おなまえは？', tr: 'onamae wa?', en: 'What is your name?', say: [['わたしは{name}です。', 'watashi wa {name} desu.', ['私は{name}です']]], keys: ['です'] },
+    { d: 1, q: 'おげんきですか？', tr: 'ogenki desu ka?', en: 'How are you?', say: [['はい、げんきです。', 'hai, genki desu.', ['はい元気です', 'はい、元気です']]], keys: ['げんき|元気'] },
+    { d: 2, q: 'どこからきましたか？', tr: 'doko kara kimashita ka?', en: 'Where are you from?', say: [['ノルウェーからきました。', 'Noruwē kara kimashita.', ['ノルウェーから来ました']]], keys: ['きました|来ました'] },
+    { d: 3, q: 'なにをのみますか？', tr: 'nani o nomimasu ka?', en: 'What will you drink?', say: [['おちゃをのみます。', 'ocha o nomimasu.', ['お茶を飲みます']], ['コーヒーをのみます。', 'kōhī o nomimasu.', ['コーヒーを飲みます']]], keys: ['のみます|飲みます'] },
+    { d: 4, q: 'しゅうまつはなにをしますか？', tr: 'shūmatsu wa nani o shimasu ka?', en: 'What do you do at the weekend?', say: [['ともだちとあいます。', 'tomodachi to aimasu.', ['友達と会います']]], keys: ['あいます|会います|します|いきます|行きます'] }
   ]
 };

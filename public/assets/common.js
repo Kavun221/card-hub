@@ -110,7 +110,28 @@ window.HUB = window.HUB || {};
       bar.append(tb);
     }
     document.body.prepend(bar);
+    HUB.backHelpers(back.href);
     return card;
+  };
+
+  /**
+   * Easier way back to the card select (added by cardShell on every card page):
+   *   • a round ⌂ button in the bottom-RIGHT corner – easy to reach with the thumb
+   *   • on phones: swipe from the left edge to the right (like the iPhone back gesture,
+   *     which the Home Screen app doesn't have)
+   * Both go to index.html#cards. Hidden while a full-screen view (e.g. the Library reader) is open.
+   */
+  HUB.backHelpers = href => {
+    const fab = HUB.el('a', 'hub-home', '⌂');
+    fab.href = href; fab.title = 'All cards'; fab.setAttribute('aria-label', 'Back to all cards');
+    document.body.append(fab);
+    let x0 = null, y0 = 0;
+    document.addEventListener('touchstart', e => { const t = e.touches[0]; x0 = t.clientX <= 22 ? t.clientX : null; y0 = t.clientY; }, { passive: true });
+    document.addEventListener('touchend', e => {
+      if (x0 === null) return;
+      const t = e.changedTouches[0], dx = t.clientX - x0, dy = Math.abs(t.clientY - y0); x0 = null;
+      if (dx > 90 && dy < 60 && !document.querySelector('dialog[open]')) location.href = href;
+    }, { passive: true });
   };
 
   /**
