@@ -1,0 +1,5 @@
+/* car.css – Vehicle log */
+body { --accent: #1971c2; }
+.due, .entry { display: flex; align-items: center; gap: 10px; width: 100%; margin: 6px 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--hub-line); background: var(--hub-panel); color: var(--hub-ink); font: inherit; text-align: left; cursor: pointer; }
+.due.soon { border-color: #f08c00; } .due.late { border-color: var(--hub-bad); } .entry .grow { display: grid; } .cost { font: 700 14px var(--hub-mono); }
+.crow { display: flex; align-items: center; gap: 10px; margin: 6px 0; } .cl { width: 150px; font-size: 13px; } .fbig { font: 900 28px var(--hub-display); color: var(--accent); }

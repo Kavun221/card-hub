@@ -1,0 +1,5 @@
+/* chores.css – Chores & plants */
+body { --accent: #2f9e44; }
+.chrow { display: flex; align-items: center; gap: 8px; margin: 6px 0; padding: 6px 8px 6px 12px; border-radius: 12px; border: 1px solid var(--hub-line); background: var(--hub-panel); }
+.chrow.late { border-color: var(--hub-bad); } .chrow.today { border-color: #f08c00; }
+.chmain { display: grid; text-align: left; border: 0; background: none; color: var(--hub-ink); font: inherit; cursor: pointer; padding: 4px 0; min-width: 0; }

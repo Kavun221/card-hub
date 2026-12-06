@@ -7,8 +7,15 @@
  *    budget   { id: 'b-<cat>', type: 'budget', cat, limit }           monthly limit per category
  *    goal     { id, type: 'goal', name, icon, target, deadline, deposits: [{ at, amount, note }] }
  *    settings { id: 'settings', type: 'settings', currency: 'NOK' }
+ *    sub      { id, type: 'sub', name, icon, amount, every: 'month'|'year'|'week', next (date), remind }
+ *    worth    { id: 'w-<YYYY-MM>', type: 'worth', month, savings, invest, other, debt }
  *  Tabs: 📅 Month (in / out / left, spending per category with budget bars, the list) ·
- *        🎯 Goals (progress, “save X per month to make it”, deposits) · 📈 Year (12 months)
+ *        🔁 Subscriptions (cost per month and per year, renewal dates; the Reminders card warns
+ *        3 days before a renewal; “✓ Paid” moves the date on and logs an expense) ·
+ *        📈 Net worth (one snapshot a month: savings, investments, other, debt → a line; just
+ *        numbers – no advice) ·
+ *        🎯 Goals (progress, “save X per month to make it”, deposits, 🧮 “Can I afford it?”: how many
+ *        months a purchase takes with what you save on average) · 📊 Year (12 months)
  *  BU.monthTotals(txs, 'YYYY-MM') and BU.perMonth(goal) are exported for tests.
  *  Money is never sent anywhere except your own private sync repo.
  * ============================================================================
@@ -34,10 +41,10 @@
   function draw() {
     root.textContent = '';
     const tabs = el('div', 'chips tabs');
-    [['month', '📅 Month'], ['goals', '🎯 Savings goals'], ['year', '📈 Year']].forEach(([k, t]) => { const c = el('button', 'chip' + (tab === k ? ' on' : ''), t); c.type = 'button'; c.onclick = () => { tab = k; draw(); }; tabs.append(c); });
+    [['month', '📅 Month'], ['subs', '🔁 Subscriptions'], ['goals', '🎯 Savings goals'], ['worth', '📈 Net worth'], ['year', '📊 Year']].forEach(([k, t]) => { const c = el('button', 'chip' + (tab === k ? ' on' : ''), t); c.type = 'button'; c.onclick = () => { tab = k; draw(); }; tabs.append(c); });
     tabs.append(el('span', 'grow'), btn('⚙', 'sm', settings, 'Settings'));
     root.append(tabs);
-    ({ month: drawMonth, goals: drawGoals, year: drawYear })[tab]();
+    ({ month: drawMonth, subs: drawSubs, goals: drawGoals, worth: drawWorth, year: drawYear })[tab]();
   }
 
   function drawMonth() {
@@ -101,8 +108,63 @@
     d.append(r); d.showModal();
   }
 
+  /* ------------------------------ 🔁 subscriptions ------------------------------ */
+  const perMonthOf = x => x.every === 'year' ? x.amount / 12 : x.every === 'week' ? x.amount * 52 / 12 : x.amount;
+  const nextDate = (k, every) => { const d = new Date(k + 'T12:00'); if (every === 'year') d.setFullYear(d.getFullYear() + 1); else if (every === 'week') d.setDate(d.getDate() + 7); else d.setMonth(d.getMonth() + 1); return HUB.data.dayKey(d.getTime()); };
+  const soonRM = () => { if (window.RM && RM.soon) RM.soon(); };
+  function drawSubs() {
+    const subs = of('sub').sort((a, b) => (a.next || '9').localeCompare(b.next || '9')), m = subs.reduce((a, x) => a + perMonthOf(x), 0);
+    const st = el('div', 'stats'); [[money(m), 'per month'], [money(m * 12), 'per year'], [String(subs.length), 'subscriptions']].forEach(([v, k]) => { const x = el('div', 'stat'); x.append(el('b', '', v), el('span', '', k)); st.append(x); });
+    root.append(st, btn('+ Subscription', 'primary', () => subForm(null)));
+    subs.forEach(x => {
+      const n = x.next ? Math.round((new Date(x.next + 'T12:00') - new Date(HUB.data.dayKey() + 'T12:00')) / 864e5) : null;
+      const r = el('div', 'subrow' + (n !== null && n <= 3 ? ' soon' : ''));
+      const t = el('button', 'grow submain'); t.type = 'button'; t.onclick = () => subForm(x);
+      t.append(el('b', '', `${x.icon || '🔁'} ${x.name}`), el('span', 'small muted', `${money(x.amount)} / ${x.every}${x.next ? ` · renews ${n === 0 ? 'today' : n < 0 ? `${-n} d ago` : `in ${n} d`}` : ''}`));
+      r.append(t, btn('✓ Paid', 'sm', () => { store.put({ type: 'tx', dir: 'out', date: HUB.data.dayKey(), amount: x.amount, cat: '📱 Bills & subscriptions', note: x.name }); store.put(Object.assign({}, x, { next: nextDate(x.next || HUB.data.dayKey(), x.every) })); soonRM(); HUB.toast('Logged as an expense'); }, 'Mark as paid – logs an expense'));
+      root.append(r);
+    });
+    if (subs.length) root.append(el('p', 'small muted', `💡 That is ${money(m * 12)} a year. Cancel what you have not used for a month.`));
+  }
+  function subForm(x0) {
+    const d = $('#dlg'); d.textContent = ''; const x = x0 ? Object.assign({}, x0) : { type: 'sub', name: '', icon: '🔁', amount: 0, every: 'month', next: HUB.data.dayKey(), remind: true };
+    d.append(el('h2', '', x0 ? 'Edit subscription' : '🔁 New subscription'));
+    const q = el('div', 'chips'); [['🎬', 'Netflix'], ['🎵', 'Spotify'], ['📺', 'Disney+'], ['☁️', 'iCloud'], ['🏋️', 'Gym'], ['📱', 'Phone'], ['🎓', 'Course platform']].forEach(([i, n]) => { const b = el('button', 'chip', `${i} ${n}`); b.type = 'button'; b.onclick = () => { name.value = n; x.icon = i; }; q.append(b); }); d.append(q);
+    const f = (l, n, v) => { n.value = v == null ? '' : v; const w = el('label', 'fld'); w.append(el('span', '', l), n); d.append(w); return n; };
+    const name = f('Name', el('input'), x.name); name.maxLength = 40;
+    const r = el('div', 'row'); d.append(r);
+    const am = el('input'); am.type = 'number'; am.min = 0; am.step = '0.01'; am.value = x.amount || ''; const ev = el('select'); [['month', 'every month'], ['year', 'every year'], ['week', 'every week']].forEach(([k, t]) => ev.append(new Option(t, k))); ev.value = x.every;
+    const nx = el('input'); nx.type = 'date'; nx.value = x.next || '';
+    [[`Amount (${cur()})`, am], ['How often', ev], ['Next payment', nx]].forEach(([l, n]) => { const w = el('label', 'fld'); w.append(el('span', '', l), n); r.append(w); });
+    const tg = el('label', 'tgl'); const c = el('input'); c.type = 'checkbox'; c.checked = x.remind !== false; tg.append(c, el('span', '', '🔔 Remind me 3 days before it renews')); d.append(tg);
+    const b = el('div', 'row'); b.append(btn('Save', 'primary', () => { if (!name.value.trim() || !(+am.value > 0)) return HUB.toast('Name and amount please'); Object.assign(x, { name: name.value.trim(), amount: +am.value, every: ev.value, next: nx.value, remind: c.checked }); store.put(x); soonRM(); d.close(); }));
+    if (x0) b.append(btn('🗑 Cancelled it', 'danger', () => { store.remove(x0.id); soonRM(); d.close(); HUB.toast(`🎉 ${money(perMonthOf(x0) * 12)} a year saved`); }));
+    b.append(btn('Cancel', '', () => d.close())); d.append(b); d.showModal(); name.focus();
+  }
+
+  /* -------------------------------- 📈 net worth -------------------------------- */
+  function drawWorth() {
+    const snaps = of('worth').sort((a, b) => a.month.localeCompare(b.month)), m = new Date().toISOString().slice(0, 7), curS = store.get('w-' + m) || { id: 'w-' + m, type: 'worth', month: m, savings: '', invest: '', other: '', debt: '' };
+    const val = x => (+x.savings || 0) + (+x.invest || 0) + (+x.other || 0) - (+x.debt || 0);
+    const p = el('div', 'panel'); p.append(el('h2', '', `📈 ${mName(m)}`), el('p', 'small muted', 'Once a month: what you have and what you owe. Only numbers for you – no advice.'));
+    const g = el('div', 'row wrapr');
+    [['💰 Savings', 'savings'], ['📈 Investments', 'invest'], ['🏠 Other (car, home value…)', 'other'], ['💳 Debt (loans, credit)', 'debt']].forEach(([l, k]) => { const i = el('input'); i.type = 'number'; i.min = 0; i.value = curS[k]; i.onchange = () => store.put(Object.assign({}, store.get('w-' + m) || curS, { [k]: i.value === '' ? '' : +i.value })); const w = el('label', 'fld'); w.append(el('span', '', l), i); g.append(w); });
+    p.append(g, el('div', 'wbig', money(val(curS))));
+    root.append(p);
+    if (snaps.length >= 2) {
+      const cp = el('div', 'panel'); cp.append(el('h2', '', 'Over time'));
+      const vals = snaps.map(val), mx = Math.max(...vals.map(Math.abs), 1), W = 600, H = 160;
+      const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('class', 'wchart');
+      const pts = vals.map((v, i) => `${(i / (vals.length - 1)) * (W - 20) + 10},${H / 2 - v / mx * (H / 2 - 12)}`).join(' ');
+      const base = document.createElementNS(NS, 'line'); base.setAttribute('x1', 0); base.setAttribute('x2', W); base.setAttribute('y1', H / 2); base.setAttribute('y2', H / 2); base.setAttribute('class', 'wbase');
+      const pl = document.createElementNS(NS, 'polyline'); pl.setAttribute('points', pts); pl.setAttribute('class', 'wline'); svg.append(base, pl); cp.append(svg);
+      const ch = vals[vals.length - 1] - vals[vals.length - 2]; cp.append(el('p', 'small', `Since last month: ${ch >= 0 ? '▲' : '▼'} ${money(Math.abs(ch))} · ${snaps.length} months tracked`));
+      root.append(cp);
+    }
+  }
+
   function drawGoals() {
-    root.append(btn('+ New savings goal', 'primary', () => goalForm(null)));
+    root.append(btn('+ New savings goal', 'primary', () => goalForm(null)), btn('🧮 Can I afford it?', '', afford));
     const goals = of('goal');
     if (!goals.length) { root.append(el('div', 'empty', '🎯 Saving for a trip, a laptop, an exam voucher or a buffer? Add a goal and log what you put aside.')); return; }
     goals.sort((a, b) => (a.deadline || '9').localeCompare(b.deadline || '9')).forEach(g => {
@@ -126,9 +188,9 @@
     store.put(Object.assign({}, g, { deposits: (g.deposits || []).concat({ at: Date.now(), amount: sign * Math.round(n * 100) / 100 }) }));
     if (sign > 0 && saved(g) < g.target && saved(g) + n >= g.target) HUB.toast(`🎉 Goal “${g.name}” reached!`);
   }
-  function goalForm(g) {
+  function goalForm(g, presetTarget) {
     const d = $('#dlg'); d.textContent = '';
-    const x = g ? Object.assign({}, g) : { type: 'goal', name: '', icon: '🎯', target: 0, deadline: '', deposits: [] };
+    const x = g ? Object.assign({}, g) : { type: 'goal', name: '', icon: '🎯', target: presetTarget || 0, deadline: '', deposits: [] };
     d.append(el('h2', '', g ? 'Edit goal' : 'New savings goal'));
     const name = el('input'); name.maxLength = 50; name.value = x.name; name.placeholder = 'e.g. Japan trip, AZ-104 voucher, buffer';
     const nw = el('label', 'fld'); nw.append(el('span', '', 'Goal'), name); d.append(nw);
@@ -156,6 +218,20 @@
     const cats = {}; ms.forEach(m => Object.entries(m.cats).forEach(([c, v]) => { cats[c] = (cats[c] || 0) + v; }));
     Object.entries(cats).sort((a, b) => b[1] - a[1]).slice(0, 6).forEach(([c, v]) => p.append(el('div', 'small', `${c}: ${money(v)} (${Math.round(v / out * 100)} %)`)));
     root.append(p);
+  }
+
+  /** 🧮 how many months a purchase takes, from the average of what you had left the last 6 months */
+  function afford() {
+    const d = $('#dlg'); d.textContent = ''; d.append(el('h2', '', '🧮 Can I afford it?'));
+    const txs = of('tx'), months = Array.from({ length: 6 }, (_, i) => { const t = new Date(); t.setMonth(t.getMonth() - i - 1); return t.toISOString().slice(0, 7); }), lefts = months.map(m => monthTotals(txs, m)).filter(t => t.inc || t.out).map(t => t.left);
+    const avg = lefts.length ? lefts.reduce((a, b) => a + b, 0) / lefts.length : 0;
+    d.append(el('p', 'small muted', lefts.length ? `On average you had ${money(avg)} left per month (last ${lefts.length} months).` : 'Log a few months of income and spending first – then this gets accurate.'));
+    const price = el('input'); price.type = 'number'; price.min = 0; price.placeholder = 'price'; const have = el('input'); have.type = 'number'; have.min = 0; have.placeholder = 'already saved (optional)';
+    const r = el('div', 'row'); r.append(price, have); d.append(r);
+    const out = el('div', 'afford'); d.append(out);
+    const calc = () => { const pr = +price.value || 0, hv = +have.value || 0, need = Math.max(0, pr - hv); out.textContent = ''; if (!pr) return; if (!need) { out.append(el('b', '', '✅ You already have enough.')); return; } if (avg <= 0) { out.append(el('b', '', '⚠ You have not had money left over on average – look at the budgets first.')); return; } const mo = Math.ceil(need / avg); out.append(el('b', '', `⏳ About ${mo} month${mo === 1 ? '' : 's'}`), el('div', 'small muted', `if you put aside ${money(avg)} a month (all of what is left). Half of it: ${Math.ceil(need / (avg / 2))} months.`)); };
+    price.oninput = have.oninput = calc;
+    const b = el('div', 'row'); b.append(btn('🎯 Make it a goal', 'primary', () => { if (!(+price.value > 0)) return; d.close(); goalForm(null, +price.value); }), btn('Close', '', () => d.close())); d.append(b); d.showModal(); price.focus();
   }
 
   function settings() {

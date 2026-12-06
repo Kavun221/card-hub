@@ -8,3 +8,4 @@ body { --accent: #c2255c; }
 .stsel { font-size: 13px; padding: 4px 6px; max-width: 120px; }
 .pcard { display: flex; align-items: center; gap: 12px; width: 100%; margin: 6px 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--hub-line); background: var(--hub-panel); color: var(--hub-ink); font: inherit; text-align: left; cursor: pointer; }
 .pav { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-weight: 800; }
+.msgbox { border: 1px solid var(--hub-line); border-radius: 12px; padding: 10px; margin: 8px 0; } .msgbox p { margin: 6px 0; }

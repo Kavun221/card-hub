@@ -13,6 +13,10 @@
  *  Screens: month grid (‹ › and Today) → tap a day → the day's list + "+ Event"
  *  Export:  "⇩ Export to calendar" downloads one .ics with everything from today on;
  *           "⇩" on one item downloads just that item (cal-ics.js).
+ *  📡 Deadlines radar (radar()): ONE timeline of everything with a date in the next 90 days from
+ *     all cards – exams, certifications expiring, important dates, trips, savings goals, project
+ *     milestones, documents/warranties expiring, car checks, subscription renewals, job follow-ups
+ *     and your events – grouped by week, with a “days left” chip (red ≤ 7, orange ≤ 30).
  *  occurs(ev, day) – does an event (with its repeat rule) happen on that day?
  * ============================================================================
  */
@@ -68,8 +72,43 @@
     .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
 
   /* ---------------------------------- month ---------------------------------- */
+  let radarOn = HUB.store.get('calRadar', false);
+  const rec = n => (HUB.store.get('rec:' + n, []) || []).filter(r => !r.deleted);
+  /** every dated thing from every card in the next `days` days → [{ date, icon, text, href }] */
+  function deadlines(days = 90) {
+    const t0 = today(), end = HUB.data.dayKey(Date.now() + days * 864e5), out = [], add = (date, icon, text, href) => { if (date && date >= t0 && date <= end) out.push({ date, icon, text, href }); };
+    rec('exams').forEach(e => add(e.date, '🎓', `Exam: ${e.name}`, '../exams/'));
+    rec('certs').forEach(c => add(c.expires, '🏅', `${c.name} expires`, '../certs/'));
+    if (window.DTR) rec('dates').forEach(d => { try { add(DTR.next(d), d.icon || '📅', d.title, '../dates/'); } catch { /* bad rule */ } });
+    rec('travel').forEach(t => add(t.from, t.flag || '✈️', `Trip: ${t.name}`, '../travel/'));
+    rec('budget').forEach(b => { if (b.type === 'goal') add(b.deadline, '🎯', `Savings goal: ${b.name}`, '../budget/'); if (b.type === 'sub') add(b.next, '🔁', `${b.name} renews`, '../budget/'); });
+    rec('projects').forEach(p => (p.milestones || []).filter(m => !m.done).forEach(m => add(m.date, '🏁', `${p.name}: ${m.name}`, '../projects/')));
+    rec('home').forEach(h => add(h.expires || h.warranty, h.expires ? '📄' : '🧾', `${h.name} ${h.expires ? 'expires' : 'warranty ends'}`, '../home/'));
+    rec('car').filter(c => c.type === 'due').forEach(c => add(c.date, '🚗', `${c.what}${c.vehicleName ? ' – ' + c.vehicleName : ''}`, '../car/'));
+    rec('career').filter(a => a.type === 'app').forEach(a => { if (a.interview) add(a.interview, '🗣', `Interview: ${a.company}`, '../career/'); if (a.next && a.next.date) add(a.next.date, '⏰', `${a.next.what || 'Follow up'}: ${a.company}`, '../career/'); });
+    store.all().forEach(ev => { if (!ev.repeat) add(ev.date, '📅', ev.title, null); });
+    return out.sort((a, b) => a.date.localeCompare(b.date));
+  }
+  function radar() {
+    const list = deadlines(90), p = el('div', 'panel radar');
+    p.append(el('h2', '', `📡 Next 90 days (${list.length})`));
+    if (!list.length) p.append(el('p', 'muted', 'Nothing with a date in the next 90 days.'));
+    let wk = '';
+    list.forEach(x => {
+      const n = Math.round((new Date(x.date + 'T12:00') - new Date(today() + 'T12:00')) / 864e5), w = n < 7 ? 'This week' : n < 14 ? 'Next week' : n < 31 ? 'This month' : 'Later';
+      if (w !== wk) { wk = w; p.append(el('h3', 'rwk', w)); }
+      const r = el(x.href ? 'a' : 'div', 'rrow'); if (x.href) r.href = x.href;
+      r.append(el('span', 'rchip' + (n <= 7 ? ' red' : n <= 30 ? ' orange' : ''), n === 0 ? 'today' : `${n} d`), el('span', 'ricon', x.icon), el('span', 'grow', x.text), el('span', 'small muted', new Date(x.date + 'T12:00').toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })));
+      p.append(r);
+    });
+    root.append(p);
+  }
+
   function draw() {
     root.textContent = '';
+    const sw = el('div', 'chips'); [[false, '📅 Month'], [true, '📡 Deadlines radar']].forEach(([v, t]) => { const c = el('button', 'chip' + (radarOn === v ? ' on' : ''), t); c.type = 'button'; c.onclick = () => { radarOn = v; HUB.store.set('calRadar', v); draw(); }; sw.append(c); });
+    root.append(sw);
+    if (radarOn) return radar();
     const fixed = collect();
     const head = el('div', 'row cal-head');
     head.append(btn('‹', '', () => { month = new Date(month.getFullYear(), month.getMonth() - 1, 1); draw(); }, 'Previous month'),

@@ -1,0 +1,12 @@
+/* career.css – Jobs & CV */
+body { --accent: #364fc7; }
+.panel.due { border-color: #f08c00; } .stage summary { cursor: pointer; font-weight: 800; }
+.app { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--hub-line); }
+.amain { display: grid; text-align: left; border: 0; background: none; color: var(--hub-ink); font: inherit; cursor: pointer; padding: 4px 0; min-width: 0; }
+.app select { max-width: 140px; font-size: 13px; }
+.cvl { margin: 14px 0; } .cvi { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--hub-line); } .cvi .grow { display: grid; }
+.cvprint { position: fixed; inset: 0; z-index: 100; overflow: auto; background: #fff; color: #111; padding: 40px max(24px, calc(50% - 380px)); font: 14px/1.5 Georgia, serif; }
+.cvprint h1 { margin: 0; font-size: 30px; } .cvt { font-size: 17px; color: #444; } .cvc { color: #666; margin-bottom: 14px; }
+.cvprint h2 { font: 700 13px var(--hub-mono); letter-spacing: .15em; text-transform: uppercase; border-bottom: 2px solid #222; padding-bottom: 3px; margin-top: 22px; }
+.cvj { margin: 10px 0; } .cvd { float: right; color: #666; } .cvb { margin-left: 4px; }
+@media print { body > *:not(.cvprint) { display: none !important; } .cvprint { position: static; padding: 0; } .noprint { display: none !important; } }

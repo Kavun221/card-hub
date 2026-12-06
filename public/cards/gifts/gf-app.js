@@ -10,6 +10,8 @@
  *       with the ideas linked to each one and “no idea yet!” when there are none.
  *    👤 People – every person with their ideas, grouped idea → bought → given (history,
  *       so you never give the same thing twice).
+ *  💌 Message: ready-to-send greetings for the day (warm, short, funny, Norwegian, Tamil) with the
+ *  person's name and – if you like – a hint about your gift; copy and send it in your own app.
  *  The Important dates card and the Reminders show “🎁 2 gift ideas” next to a date (GF_COUNT
  *  in dt-app.js reads the same records).
  * ============================================================================
@@ -60,11 +62,32 @@
       p.append(h);
       if (!ideas.length) p.append(el('p', 'muted', n <= 14 ? '⚠ No gift idea yet!' : 'No ideas yet.'));
       ideas.forEach(i => p.append(ideaRow(i)));
-      p.append(btn('+ Idea for this', 'sm', () => form(null, { occasion: d.id, person: guessPerson(d.title) })));
+      const br = el('div', 'row'); br.append(btn('+ Idea for this', 'sm', () => form(null, { occasion: d.id, person: guessPerson(d.title) })), btn('💌 Message', 'sm', () => message(d, ideas[0])));
+      p.append(br);
       root.append(p);
     });
     const loose = store.all().filter(i => !i.occasion && i.status === 'idea');
     if (loose.length) { const p = el('div', 'panel'); p.append(el('h2', '', '💡 Ideas without a date')); loose.forEach(i => p.append(ideaRow(i))); root.append(p); }
+  }
+  /** 💌 greeting drafts – the person's name and occasion are filled in; nothing is sent by Card Hub */
+  function message(d, idea) {
+    const who = guessPerson(d.title) || 'you', bday = /birthday|bursdag|fødsel/i.test(d.title), mum = /mother|mor|mum|mom/i.test(d.title), dad = /father|far|dad/i.test(d.title);
+    const occ = bday ? 'birthday' : mum ? 'Mother’s Day' : dad ? 'Father’s Day' : d.title;
+    const T = [
+      ['❤️ Warm', `Happy ${occ}, ${who}! Thank you for everything you are and everything you do. I hope today is as wonderful as you are. ❤️`],
+      ['✨ Short', `Happy ${occ}, ${who}! 🎉 Have a fantastic day.`],
+      ['😄 Funny', bday ? `Happy birthday, ${who}! You’re not getting older – you’re just levelling up. 🎮🎂` : `Happy ${occ}, ${who}! Officially the best – I checked the leaderboard. 🏆`],
+      ['🇳🇴 Norsk', bday ? `Gratulerer så mye med dagen, ${who}! Håper du får en helt fantastisk dag. 🎉` : mum ? `Gratulerer med morsdagen, ${who}! Takk for alt du gjør. ❤️` : `Gratulerer med dagen, ${who}! 🎉`],
+      ['🇱🇰 தமிழ்', bday ? `இனிய பிறந்தநாள் வாழ்த்துக்கள், ${who}! 🎂` : `${who}, உங்களுக்கு என் அன்பான வாழ்த்துக்கள்! ❤️`]
+    ];
+    const dl = $('#dlg'); dl.textContent = ''; dl.append(el('h2', '', `💌 ${d.title}`));
+    const hint = el('label', 'tgl'); const hc = el('input'); hc.type = 'checkbox'; hint.append(hc, el('span', '', idea ? `Add a hint: “I have a little surprise for you 🎁”` : 'Add “I have a little surprise for you 🎁”')); dl.append(hint);
+    T.forEach(([n, txt]) => {
+      const box = el('div', 'msgbox'); const t = el('p', '', txt); box.append(el('b', '', n), t);
+      box.append(btn('⧉ Copy', 'sm', async () => { const v = t.textContent + (hc.checked ? ' I have a little surprise for you 🎁' : ''); try { await navigator.clipboard.writeText(v); HUB.toast('Copied – paste it in your message app'); } catch { HUB.toast('Copy not allowed here – select the text'); } }));
+      dl.append(box);
+    });
+    dl.append(btn('Close', '', () => dl.close())); dl.showModal();
   }
   // "Mum's birthday" → "Mum", "Morsdag" → ""
   const guessPerson = t => { const m = /^(.+?)[’']s\b/.exec(t || ''); return m ? m[1].trim() : ''; };

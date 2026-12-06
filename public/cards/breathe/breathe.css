@@ -1,0 +1,9 @@
+/* breathe.css – Breathe & stress */
+body { --accent: #15aabf; }
+.center { justify-content: center; } .sv { min-width: 24px; text-align: center; font-size: 18px; } .panel input[type=range] { flex: 1; accent-color: var(--accent); }
+.stage { display: grid; place-items: center; height: 300px; margin: 10px 0; }
+.circle { width: 120px; height: 120px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--accent) 60%, #fff), var(--accent)); box-shadow: 0 0 40px color-mix(in srgb, var(--accent) 50%, transparent); transition: transform 4s ease-in-out; }
+.circle.in { transform: scale(2); } .circle.out { transform: scale(1); }
+.word { font: 800 15px var(--hub-display); color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
+.big { display: block; margin: 0 auto 16px; min-width: 180px; }
+@media (prefers-reduced-motion: reduce) { .circle { transition: none; } }

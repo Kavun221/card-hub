@@ -124,6 +124,25 @@
     const mx = Math.max(1, ...vals.map(v => v[1]));
     vals.forEach(([d, v]) => { const c = el('div', 'c8'); const b = el('div', 'b8'); b.style.height = Math.max(2, v / mx * 100) + '%'; b.title = `${v} min`; c.append(el('span', 'small', String(v)), b, el('span', 'small muted', d.toLocaleDateString([], { day: 'numeric', month: 'short' }))); ch.append(c); });
     tp.append(ch); root.append(tp);
+    stepChallenge();
+  }
+
+  /** 🚶 weekly step challenge: a weekly target (synced as the goals record's stepWeek), this week's
+   *  total, the last 8 weeks ✓/✗, weeks in a row and badges at 3, 5, 10 and 25 weeks */
+  function stepChallenge() {
+    const g = goals(), target = g.stepWeek || 50000;
+    const weekSteps = k => { let n = 0; for (let i = 0; i < 7; i++) n += FI.day(HUB.data.dayKey(monday(k).getTime() + i * DAY)).steps || 0; return n; };
+    const now = weekSteps(0), weeks = []; for (let k = -7; k <= 0; k++) weeks.push([monday(k), weekSteps(k)]);
+    let run = 0; for (let k = -1; k > -60; k--) { if (weekSteps(k) >= target) run++; else break; } if (now >= target) run++;
+    const p = el('div', 'panel stepc'); p.append(el('h2', '', `🚶 Step challenge: ${Math.round(target / 1000)}k a week`));
+    const bar = el('div', 'bar big'); const f = el('div'); f.style.width = Math.min(100, now / target * 100) + '%'; bar.append(f);
+    const leftDays = 7 - ((new Date().getDay() + 6) % 7);
+    p.append(bar, el('p', '', now >= target ? `🏆 Done this week – ${now.toLocaleString()} steps!` : `${now.toLocaleString()} of ${target.toLocaleString()} – about ${Math.ceil((target - now) / Math.max(1, leftDays)).toLocaleString()} a day for the rest of the week.`));
+    const row = el('div', 'wks'); weeks.forEach(([d, v]) => row.append(el('span', 'wk' + (v >= target ? ' ok' : ''), v >= target ? '✓' : String(Math.round(v / 1000)) + 'k'))); p.append(row);
+    const BADGES = [[3, '🥉'], [5, '🥈'], [10, '🥇'], [25, '🏅']];
+    p.append(el('p', 'small', `🔥 ${run} week${run === 1 ? '' : 's'} in a row · ${BADGES.map(([n, i]) => (run >= n ? i : '▫️') + ' ' + n).join('  ')}`));
+    const r = el('div', 'row'); [35000, 50000, 70000, 100000].forEach(n => r.append(btn(`${n / 1000}k`, 'sm' + (n === target ? ' primary' : ''), () => { store.put(Object.assign({}, store.get('goals') || {}, { id: 'goals', kind: 'goals', stepWeek: n })); })));
+    p.append(r); root.append(p);
   }
 
   function drawHistory() {
