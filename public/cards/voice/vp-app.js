@@ -105,7 +105,7 @@
   function azurePanel() {
     const s = S(), az = s.azure, p = el('div', 'panel'); p.id = 'azp';
     p.append(el('h2', '', '☁ Azure neural voices (smoothest)'));
-    p.append(el('p', 'small muted', 'Microsoft’s neural voices sound almost human in all these languages – also Norwegian and Sri Lankan Tamil – and the same on every device. Azure’s free tier (F0) includes a monthly amount of neural voice characters (see Azure’s pricing page); Card Hub keeps every sentence it fetched, so repeats cost nothing.'));
+    p.append(el('p', 'small muted', 'Microsoft’s neural voices sound almost human in all these languages – also Norwegian and Sri Lankan Tamil – and the same on every device. Azure’s free tier (F0) includes a monthly amount of neural voice characters (see Azure’s pricing page); Cardex keeps every sentence it fetched, so repeats cost nothing.'));
     const mode = el('select'); [['off', 'Off'], ['direct', 'On – my Speech key on this device'], ['helper', 'On – through my reminder helper (key stays in Cloudflare)']].forEach(([k, n]) => mode.append(new Option(n, k))); mode.value = az.mode;
     const mw = el('label', 'fld'); mw.append(el('span', '', 'Azure voices'), mode); p.append(mw);
     const keyIn = el('input'); keyIn.type = 'password'; keyIn.autocomplete = 'off'; keyIn.placeholder = az.key ? 'saved – paste a new key to replace' : 'Key 1 from your Speech resource';
@@ -145,9 +145,9 @@
   function tips() {
     const p = el('details', 'panel');
     p.append(el('summary', '', '💡 How to get smoother voices for free'));
-    [['📱 iPhone / iPad', 'Settings → Accessibility → Spoken Content → Voices → pick the language → download a voice marked Enhanced or Premium (e.g. Norwegian “Nora”, German “Anna”). Restart Card Hub and it is picked automatically.'],
+    [['📱 iPhone / iPad', 'Settings → Accessibility → Spoken Content → Voices → pick the language → download a voice marked Enhanced or Premium (e.g. Norwegian “Nora”, German “Anna”). Restart Cardex and it is picked automatically.'],
       ['💻 Mac', 'System Settings → Accessibility → Spoken Content → System voice → Manage Voices… → download Premium/Enhanced voices for each language.'],
-      ['🪟 Windows', 'Open Card Hub in Microsoft Edge: it has free ✨ Natural online voices for all these languages, including Tamil and Norwegian. Or Settings → Time & language → Speech → Add voices.'],
+      ['🪟 Windows', 'Open Cardex in Microsoft Edge: it has free ✨ Natural online voices for all these languages, including Tamil and Norwegian. Or Settings → Time & language → Speech → Add voices.'],
       ['🤖 Android', 'Settings → System → Languages → Text-to-speech → Google → Install voice data → download the languages (choose a voice with high quality).'],
       ['🌐 Chrome on a PC', 'Chrome adds “Google …” online voices for many languages (◆). Edge’s Natural voices are smoother; Azure is the smoothest everywhere.']]
       .forEach(([h, t]) => { const x = el('div', 'tip'); x.append(el('b', '', h), el('p', 'small', t)); p.append(x); });

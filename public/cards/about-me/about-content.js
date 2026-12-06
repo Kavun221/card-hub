@@ -15,7 +15,7 @@
  */
 window.ABOUT_ME = {
   name: 'Mr. Buell',
-  title: 'Builder of the Card Hub',
+  title: 'Builder of the Cardex',
   intro: 'Write a few sentences about yourself here: what you do, what you are learning and why you built this site.',
 
   sections: [
@@ -25,7 +25,7 @@ window.ABOUT_ME = {
   ],
 
   timeline: [
-    { when: '2026', what: 'Started the Card Hub with the Quiz Trainer card' }
+    { when: '2026', what: 'Started the Cardex with the Quiz Trainer card' }
   ],
 
   links: [

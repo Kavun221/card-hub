@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Cardex">
+  <!-- Cardex mark: a deck of cards fanned into a "C", with a spark where it opens ("Expand what you can do.") -->
+  <defs>
+    <linearGradient id="cxBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5b4bff"/><stop offset=".55" stop-color="#b44dff"/><stop offset="1" stop-color="#ff7a59"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#cxBg)"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M41.5 19.2A16 16 0 1 0 41.5 44.8" stroke="#fff" stroke-opacity=".28" stroke-width="13"/>
+    <path d="M41.5 19.2A16 16 0 1 0 41.5 44.8" stroke="#fff" stroke-width="7"/>
+  </g>
+  <rect x="27.5" y="25" width="9.5" height="14" rx="2.4" fill="#ffd166" fill-opacity=".95" transform="rotate(-12 32.2 32)"/>
+  <path d="M49 24.5l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2z" fill="#ffd166"/>
+</svg>

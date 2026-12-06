@@ -3,7 +3,7 @@
  *  main.js – logic of the main page (index.html)
  * ============================================================================
  *  Flow
- *    1. Page opens → the welcome screen ("Welcome Mr. Buell"), unless you already
+ *    1. Page opens → the intro ("Welcome to CARDEX", dealt cards + logo burst), unless you already
  *       entered in this browser session (then straight to the cards).
  *    2. Click / tap / Enter → enterHub(): counts the visit, shows the card select.
  *    3. Card select = a TOOLBAR plus one of four VIEWS:
@@ -17,6 +17,8 @@
  *                     path; explored / new / 👑 progress. Code: assets/main-worlds.js
  *         carousel  – the game-style character select (one card in the middle)
  *         grid      – every card as a small tile, under a heading per group; headings fold away
+ *         store     – 🛍 Cardex Store: every extension by world; add / remove them from your Cardex
+ *                     (hub:hiddenCards). Code: assets/main-store.js
  *       Carousel and grid show the same FILTERED list ("visible"): the cards of the chosen group
  *       that match the search. Favourites come first. Worlds hides the group chips (the map is
  *       the grouping) and shows search results from every world.
@@ -31,7 +33,7 @@
  *    openCard() is the "spawn" step: it opens the chosen card's page.
  *
  *  Saved on this device (localStorage, via HUB.store – nothing private):
- *    hub:homePrefs   { view: 'select'|'worlds'|'carousel'|'grid', group: 'all'|'fav'|<group id>, world: <group id>|null, v: 3 }
+ *    hub:homePrefs   { view: 'select'|'worlds'|'carousel'|'grid'|'store', group: 'all'|'fav'|<group id>, world: <group id>|null, v: 3 }
  *    hub:openedCards { id: { n, last } } – how often each card was opened (Worlds: "explored")
  *    hub:openedToday { day, ids } – cards opened today (world quests like "check your Calendar")
  *    hub:gridCollapsed [section titles] – folded grid sections
@@ -53,7 +55,10 @@
  *    showDetail()        the panel under the carousel (name, stats, ☆, description, Play)
  *    buildGrid()         grid view: tiles under group headings (tap a heading to fold it)
  *    toggleFav(card)     add/remove a favourite
- *    setView(v)          switch Select / Worlds / Carousel / Grid
+ *    setView(v)          switch Select / Worlds / Carousel / Grid / Store
+ *    drawStats()         navbar chips: ⭐ level ring, 🔥 streak, 🧭 explored (from hub:xpCache, hub:openedCards)
+ *    footer()            fills the footer's extension count
+ *    useRoster()         the extensions IN your Cardex = all minus the ones hidden in the 🛍 Store
  *    surprise()          🎲 a random card (never / long-unused cards are more likely)
  *    openCard(card)      opens the card's page – or shakes + "coming soon" / "private"
  *    onKeys(e)           ← → move, Enter plays, Home/End, "/" search, Esc clears the search
@@ -68,7 +73,12 @@
   'use strict';
   const { $, el } = HUB;
   const cfg = window.SITE_CONFIG || {};
-  const roster = window.HUB_CARDS || [];       // all cards, in registry order
+  const ALL = window.HUB_CARDS || [];          // every extension, in registry order
+  // the extensions IN your Cardex (🛍 Store can hide some). The same array object is shared with the
+  // Select and Worlds views, so it is refilled in place (useRoster) instead of being replaced.
+  const roster = [];
+  const useRoster = () => { const h = HUB.hiddenCards ? HUB.hiddenCards() : new Set(); roster.splice(0, roster.length, ...ALL.filter(c => !h.has(c.id))); };
+  useRoster();
   const ENTERED = 'hub:entered';               // sessionStorage: welcome already passed this session
   const LAST = 'hub:lastCardId';               // sessionStorage: which card was in the middle last time
 
@@ -81,6 +91,7 @@
   let collapsed = new Set(HUB.store.get('gridCollapsed', []) || []);   // grid: folded group sections
   let worlds = null;                           // the 🗺 Worlds view (assets/main-worlds.js)
   let select = null;                           // the 🎮 Select view (assets/main-select.js)
+  let store = null;                            // the 🛍 Cardex Store view (assets/main-store.js)
   let favs = new Set(HUB.store.get('favCards', []) || []);
   let query = '';
   let visible = [];                            // the filtered list both views show
@@ -90,9 +101,8 @@
 
   /* ------------------------------- start-up -------------------------------- */
   function init() {
-    $('#welcomeName').textContent = cfg.ownerName || '';
-    $('#siteName').textContent = cfg.siteName || 'Card Hub';
-    document.title = cfg.siteName || 'Card Hub';
+    $('#siteName').textContent = cfg.siteName || 'Cardex';
+    document.title = cfg.siteName || 'Cardex';
     if (prefs.group !== 'all' && prefs.group !== 'fav' && !GROUPS.some(g => g.id === prefs.group)) prefs.group = 'all';
 
     // toolbar
@@ -102,10 +112,13 @@
     $('#vGrid').addEventListener('click', () => setView('grid'));
     $('#vWorlds').addEventListener('click', () => setView('worlds'));
     $('#vSelect').addEventListener('click', () => setView('select'));
+    $('#vStore').addEventListener('click', () => setView('store'));
     $('#surpriseBtn').addEventListener('click', surprise);
     worlds = window.HUB_WORLDS({ roster, GROUPS, groupOf, prefs, savePrefs: () => savePrefs(), isFav: id => favs.has(id), openCard: (c, e) => openCard(c, e), toggleFav: c => toggleFav(c), query: () => query, matches: c => matches(c) });
     select = window.HUB_SELECT({ roster, groupOf, isFav: id => favs.has(id), openCard: (c, e) => openCard(c, e), toggleFav: c => toggleFav(c), query: () => query, matches: c => matches(c) });
+    store = window.HUB_STORE({ all: ALL, groupOf, openCard: (c, e) => openCard(c, e), changed: () => { useRoster(); refresh(); drawStats(); } });
     themeButton();
+    drawStats();
 
     // carousel controls – after an arrow the keyboard focus moves to the middle card, so Enter plays it
     enableSwipe($('#stage'));
@@ -133,7 +146,33 @@
     window.addEventListener('resize', layout);
     // ➕ quick capture (cards/capture) and a fresh XP summary for Mochi + level-up messages (cards/achievements)
     if (window.QC) QC.button();
-    if (window.XP) setTimeout(() => XP.refresh().then(() => { if (window.PETW) PETW.paint(); }).catch(() => {}), 400);
+    if (window.XP) setTimeout(() => XP.refresh().then(() => { drawStats(); if (window.PETW) PETW.paint(); }).catch(() => {}), 400);
+    footer();
+  }
+
+  /**
+   * The quick stats in the navbar: ⭐ level (with a ring that fills towards the next level),
+   * 🔥 day streak and 🧭 how many of your extensions you have explored. Read from the XP cache
+   * (cards/achievements/xp-core.js writes hub:xpCache) and hub:openedCards – no extra work.
+   */
+  function drawStats() {
+    const box = $('#cxStats'); if (!box) return;
+    const xp = HUB.store.get('xpCache', null) || { level: 1, pct: 0, streak: 0 };
+    const o = HUB.store.get('openedCards', {}) || {};
+    const usable = roster.filter(c => !HUB.isLocked(c));
+    const ex = usable.filter(c => o[c.id]).length;
+    box.textContent = '';
+    const chip = (cls, icon, text, title) => { const s = el('span', 'cx-chip ' + cls, ''); s.title = title; s.append(el('span', 'cx-chip-i', icon), el('b', '', text)); box.append(s); return s; };
+    const lv = chip('lv', '⭐', `Lv ${xp.level || 1}`, `Level ${xp.level || 1} – ${Math.round(xp.pct || 0)}% to the next`);
+    lv.style.setProperty('--pct', `${Math.max(0, Math.min(100, xp.pct || 0))}%`);
+    chip('streak', '🔥', String(xp.streak || 0), `${xp.streak || 0} day streak`);
+    chip('explored', '🧭', `${ex}/${usable.length}`, `${ex} of ${usable.length} extensions explored`);
+  }
+
+  /** the small footer: owner, source code, data sources, version (the visitor counter sits in it) */
+  function footer() {
+    const f = $('#cxFooter'); if (!f) return;
+    const v = $('#cxVersion'); if (v) v.textContent = `${ALL.length} extensions`;
   }
 
   /** ☀/🌙 button: assets/theme.js keeps the choice; the same setting is used by every card. */
@@ -164,7 +203,7 @@
     const s = $('#select');
     s.hidden = false;
     if (animate) s.classList.add('enter');                        // CSS: cards fly in
-    $('#counterBar').hidden = false;
+    $('#cxFooter').hidden = false;
     if (location.hash !== '#cards') history.replaceState(null, '', '#cards');
     layout();
   }
@@ -243,19 +282,23 @@
 
   /** four views: 🎮 select (default) · 🗺 worlds · 🎠 carousel · ▦ grid */
   function setView(v, first) {
-    prefs.view = ['grid', 'carousel', 'worlds', 'select'].includes(v) ? v : 'select';
+    prefs.view = ['grid', 'carousel', 'worlds', 'select', 'store'].includes(v) ? v : 'select';
     if (!first) savePrefs();
     const V = prefs.view;
     $('#carouselView').hidden = V !== 'carousel';
     $('#gridView').hidden = V !== 'grid';
     $('#worldsView').hidden = V !== 'worlds';
     $('#selectView').hidden = V !== 'select';
-    $('#groups').hidden = V === 'worlds' || V === 'select';      // these two views group by world themselves
+    $('#storeView').hidden = V !== 'store';
+    $('#groups').hidden = V === 'worlds' || V === 'select' || V === 'store';      // these views group by world themselves
+    $('#recent').classList.toggle('in-store', V === 'store');
+    $('#vStore').setAttribute('aria-pressed', String(V === 'store'));
     $('#vCarousel').setAttribute('aria-pressed', String(V === 'carousel'));
     $('#vGrid').setAttribute('aria-pressed', String(V === 'grid'));
     $('#vWorlds').setAttribute('aria-pressed', String(V === 'worlds'));
     $('#vSelect').setAttribute('aria-pressed', String(V === 'select'));
-    $('#noMatch').hidden = visible.length > 0 || V === 'worlds' || V === 'select';
+    $('#noMatch').hidden = visible.length > 0 || V === 'worlds' || V === 'select' || V === 'store';
+    if (V === 'store' && store) store.build();
     if (V === 'select' && select) select.build();
     if (V === 'carousel') layout();
     if (V === 'worlds' && worlds) { worlds.build(); }

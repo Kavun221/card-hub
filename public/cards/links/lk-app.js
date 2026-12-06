@@ -4,7 +4,7 @@
  * ============================================================================
  *  A link (synced: links/links.json): { id, url, title, tags: [], note, pinned, opened (count) }
  *  Only http(s) addresses are accepted. Links open in a new tab with rel="noopener noreferrer"
- *  (the other site can't control Card Hub). No website is contacted by Card Hub itself:
+ *  (the other site can't control Cardex). No website is contacted by Cardex itself:
  *  the coloured letter is made from the site's name instead of downloading its icon.
  *  draw() list with search + tag filter · edit(link?) the form · avatar(url)
  * ============================================================================

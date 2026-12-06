@@ -46,7 +46,7 @@ window.QT = window.QT || {};
       map.set(e.id, Object.assign({}, newer, { attUpdated: Math.max(cur.attUpdated || 0, e.attUpdated || 0) }));
     });
     const quizzes = [...map.values()].filter(e => !isDeleted(e, deleted)).sort((a, b) => (a.added || 0) - (b.added || 0));
-    return { app: 'Card Hub · Quiz Trainer', quizzes, deleted };
+    return { app: 'Cardex · Quiz Trainer', quizzes, deleted };
   }
 
   function mergeResults(remote, local) {
@@ -94,7 +94,7 @@ window.QT = window.QT || {};
         } else {
           if (!r || (l.updated || 0) > (r.updated || 0)) {
             const quiz = await QT.getQuiz(id);
-            if (quiz) await HUB.sync.update(quizPath(id), (rem, loc) => loc, quiz, `Card Hub: quiz “${String(l.title).slice(0, 50)}”`);
+            if (quiz) await HUB.sync.update(quizPath(id), (rem, loc) => loc, quiz, `Cardex: quiz “${String(l.title).slice(0, 50)}”`);
           }
           entry = Object.assign({}, l);
         }
@@ -106,7 +106,7 @@ window.QT = window.QT || {};
             resetAt: (await QT.db.get('reset:' + id)) || 0,
             settings: (await QT.db.get('set:' + id)) || null
           };
-          const merged = await HUB.sync.update(resPath(id), mergeResults, local, `Card Hub: results “${String(entry.title).slice(0, 50)}”`);
+          const merged = await HUB.sync.update(resPath(id), mergeResults, local, `Cardex: results “${String(entry.title).slice(0, 50)}”`);
           if (merged.attempts.length !== local.attempts.length || merged.resetAt !== local.resetAt) changedHere = true;
           await QT.db.set('att:' + id, merged.attempts);
           if (merged.resetAt) await QT.db.set('reset:' + id, merged.resetAt);
@@ -116,7 +116,7 @@ window.QT = window.QT || {};
         out.push(entry);
       }
 
-      const merged = await HUB.sync.update(DIR + 'index.json', mergeIndex, { quizzes: out, deleted }, 'Card Hub: quiz list');
+      const merged = await HUB.sync.update(DIR + 'index.json', mergeIndex, { quizzes: out, deleted }, 'Cardex: quiz list');
       await QT.db.set('index', merged.quizzes.filter(e => out.some(o => o.id === e.id)));
       await QT.db.set('deleted', merged.deleted);
       HUB.sync.status('quiz-trainer', 'ok', `${merged.quizzes.length} quizzes`);

@@ -1,18 +1,18 @@
 /*
  * ============================================================================
- *  Card Hub – Reminder helper (a Cloudflare Worker, free plan)
+ *  Cardex – Reminder helper (a Cloudflare Worker, free plan)
  * ============================================================================
  *  Why: a web page can only show notifications while it is open. To get a reminder
- *  on your iPhone when Card Hub is CLOSED, a server must send a "Web Push" message at
+ *  on your iPhone when Cardex is CLOSED, a server must send a "Web Push" message at
  *  the right time. This small worker is that server.
  *
  *  How it works
  *    1. The Reminders card asks the browser/iPhone for a push subscription (an address
- *       at Apple/Google/Mozilla that can wake up Card Hub) and sends it, with your
+ *       at Apple/Google/Mozilla that can wake up Cardex) and sends it, with your
  *       reminder list, to   POST /save   (header X-Helper-Key: <your key>).
  *    2. Cloudflare runs this worker every 5 minutes (a "Cron Trigger"). It checks every
  *       reminder in the device's own time zone and sends a push when one is due.
- *    3. Your phone shows the notification – even if Card Hub is closed.
+ *    3. Your phone shows the notification – even if Cardex is closed.
  *
  *  Routes (all need the right X-Helper-Key, and come only from ALLOWED_ORIGINS)
  *    GET  /key              → { publicKey }   the public VAPID key (for the subscription)
@@ -40,13 +40,34 @@
  *  Safety
  *    - Without the key nothing works (403). The key is compared in constant time.
  *    - Stored per device: the push subscription, time zone and reminder texts. Nothing else.
- *    - Max 10 devices, 60 reminders each, short texts. Push messages are ENCRYPTED for the
+ *    - Max devices: MAX_DEVICES (default 10, set the variable higher when you share the helper),
+ *      150 reminders each, short texts, request bodies ≤ 128 KB. Push messages are ENCRYPTED for the
  *      device (RFC 8291) – Apple/Google can't read them.
  *    - A subscription the push service says is gone (404/410) is deleted automatically.
+ *
+ *  Many users at the same time (a shared helper)
+ *    - every device is its own KV key 'dev:<id>' – two people saving at the same moment never
+ *      overwrite each other (the old single 'devices' key is split up automatically once)
+ *    - /save writes to KV only when something really changed (KV's free plan allows 1000 writes a day)
+ *    - a simple per-IP limit (120 requests a minute, 30 for /tts) answers 429 with Retry-After;
+ *      the app's sync backs off and tries again
+ *    - the cron job reads devices page by page (KV list cursor) and only writes the ones it changed
  * ============================================================================
  */
 const DEFAULT_ORIGINS = 'https://kavun221.github.io,http://127.0.0.1:8080,http://localhost:8080';
-const MAX_DEVICES = 10, MAX_REMINDERS = 60, WINDOW_MIN = 60;
+const MAX_REMINDERS = 150, WINDOW_MIN = 60, MAX_BODY = 128 * 1024;
+const maxDevices = env => Math.min(1000, Math.max(1, Number(env.MAX_DEVICES) || 10));
+
+/* per-IP rate limit – kept in this worker instance's memory (best effort, no KV writes) */
+const hits = new Map();
+function limited(ip, route) {
+  const now = Date.now(), key = ip + '|' + (route === 'tts' ? 'tts' : 'all'), max = route === 'tts' ? 30 : 120;
+  const h = hits.get(key) || { n: 0, t: now };
+  if (now - h.t > 60000) { h.n = 0; h.t = now; }
+  h.n++; hits.set(key, h);
+  if (hits.size > 5000) hits.clear();                     // never grow without end
+  return h.n > max ? Math.ceil((h.t + 60000 - now) / 1000) : 0;
+}
 
 export default {
   async fetch(request, env) {
@@ -59,7 +80,11 @@ export default {
     if (!ok) return json(403, { error: 'This site may not use the helper (ALLOWED_ORIGINS)' });
     if (!env.HELPER_KEY || String(env.HELPER_KEY).length < 24) return json(500, { error: 'Helper not set up: add the secret HELPER_KEY' });
     if (!sameText(request.headers.get('X-Helper-Key') || '', String(env.HELPER_KEY))) return json(403, { error: 'Wrong key' });
-    if (new URL(request.url).pathname.replace(/\/+$/, '').endsWith('/tts')) return tts(request, env, cors, json);
+    const route = new URL(request.url).pathname.replace(/\/+$/, '').split('/').pop();
+    const wait = limited(request.headers.get('CF-Connecting-IP') || 'x', route);
+    if (wait) return new Response(JSON.stringify({ error: 'Too many requests – try again soon' }), { status: 429, headers: Object.assign({ 'Content-Type': 'application/json', 'Retry-After': String(wait) }, cors) });
+    if (Number(request.headers.get('Content-Length') || 0) > MAX_BODY) return json(413, { error: 'Request too large' });
+    if (route === 'tts') return tts(request, env, cors, json);
     if (!env.REMINDERS) return json(500, { error: 'Helper not set up: bind a KV namespace called REMINDERS' });
     if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) return json(500, { error: 'Helper not set up: add VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY' });
 
@@ -67,18 +92,18 @@ export default {
     if (request.method === 'GET' && path.endsWith('/key')) return json(200, { publicKey: env.VAPID_PUBLIC_KEY });
     if (request.method !== 'POST') return json(405, { error: 'POST only' });
     let body;
-    try { body = await request.json(); } catch { return json(400, { error: 'Bad JSON' }); }
+    try { const text = await request.text(); if (text.length > MAX_BODY) return json(413, { error: 'Request too large' }); body = JSON.parse(text); } catch { return json(400, { error: 'Bad JSON' }); }
     const id = String(body.id || '');
     if (!/^[a-z0-9]{8,40}$/.test(id)) return json(400, { error: 'Bad device id' });
-    const devices = await load(env);
+    await migrate(env);
 
     if (path.endsWith('/save')) {
       const sub = body.sub || {};
       if (!/^https:\/\//.test(String(sub.endpoint || '')) || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) return json(400, { error: 'Bad subscription' });
-      if (!devices[id] && Object.keys(devices).length >= MAX_DEVICES) return json(400, { error: 'Too many devices' });
-      const old = devices[id] || {};
-      const lastKeys = {}; (old.reminders || []).forEach(r => { if (r.lastKey) lastKeys[r.id] = r.lastKey; });
-      devices[id] = {
+      const old = await getDevice(env, id);
+      if (!old && (await deviceIds(env)).length >= maxDevices(env)) return json(400, { error: 'Too many devices on this helper (MAX_DEVICES)' });
+      const lastKeys = {}; ((old || {}).reminders || []).forEach(r => { if (r.lastKey) lastKeys[r.id] = r.lastKey; });
+      const dev = {
         sub: { endpoint: String(sub.endpoint).slice(0, 1000), keys: { p256dh: String(sub.keys.p256dh).slice(0, 200), auth: String(sub.keys.auth).slice(0, 100) } },
         tz: validTz(body.tz) ? body.tz : 'UTC',
         name: String(body.name || '').slice(0, 40),
@@ -86,18 +111,18 @@ export default {
         reminders: (Array.isArray(body.reminders) ? body.reminders : []).slice(0, MAX_REMINDERS).map(r => cleanReminder(r, lastKeys)).filter(Boolean),
         saved: Date.now()
       };
-      await env.REMINDERS.put('devices', JSON.stringify(devices));
-      return json(200, { ok: true, reminders: devices[id].reminders.length });
+      const same = old && JSON.stringify(Object.assign({}, old, { saved: 0 })) === JSON.stringify(Object.assign({}, dev, { saved: 0 }));
+      if (!same) await env.REMINDERS.put('dev:' + id, JSON.stringify(dev));   // KV write only when something changed
+      return json(200, { ok: true, reminders: dev.reminders.length, unchanged: !!same });
     }
     if (path.endsWith('/delete')) {
-      delete devices[id];
-      await env.REMINDERS.put('devices', JSON.stringify(devices));
+      await env.REMINDERS.delete('dev:' + id);
       return json(200, { ok: true });
     }
     if (path.endsWith('/test')) {
-      const d = devices[id];
+      const d = await getDevice(env, id);
       if (!d) return json(404, { error: 'This device is not saved yet' });
-      const res = await sendPush(env, d.sub, { title: '🔔 Card Hub', body: 'Reminders work! You will get them even when Card Hub is closed.', url: './cards/reminders/', tag: 'test' });
+      const res = await sendPush(env, d.sub, { title: '🔔 Cardex', body: 'Reminders work! You will get them even when Cardex is closed.', url: './cards/reminders/', tag: 'test' });
       return json(res.ok ? 200 : 502, { ok: res.ok, status: res.status });
     }
     return json(404, { error: 'Unknown route' });
@@ -109,7 +134,20 @@ export default {
   }
 };
 
-async function load(env) { try { return JSON.parse(await env.REMINDERS.get('devices') || '{}') || {}; } catch { return {}; } }
+/* ------------------------- storage: one KV key per device ------------------------- */
+async function getDevice(env, id) { try { return JSON.parse(await env.REMINDERS.get('dev:' + id) || 'null'); } catch { return null; } }
+async function deviceIds(env) {
+  const ids = []; let cursor;
+  do { const page = await env.REMINDERS.list({ prefix: 'dev:', cursor }); page.keys.forEach(k => ids.push(k.name.slice(4))); cursor = page.list_complete ? null : page.cursor; } while (cursor);
+  return ids;
+}
+/** older versions kept every device in one 'devices' key – split it into 'dev:<id>' keys once */
+async function migrate(env) {
+  let old; try { old = JSON.parse(await env.REMINDERS.get('devices') || 'null'); } catch { old = null; }
+  if (!old) return;
+  for (const [id, d] of Object.entries(old)) if (/^[a-z0-9]{8,40}$/.test(id)) await env.REMINDERS.put('dev:' + id, JSON.stringify(d));
+  await env.REMINDERS.delete('devices');
+}
 const validTz = tz => { try { new Intl.DateTimeFormat('en', { timeZone: String(tz) }); return /^[A-Za-z_\/+-]{1,40}$/.test(tz); } catch { return false; } };
 
 function cleanReminder(r, lastKeys) {
@@ -118,7 +156,7 @@ function cleanReminder(r, lastKeys) {
   const time = /^\d{2}:\d{2}$/.test(r.time || '') ? r.time : '18:00';
   return {
     id: String(r.id), kind, time,
-    title: String(r.title || 'Card Hub').slice(0, 80), body: String(r.body || '').slice(0, 200),
+    title: String(r.title || 'Cardex').slice(0, 80), body: String(r.body || '').slice(0, 200),
     days: Array.isArray(r.days) ? r.days.map(Number).filter(n => n >= 0 && n <= 6).slice(0, 7) : [],
     date: /^\d{4}-\d{2}-\d{2}$/.test(r.date || '') ? r.date : '',
     url: /^\.\/[a-z0-9\/_-]*$/i.test(r.url || '') ? r.url : './',
@@ -145,20 +183,22 @@ function isDue(r, L, flashDueAt, now) {
 }
 
 async function runDue(env, now) {
-  const devices = await load(env);
-  let changed = false;
-  for (const [id, d] of Object.entries(devices)) {
+  await migrate(env);
+  for (const id of await deviceIds(env)) {
+    const d = await getDevice(env, id); if (!d) continue;
     const L = localNow(now, d.tz || 'UTC');
+    let changed = false, gone = false;
     for (const r of d.reminders || []) {
       if (!isDue(r, L, d.flashDueAt, now)) continue;
-      const res = await sendPush(env, d.sub, { title: r.title, body: r.body, url: r.url, tag: 'rm-' + r.id });
+      let res; try { res = await sendPush(env, d.sub, { title: r.title, body: r.body, url: r.url, tag: 'rm-' + r.id }); } catch { continue; }   // one bad push never stops the others
       r.lastKey = L.day; changed = true;
-      if (res.status === 404 || res.status === 410) { delete devices[id]; break; }   // the subscription is gone
+      if (res.status === 404 || res.status === 410) { gone = true; break; }   // the subscription is gone
     }
+    if (gone) { await env.REMINDERS.delete('dev:' + id); continue; }
     // one-time reminders that have passed are removed
-    if (devices[id]) { const before = d.reminders.length; d.reminders = d.reminders.filter(r => !(r.kind === 'once' && r.date < L.day)); if (d.reminders.length !== before) changed = true; }
+    const before = (d.reminders || []).length; d.reminders = (d.reminders || []).filter(r => !(r.kind === 'once' && r.date < L.day)); if (d.reminders.length !== before) changed = true;
+    if (changed) await env.REMINDERS.put('dev:' + id, JSON.stringify(d));
   }
-  if (changed) await env.REMINDERS.put('devices', JSON.stringify(devices));
 }
 
 /* ============================== Web Push ============================== */

@@ -527,7 +527,7 @@
     const bar = el('div', 'pbar space-bar'); const f = el('div'); f.style.width = Math.max(1, pct) + '%'; bar.append(f);
     box.append(el('span', '', `On this device: ${LIB.fmtSize(s.used)}${s.quota ? ' of ~' + LIB.fmtSize(s.quota) + ' available' : ''}`), bar,
       el('span', 'muted small', s.persisted ? '🔒 Kept permanently' : 'May be cleared by the browser if space runs low'));
-    if (!s.persisted) { const b = el('button', 'link', 'Keep it permanently'); b.type = 'button'; b.onclick = async () => { const ok = await LIB.keepStorage(); HUB.toast(ok ? 'Your library will be kept' : 'The browser said no – add Card Hub to your Home Screen to get permanent storage'); drawSpace(); }; box.append(b); }
+    if (!s.persisted) { const b = el('button', 'link', 'Keep it permanently'); b.type = 'button'; b.onclick = async () => { const ok = await LIB.keepStorage(); HUB.toast(ok ? 'Your library will be kept' : 'The browser said no – add Cardex to your Home Screen to get permanent storage'); drawSpace(); }; box.append(b); }
   }
 
   /* ----------------------------------- start --------------------------------- */

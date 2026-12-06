@@ -69,7 +69,7 @@
     const loose = store.all().filter(i => !i.occasion && i.status === 'idea');
     if (loose.length) { const p = el('div', 'panel'); p.append(el('h2', '', '💡 Ideas without a date')); loose.forEach(i => p.append(ideaRow(i))); root.append(p); }
   }
-  /** 💌 greeting drafts – the person's name and occasion are filled in; nothing is sent by Card Hub */
+  /** 💌 greeting drafts – the person's name and occasion are filled in; nothing is sent by Cardex */
   function message(d, idea) {
     const who = guessPerson(d.title) || 'you', bday = /birthday|bursdag|fødsel/i.test(d.title), mum = /mother|mor|mum|mom/i.test(d.title), dad = /father|far|dad/i.test(d.title);
     const occ = bday ? 'birthday' : mum ? 'Mother’s Day' : dad ? 'Father’s Day' : d.title;

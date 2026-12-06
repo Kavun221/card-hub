@@ -63,10 +63,10 @@ window.HUB_SELECT = function (api) {
     const top = el('div', 'sl-top');
     const tabs = el('div', 'sl-tabs'); tabs.setAttribute('role', 'tablist');
     const tab = (id, icon, name) => { const t = btn('sl-tab' + (P.tab === id ? ' on' : ''), icon, () => { P.tab = id; savePrefs(); build(); }, name); t.setAttribute('role', 'tab'); t.setAttribute('aria-selected', String(P.tab === id)); t.title = name; return t; };
-    tabs.append(tab('all', '🎮', 'All cards'), tab('fav', '★', 'Favourites'));
+    tabs.append(tab('all', '🎮', 'All extensions'), tab('fav', '★', 'Favourites'));
     HUB.WORLDS.forEach(w => { if (api.roster.some(c => api.groupOf(c) === w.id)) tabs.append(tab(w.id, w.icon, w.title + ' – ' + w.name)); });
-    const tw = P.tab === 'all' ? { title: 'All cards' } : P.tab === 'fav' ? { title: 'Favourites' } : HUB.WORLDS.find(w => w.id === P.tab);
-    const head = el('div', 'sl-headline'); head.append(el('b', 'sl-title', tw ? tw.title : ''), el('span', 'sl-prog', `Hub progress: ${pct} % explored`));
+    const tw = P.tab === 'all' ? { title: 'All extensions' } : P.tab === 'fav' ? { title: 'Favourites' } : HUB.WORLDS.find(w => w.id === P.tab);
+    const head = el('div', 'sl-headline'); head.append(el('b', 'sl-title', tw ? tw.title : ''), el('span', 'sl-prog', `Cardex progress: ${pct} % explored`));
     top.append(tabs, head); box.append(top);
     // filter + sort + mode
     const bar = el('div', 'sl-bar');
@@ -88,8 +88,8 @@ window.HUB_SELECT = function (api) {
       if (P.sort === 'world' && P.tab === 'all') { const w = worldOf(c); if (w.id !== lastWorld) { lastWorld = w.id; const h = el('div', 'sl-sec'); h.style.setProperty('--c1', w.c1); h.append(el('span', '', `${w.icon} ${w.title.toUpperCase()}`), el('small', '', w.name)); roster.append(h); } }
       roster.append(tile(c, i, o));
     });
-    const add = btn('sl-tile sl-add', '', () => ideaForm(), 'Add an idea for a new card'); add.append(el('span', 'st-icon', '＋'), el('span', 'st-name', 'New card idea'));
-    ideas.all().forEach(x => { const t = btn('sl-tile sl-idea', '', () => { selId = 'idea:' + x.id; preview(); mark(); }, 'Card idea: ' + x.name); t.dataset.id = 'idea:' + x.id; t.append(el('span', 'st-icon', x.icon || '💡'), el('span', 'st-name', x.name), el('span', 'st-badge', 'IDEA')); roster.append(t); });
+    const add = btn('sl-tile sl-add', '', () => ideaForm(), 'Add an idea for a new extension'); add.append(el('span', 'st-icon', '＋'), el('span', 'st-name', 'New extension idea'));
+    ideas.all().forEach(x => { const t = btn('sl-tile sl-idea', '', () => { selId = 'idea:' + x.id; preview(); mark(); }, 'Extension idea: ' + x.name); t.dataset.id = 'idea:' + x.id; t.append(el('span', 'st-icon', x.icon || '💡'), el('span', 'st-name', x.name), el('span', 'st-badge', 'IDEA')); roster.append(t); });
     roster.append(add);
     if (!list.length) roster.prepend(el('p', 'no-match', 'No card fits – try another tab or filter.'));
     preview();
@@ -102,7 +102,7 @@ window.HUB_SELECT = function (api) {
     const cols = Math.max(4, Math.floor((w - size / 2) / size));
     roster.style.setProperty('--hx', size + 'px');
     const items = list.map((c, i) => tile(c, i, o));
-    ideas.all().forEach(x => { const t = btn('sl-tile sl-idea', '', () => { selId = 'idea:' + x.id; preview(); mark(); }, 'Card idea: ' + x.name); t.dataset.id = 'idea:' + x.id; t.append(el('span', 'st-icon', x.icon || '💡'), el('span', 'st-name', x.name), el('span', 'st-badge', 'IDEA')); items.push(t); });
+    ideas.all().forEach(x => { const t = btn('sl-tile sl-idea', '', () => { selId = 'idea:' + x.id; preview(); mark(); }, 'Extension idea: ' + x.name); t.dataset.id = 'idea:' + x.id; t.append(el('span', 'st-icon', x.icon || '💡'), el('span', 'st-name', x.name), el('span', 'st-badge', 'IDEA')); items.push(t); });
     const free = (cols - items.length % cols) % cols + (api.query() ? 0 : cols);
     for (let k = 0; k < free; k++) { const e = btn('sl-tile sl-slot', '', () => ideaForm(), 'Open slot – add an idea for a new card'); e.append(el('span', 'st-icon', '＋')); items.push(e); }
     for (let r = 0; r * cols < items.length; r++) { const row = el('div', 'hx-row' + (r % 2 ? ' odd' : '')); items.slice(r * cols, r * cols + cols).forEach(t => row.append(t)); roster.append(row); }
@@ -170,7 +170,7 @@ window.HUB_SELECT = function (api) {
   function ideaPreview(p, x) {
     if (!x) { selId = null; build(); return; }
     p.style.setProperty('--accent', '#868e96');
-    const art = el('div', 'sp-art idea'); art.append(el('span', 'sp-bigicon', x.icon || '💡'), el('span', 'sp-worldchip', '💡 Card idea'));
+    const art = el('div', 'sp-art idea'); art.append(el('span', 'sp-bigicon', x.icon || '💡'), el('span', 'sp-worldchip', '💡 Extension idea'));
     const plate = el('div', 'sp-plate'); plate.append(el('span', 'sp-cat', x.world ? (HUB.WORLDS.find(w => w.id === x.world) || {}).title || '' : 'Planned'), el('b', 'sp-name', x.name)); art.append(plate);
     p.append(art, el('p', 'sp-desc', x.what || 'No description yet.'), el('p', 'small muted', `Written ${new Date(x.at || Date.now()).toLocaleDateString()} – ask Claude to build it, then it becomes a real card here.`));
     const row = el('div', 'sp-row');
@@ -180,7 +180,7 @@ window.HUB_SELECT = function (api) {
 
   function ideaForm(x) {
     const d = el('dialog', 'sl-dlg'); const f = el('form'); f.method = 'dialog';
-    f.append(el('h2', '', x ? '✎ Card idea' : '＋ New card idea'));
+    f.append(el('h2', '', x ? '✎ Extension idea' : '＋ New extension idea'));
     const name = el('input'); name.maxLength = 40; name.required = true; name.placeholder = 'e.g. Plant care'; name.value = x ? x.name : '';
     const icon = el('input'); icon.maxLength = 4; icon.placeholder = '🌱'; icon.value = x ? x.icon : ''; icon.style.width = '70px';
     const world = el('select'); world.append(new Option('Which world?', '')); HUB.WORLDS.forEach(w => world.append(new Option(`${w.icon} ${w.title}`, w.id))); world.value = x ? x.world || '' : (P.tab !== 'all' && P.tab !== 'fav' ? P.tab : '');

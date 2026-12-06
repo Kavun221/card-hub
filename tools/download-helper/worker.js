@@ -1,6 +1,6 @@
 /*
  * ============================================================================
- *  Card Hub – Library download helper (a Cloudflare Worker, free plan)
+ *  Cardex – Library download helper (a Cloudflare Worker, free plan)
  * ============================================================================
  *  Why: book sites like Project Gutenberg and Internet Archive don't let web pages
  *  download from them (no CORS). On your PC the local server fetches the file for

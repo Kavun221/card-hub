@@ -1,5 +1,5 @@
 /*
- * fo-data.js – Daily fortune texts (all written for Card Hub)
+ * fo-data.js – Daily fortune texts (all written for Cardex)
  *   FO.LINES  motivational lines (one per day)
  *   FO.DAY / FO.MONTH  fragments the just-for-fun reading is built from
  *   FO.SIGNS  the 12 zodiac signs (Gemini is the default)

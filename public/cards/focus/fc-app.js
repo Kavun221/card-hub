@@ -129,7 +129,7 @@
   window.addEventListener('focus', () => { if (blink && $('#alarm').hidden) stopBlink(); });
 
   async function askPermission() {
-    if (!('Notification' in window)) { HUB.toast('This browser has no notifications. On iPhone: add Card Hub to the Home Screen first (iOS 16.4+).'); return; }
+    if (!('Notification' in window)) { HUB.toast('This browser has no notifications. On iPhone: add Cardex to the Home Screen first (iOS 16.4+).'); return; }
     const r = await Notification.requestPermission();
     cfg.notify = r === 'granted'; saveCfg(); drawNotifyState();
     if (r === 'granted') notify('🔔 Notifications are on', 'You will be told when a focus or break ends.');
@@ -141,7 +141,7 @@
     if (perm === 'granted' && cfg.notify) box.append(el('span', 'ok', '🔔 Notifications on'), mk('Turn off', () => { cfg.notify = false; saveCfg(); drawNotifyState(); }));
     else if (perm === 'granted') box.append(el('span', '', '🔕 Notifications off'), mk('Turn on', () => { cfg.notify = true; saveCfg(); drawNotifyState(); }));
     else if (perm === 'denied') box.append(el('span', 'warn', '🔕 Blocked in the browser’s site settings'));
-    else if (perm === 'unsupported') box.append(el('span', 'warn', '🔕 Not available here' + (/iPhone|iPad/.test(navigator.userAgent) ? ' – add Card Hub to the Home Screen (iOS 16.4+)' : '')));
+    else if (perm === 'unsupported') box.append(el('span', 'warn', '🔕 Not available here' + (/iPhone|iPad/.test(navigator.userAgent) ? ' – add Cardex to the Home Screen (iOS 16.4+)' : '')));
     else box.append(mk('🔔 Turn on notifications', askPermission, 'primary'));
   }
   const mk = (t, fn, cls) => { const b = el('button', 'btn ' + (cls || ''), t); b.type = 'button'; b.onclick = fn; return b; };
@@ -215,7 +215,7 @@
   history.onChange(drawStats);
   $('#arc').style.strokeDasharray = String(C);
   // a phase that ended while the page was closed
-  if (st.running && leftNow() <= 0) { st.running = false; saveSt(); HUB.toast(`${PH[st.phase].name} ended while Card Hub was closed`); next(true); }
+  if (st.running && leftNow() <= 0) { st.running = false; saveSt(); HUB.toast(`${PH[st.phase].name} ended while Cardex was closed`); next(true); }
   schedule(); draw(); drawStats(); drawNotifyState();
   history.syncNow();
 })();

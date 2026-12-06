@@ -155,17 +155,17 @@
 
   function drawImport() {
     const p = el('div', 'panel'); p.append(el('h2', '', '⌚ Import from Garmin Connect'));
-    p.append(el('p', 'small muted', 'Garmin only gives direct access to approved companies, so Card Hub can’t sync with Garmin by itself. Instead: export a CSV and import it here (importing the same file twice is fine).'));
+    p.append(el('p', 'small muted', 'Garmin only gives direct access to approved companies, so Cardex can’t sync with Garmin by itself. Instead: export a CSV and import it here (importing the same file twice is fine).'));
     const ol = el('ol', 'small'); ['Garmin Connect on the web → Activities → All activities → Export CSV (bottom of the list).', 'For steps: Reports → Steps → export CSV (or a Health app export with a “Steps” column).', 'Choose the file below.'].forEach(t => ol.append(el('li', '', t)));
     p.append(ol);
     const fi = el('input'); fi.type = 'file'; fi.accept = '.csv,text/csv'; fi.setAttribute('aria-label', 'CSV file'); fi.id = 'fiCsv';
     fi.onchange = async () => { const f = fi.files[0]; if (!f) return; if (f.size > 20 * 1048576) return HUB.toast('File too large'); const r = FI.importCSV(await f.text()); fi.value = ''; HUB.toast(`Imported ${r.workouts} workouts, ${r.days} days (${r.skipped} skipped)`); };
     p.append(fi); root.append(p);
     const s = el('div', 'panel'); s.append(el('h2', '', '📱 Automatic steps from your iPhone'));
-    s.append(el('p', 'small muted', 'Garmin Connect can write your steps to Apple Health. An iPhone Shortcut can then send them to Card Hub every evening:'));
+    s.append(el('p', 'small muted', 'Garmin Connect can write your steps to Apple Health. An iPhone Shortcut can then send them to Cardex every evening:'));
     const base = location.origin + location.pathname;
     const ol2 = el('ol', 'small');
-    ['Garmin Connect app → More → Settings → Connected Apps → Apple Health → turn on Steps.', 'Shortcuts app → Automation → New → Time of Day (e.g. 21:30) → Run immediately.', 'Add “Find Health Samples”: Steps, today → “Calculate Statistics”: Sum.', `Add “Open URLs”: ${base}?add=steps&value=[the sum]`, 'Done – Card Hub opens briefly and saves the steps. (Water works too: ?add=water&value=250)'].forEach(t => ol2.append(el('li', '', t)));
+    ['Garmin Connect app → More → Settings → Connected Apps → Apple Health → turn on Steps.', 'Shortcuts app → Automation → New → Time of Day (e.g. 21:30) → Run immediately.', 'Add “Find Health Samples”: Steps, today → “Calculate Statistics”: Sum.', `Add “Open URLs”: ${base}?add=steps&value=[the sum]`, 'Done – Cardex opens briefly and saves the steps. (Water works too: ?add=water&value=250)'].forEach(t => ol2.append(el('li', '', t)));
     s.append(ol2);
     const i = el('input'); i.readOnly = true; i.value = `${base}?add=steps&value=8000`; i.className = 'mono'; s.append(i);
     root.append(s);

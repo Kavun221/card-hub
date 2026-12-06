@@ -67,7 +67,7 @@
       c.textContent = TM.clock(TM.elapsed());
       document.title = `${TM.clock(TM.elapsed())} · Study Timer`;
     }, 1000);
-    else document.title = 'Study Timer · ' + ((window.SITE_CONFIG || {}).siteName || 'Card Hub');
+    else document.title = 'Study Timer · ' + ((window.SITE_CONFIG || {}).siteName || 'Cardex');
   }
 
   /* -------------------------------- categories ------------------------------- */

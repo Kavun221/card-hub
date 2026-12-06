@@ -5,7 +5,7 @@
  *  LISTEN   SK.canListen() · SK.listen(langCode) → Promise<[{ text, conf }]>
  *           Uses the browser's built-in speech recognition (Web Speech API).
  *           Chrome sends the audio to Google to turn it into text, Safari to Apple –
- *           Card Hub itself never receives or stores your voice.
+ *           Cardex itself never receives or stores your voice.
  *  RECORD   SK.canRecord() · SK.record() → { stop() → Promise<Blob> }   (fallback: hear yourself)
  *  SPEAK    SK.say(text, langCode, slow)   the Voice pack (assets/voice.js): best device voice or Azure neural
  *

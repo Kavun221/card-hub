@@ -68,7 +68,7 @@
       row.append(t, btn('Practise', 'sm', () => { queue = [q]; qi = 0; ask(); })); p.append(row);
     });
     root.append(p);
-    root.append(el('p', 'muted small', 'Tips: answer out loud like in a real interview. For “tell me about a time …” use STAR – Situation, Task, Action (what YOU did), Result (with a number if you can). Speech-to-text is done by your browser (Google in Chrome, Apple in Safari); Card Hub saves only the text of your answer.'));
+    root.append(el('p', 'muted small', 'Tips: answer out loud like in a real interview. For “tell me about a time …” use STAR – Situation, Task, Action (what YOU did), Result (with a number if you can). Speech-to-text is done by your browser (Google in Chrome, Apple in Safari); Cardex saves only the text of your answer.'));
   }
 
   function ask() {

@@ -2,7 +2,7 @@
  * ============================================================================
  *  sk-app.js – Speaking practice card (load last)
  * ============================================================================
- *  💬 Conversation  Card Hub asks a question in Norwegian or Tamil (read out loud), shows answers
+ *  💬 Conversation  Cardex asks a question in Norwegian or Tamil (read out loud), shows answers
  *                   you can say (🔊 / 🐢 slow), you tap 🎙️ and say one. You get feedback per word
  *                   (green = right, yellow = almost, red = missing), a score and what it heard.
  *                   "Answer in my own words" checks that your answer fits the question instead.
@@ -75,7 +75,7 @@
     else if (mode === 'listen') listening();
     else if (mode === 'shadow') shadowing();
     else read();
-    root.append(el('p', 'muted small', 'Privacy: speech-to-text is done by your browser (Chrome uses Google, Safari uses Apple). Card Hub never stores your voice; recordings in record mode stay on this device and disappear when you leave.'));
+    root.append(el('p', 'muted small', 'Privacy: speech-to-text is done by your browser (Chrome uses Google, Safari uses Apple). Cardex never stores your voice; recordings in record mode stay on this device and disappear when you leave.'));
   }
 
   /* ----------------------------- conversation ----------------------------- */

@@ -44,15 +44,15 @@
     // ---- status ----
     const st = el('div', 'panel rm-status ' + (dev.on && subOk ? 'on' : 'off'));
     if (dev.on && subOk) {
-      st.append(el('h2', '', '✅ This device gets reminders – also when Card Hub is closed'));
+      st.append(el('h2', '', '✅ This device gets reminders – also when Cardex is closed'));
       const last = HUB.store.get('rmLastPush', 0);
       st.append(el('p', 'muted small', last ? `List sent to your helper ${HUB.fmtDate(last)}.` : ''));
       const r = el('div', 'row'); r.append(btn('Send a test', 'primary', act(async () => { await RM.test(); HUB.toast('Test sent – it arrives in a few seconds'); })), btn('Turn off on this device', '', act(async () => { await RM.disable(); HUB.toast('Reminders turned off here'); })));
       st.append(r);
     } else {
       st.append(el('h2', '', ready ? '🔕 Reminders are off on this device' : '🔕 Reminders only while this card is open'));
-      st.append(el('p', 'muted small', ready ? 'Turn them on to get notifications even when Card Hub is closed.' : 'For reminders when Card Hub is closed, set up your free reminder helper first (Setup, below). Until then, reminders appear while this card is open.'));
-      if (isIOS && !HUB.isApp()) st.append(el('p', 'warn small', '📱 On iPhone: open Card Hub from the Home Screen icon (Share › Add to Home Screen) – Safari tabs can’t get notifications.'));
+      st.append(el('p', 'muted small', ready ? 'Turn them on to get notifications even when Cardex is closed.' : 'For reminders when Cardex is closed, set up your free reminder helper first (Setup, below). Until then, reminders appear while this card is open.'));
+      if (isIOS && !HUB.isApp()) st.append(el('p', 'warn small', '📱 On iPhone: open Cardex from the Home Screen icon (Share › Add to Home Screen) – Safari tabs can’t get notifications.'));
       if (ready) st.append(btn('🔔 Turn on on this device', 'primary big', act(async () => { await RM.enable(); HUB.toast('Reminders are on 🎉'); })));
       else if ('Notification' in window && Notification.permission !== 'granted') st.append(btn('Allow notifications (for this card)', '', act(async () => { await Notification.requestPermission(); })));
     }
@@ -142,7 +142,7 @@
     const days = el('div', 'chips wdays'); WD.forEach((n, i) => { const b = el('button', 'chip' + ((x.days || []).includes(i) ? ' on' : ''), n); b.type = 'button'; b.onclick = () => b.classList.toggle('on'); b.dataset.d = i; days.append(b); }); d.append(days);
     const date = f('Date', el('input')); date.type = 'date'; date.value = x.date || HUB.data.dayKey();
     const open = f('Open when tapped', el('select'));
-    [['./', 'Card Hub'], ['./cards/focus/', 'Focus'], ['./cards/flashcards/', 'Flashcards'], ['./cards/today/', 'Today'], ['./cards/mock-exam/', 'Mock exam'], ['./cards/games/', 'Mind Games'], ['./cards/library/', 'Library'], ['./cards/checklist/', 'Checklists'], ['./cards/weekly/', 'Weekly report']].forEach(([v, t]) => open.append(new Option(t, v)));
+    [['./', 'Cardex'], ['./cards/focus/', 'Focus'], ['./cards/flashcards/', 'Flashcards'], ['./cards/today/', 'Today'], ['./cards/mock-exam/', 'Mock exam'], ['./cards/games/', 'Mind Games'], ['./cards/library/', 'Library'], ['./cards/checklist/', 'Checklists'], ['./cards/weekly/', 'Weekly report']].forEach(([v, t]) => open.append(new Option(t, v)));
     open.value = x.url || './';
     const vis = () => { days.hidden = kind.value !== 'weekly'; date.parentNode.hidden = kind.value !== 'once'; };
     kind.onchange = vis; vis();
