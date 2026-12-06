@@ -24,6 +24,7 @@
     { id: 'life', name: 'Life', icon: '🏡', title: 'Home Harbor', c1: '#1c7ed6', c2: '#63e6be', cats: ['Life'] },
     { id: 'fun', name: 'Fun & rewards', icon: '🎮', title: 'Arcade Bay', c1: '#d6336c', c2: '#ffd43b', cats: ['Fun'] },
     { id: 'play', name: 'Brain training', icon: '🧠', title: 'Puzzle Woods', c1: '#2b8a3e', c2: '#a9e34b', cats: ['Brain training'] },
+    { id: 'couple', name: 'Couple', icon: '💞', title: 'Love Lagoon', c1: '#e64980', c2: '#ffa8a8', cats: ['Couple'] },
     { id: 'tools', name: 'Tools', icon: '🛠️', title: 'The Workshop', c1: '#495057', c2: '#adb5bd', cats: ['Tools'] },
     { id: 'info', name: 'Info', icon: '👤', title: 'Info Tower', c1: '#5f3dc4', c2: '#b197fc', cats: ['Info'] }
   ];
@@ -61,6 +62,8 @@
     fun: [['daily', '🌟', 'Claim the Daily challenge', 'daily', () => [act('daily'), 1]], ['boss1', '🐉', 'Fight a boss', 'boss', () => [act('boss'), 1]],
       ['speed1', '⚡', 'Play a speed round', 'speed', () => [act('speed'), 1]], ['movie5', '🎬', 'Swipe 5 movies or series', 'movies', () => [rec('movies').filter(r => isToday(r.at)).length, 5]]],
     play: [['puzzle1', '🧩', 'Solve a puzzle in Mind Games', 'games', () => [(HUB.data.gameResults ? HUB.data.gameResults() : []).filter(r => r.won && isToday(r.at)).length, 1]]],
+    couple: [['memory1', '🫙', 'Add a memory to the Memory jar', 'memoryjar', () => [act('memory'), 1]], ['duel1', '⚡', 'Play a Live duel', 'coupleduel', () => [act('coupleDuel'), 1]],
+      ['games1', '🎲', 'Check your Couple games', 'couplegames', () => [opened('couplegames'), 1]], ['date1', '💌', 'Look at this week’s Date night', 'datenight', () => [opened('datenight'), 1]]],
     tools: [['sounds', '🎧', 'Study with a sound from Sounds', 'sounds', () => [opened('sounds'), 1]], ['voice', '🎙', 'Try a voice in the Voice pack', 'voice', () => [opened('voice'), 1]]],
     info: [['about', '👤', 'Visit About me', 'about-me', () => [opened('about-me'), 1]]]
   };

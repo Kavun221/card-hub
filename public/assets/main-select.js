@@ -33,6 +33,7 @@ window.HUB_SELECT = function (api) {
   const P = Object.assign({ tab: 'all', filter: 'all', sort: 'world', mode: 'grid' }, HUB.store.get('selectPrefs', {}) || {});
   const savePrefs = () => HUB.store.set('selectPrefs', P);
   const ideas = HUB.records('cardideas', 'card-ideas/ideas.json');
+  let filtersOpen = false;            // ⚙ Filter panel (chips + sort) – folded by default to keep the screen calm
   const KEYS = ['Ⓐ', 'Ⓑ', 'Ⓧ', 'Ⓨ', 'Ⓛ', 'Ⓡ'];
   let selId = null, details = false, list = [];
   const opened = () => HUB.store.get('openedCards', {}) || {};
@@ -59,22 +60,29 @@ window.HUB_SELECT = function (api) {
     box.textContent = '';
     list = pool();
     const o = opened(), usable = api.roster.filter(c => !HUB.isLocked(c)), pct = usable.length ? Math.round(usable.filter(c => o[c.id]).length / usable.length * 100) : 0;
-    // tabs (worlds) + progress
+    // header: title + progress bar · ⚙ Filter · roster mode;  then the world tabs;  filters fold away
     const top = el('div', 'sl-top');
+    const tw = P.tab === 'all' ? { title: 'All extensions' } : P.tab === 'fav' ? { title: 'Favourites' } : HUB.WORLDS.find(w => w.id === P.tab);
+    const head = el('div', 'sl-headline');
+    const bar0 = el('span', 'sl-progbar'); bar0.style.setProperty('--p', pct + '%'); bar0.title = `${pct} % of your extensions explored`;
+    head.append(el('b', 'sl-title', tw ? tw.title : ''), el('span', 'sl-prog', `${pct} % explored`), bar0);
+    const active = P.filter !== 'all' || P.sort !== 'world';
+    const ft = btn('sl-ftoggle' + (filtersOpen ? ' on' : ''), `⚙ Filter${active ? ' •' : ''}`, () => { filtersOpen = !filtersOpen; build(); }, 'Filter and sort');
+    ft.setAttribute('aria-expanded', String(filtersOpen));
+    const mode = el('div', 'sl-mode'); [['grid', '▦', 'Grid'], ['hex', '⬡', 'Honeycomb'], ['list', '☰', 'List']].forEach(([k, t, n]) => { const m = btn(P.mode === k ? 'on' : '', t, () => { P.mode = k; savePrefs(); build(); }, n + ' roster'); m.setAttribute('aria-pressed', String(P.mode === k)); mode.append(m); });
+    top.append(head, ft, mode); box.append(top);
     const tabs = el('div', 'sl-tabs'); tabs.setAttribute('role', 'tablist');
     const tab = (id, icon, name) => { const t = btn('sl-tab' + (P.tab === id ? ' on' : ''), icon, () => { P.tab = id; savePrefs(); build(); }, name); t.setAttribute('role', 'tab'); t.setAttribute('aria-selected', String(P.tab === id)); t.title = name; return t; };
     tabs.append(tab('all', '🎮', 'All extensions'), tab('fav', '★', 'Favourites'));
     HUB.WORLDS.forEach(w => { if (api.roster.some(c => api.groupOf(c) === w.id)) tabs.append(tab(w.id, w.icon, w.title + ' – ' + w.name)); });
-    const tw = P.tab === 'all' ? { title: 'All extensions' } : P.tab === 'fav' ? { title: 'Favourites' } : HUB.WORLDS.find(w => w.id === P.tab);
-    const head = el('div', 'sl-headline'); head.append(el('b', 'sl-title', tw ? tw.title : ''), el('span', 'sl-prog', `Cardex progress: ${pct} % explored`));
-    top.append(tabs, head); box.append(top);
-    // filter + sort + mode
-    const bar = el('div', 'sl-bar');
-    [['all', 'All'], ['new', '🆕 New'], ['recent', '🔥 Recent'], ['idle', '🕸 Not used 2 weeks']].forEach(([k, t]) => { const c = btn('chip' + (P.filter === k ? ' on' : ''), t, () => { P.filter = k; savePrefs(); build(); }); c.setAttribute('aria-pressed', String(P.filter === k)); bar.append(c); });
-    const so = el('select', 'sl-sort'); so.setAttribute('aria-label', 'Sort'); [['world', '🗺 By world'], ['last', '🕒 Last used'], ['most', '📈 Most used'], ['az', '🔤 A–Z']].forEach(([k, t]) => so.append(new Option(t, k))); so.value = P.sort;
-    so.addEventListener('change', () => { P.sort = so.value; savePrefs(); build(); });
-    const mode = el('div', 'sl-mode'); [['grid', '▦', 'Grid'], ['hex', '⬡', 'Honeycomb'], ['list', '☰', 'List']].forEach(([k, t, n]) => { const m = btn(P.mode === k ? 'on' : '', t, () => { P.mode = k; savePrefs(); build(); }, n + ' roster'); m.setAttribute('aria-pressed', String(P.mode === k)); mode.append(m); });
-    bar.append(el('span', 'grow'), so, mode); box.append(bar);
+    box.append(tabs);
+    if (filtersOpen) {
+      const bar = el('div', 'sl-bar');
+      [['all', 'All'], ['new', '🆕 New'], ['recent', '🔥 Recent'], ['idle', '🕸 Not used 2 weeks']].forEach(([k, t]) => { const c = btn('chip' + (P.filter === k ? ' on' : ''), t, () => { P.filter = k; savePrefs(); build(); }); c.setAttribute('aria-pressed', String(P.filter === k)); bar.append(c); });
+      const so = el('select', 'sl-sort'); so.setAttribute('aria-label', 'Sort'); [['world', '🗺 By world'], ['last', '🕒 Last used'], ['most', '📈 Most used'], ['az', '🔤 A–Z']].forEach(([k, t]) => so.append(new Option(t, k))); so.value = P.sort;
+      so.addEventListener('change', () => { P.sort = so.value; savePrefs(); build(); });
+      bar.append(el('span', 'grow'), so); box.append(bar);
+    }
 
     const stage = el('div', 'sl-stage');
     const prev = el('section', 'sl-preview'); prev.id = 'slPreview'; prev.setAttribute('aria-live', 'polite');
@@ -153,6 +161,7 @@ window.HUB_SELECT = function (api) {
     [[o ? `${o.n}×` : '–', 'opened'], [o ? ago(o.last) : 'never', 'last used'], [locked ? '🔒' : c.status === 'ready' ? '✓' : '⏳', locked ? 'private' : c.status === 'ready' ? 'ready' : 'soon'], ['v' + (c.version || '1.0'), 'version']]
       .forEach(([v, k]) => { const s = el('div', 'sp-stat'); s.append(el('b', '', v), el('span', '', k)); stats.append(s); });
     const more = el('div', 'sp-more' + (details ? ' open' : ''));
+    if (c.tagline) more.append(el('p', 'sp-tagline-m', c.tagline));
     more.append(el('p', 'sp-desc', locked ? 'Private card – it only runs on my own PC, behind a password.' : c.description || ''));
     if (!locked && (c.howTo || []).length) {
       more.append(el('div', 'sp-abh', 'Abilities'));

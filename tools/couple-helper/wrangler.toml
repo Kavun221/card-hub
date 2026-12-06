@@ -1,0 +1,14 @@
+# Cardex couple helper – deploy with:  npx wrangler deploy   (run in this folder)
+# Secrets are NOT in this file. Add them with:  npx wrangler secret put OWNER_KEY  (and GH_TOKEN, GH_REPO)
+name = "cardex-couple"
+main = "worker.js"
+compatibility_date = "2025-06-01"
+
+[[durable_objects.bindings]]
+name = "SPACE"
+class_name = "CoupleSpace"
+
+# SQLite-backed Durable Objects work on the Workers Free plan
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["CoupleSpace"]

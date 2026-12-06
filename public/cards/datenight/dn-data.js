@@ -1,0 +1,47 @@
+/*
+ * dn-data.js – the deck of date-night challenges for 💌 Date night (PG, made for long distance).
+ * [icon, title, what to do, kind]. The helper stores only the card's NUMBER (its place in this
+ * list), so add new cards at the END – never reorder or delete, or old weeks show another card.
+ */
+window.DN_DECK = [
+  ['🍝', 'Cook the same dinner', 'Pick one recipe, shop for it and cook it at the same time on a video call. Eat together.', 'Food'],
+  ['🎬', 'Movie night', 'Start the same movie at the same second (count down 3-2-1) and keep a call or chat open.', 'Watch'],
+  ['🌅', 'Same sky', 'Both send a photo of your sky at sunset – or sunrise for one of you!', 'Photo'],
+  ['📮', 'Snail mail', 'Write a real letter or postcard and post it. Photo of the envelope counts as done.', 'Surprise'],
+  ['🗺️', 'Virtual trip', 'Choose a city neither of you has visited and explore it together on Street View for 30 minutes.', 'Adventure'],
+  ['🎵', 'Playlist swap', 'Make each other a playlist of 10 songs that remind you of the other. Listen and react.', 'Music'],
+  ['☕', 'Coffee date', 'Morning coffee or tea on a call before the day starts – no phones besides the call.', 'Talk'],
+  ['🧩', 'Puzzle together', 'Do an online jigsaw or crossword together on a call.', 'Play'],
+  ['📚', 'Book club for two', 'Read the same short story or chapter and talk about it.', 'Learn'],
+  ['🎨', 'Draw each other', 'Draw a portrait of each other from a photo in 15 minutes. Reveal at the same time.', 'Create'],
+  ['🌱', 'Plant something', 'Both plant a seed or buy a small plant and name it after the other.', 'Grow'],
+  ['🏃', 'Walk & talk', 'Go for a walk at the same time and call while you walk. Share a photo of the nicest spot.', 'Move'],
+  ['🍪', 'Bake-off', 'Bake the same cookies. Show the results on camera and vote for the prettiest.', 'Food'],
+  ['💭', '36 questions', 'Ask each other 10 deep (but kind) questions you have never asked before.', 'Talk'],
+  ['🎤', 'Karaoke night', 'Sing one song each for the other – the cheesier the better.', 'Music'],
+  ['📸', 'A day in my life', 'Send 6 photos through your day so the other feels they were there.', 'Photo'],
+  ['🧳', 'Plan the next visit', 'Plan your next meet-up: dates, three things to do, one place to eat.', 'Plan'],
+  ['🎲', 'Game night', 'Play three rounds of Couple games or Live duel in one evening.', 'Play'],
+  ['🌌', 'Stargazing', 'Look at the night sky at the same time and find the Moon together on a call.', 'Adventure'],
+  ['🍜', 'Takeaway swap', 'Order a surprise meal to each other’s door (or the same dish from local places).', 'Surprise'],
+  ['🗓️', 'Bucket list', 'Write 10 things you want to do together one day. Add them to the Memory jar.', 'Plan'],
+  ['🧘', 'Calm evening', 'Do a 10-minute breathing or stretching session together, then talk about your week.', 'Move'],
+  ['🎁', 'Small surprise', 'Send something small and unexpected – a voice message, a drawing, a song.', 'Surprise'],
+  ['🏛️', 'Museum date', 'Take a free online museum tour together and pick your favourite piece each.', 'Learn'],
+  ['📖', 'Read aloud', 'Read a chapter of a book aloud to each other before sleep.', 'Talk'],
+  ['🧁', 'Dessert challenge', 'Each makes a dessert using only what is in the kitchen. Present it like a chef.', 'Food'],
+  ['🕹️', 'Retro games', 'Play an old browser game or Mind Games side by side and compare scores.', 'Play'],
+  ['💌', 'Love note hunt', 'Hide three little notes for the other in a message thread to find during the week.', 'Surprise'],
+  ['📽️', 'Childhood photos', 'Swap 5 childhood photos and tell the story behind each one.', 'Photo'],
+  ['🌍', 'Learn 10 words', 'Learn 10 words in a new language together (Languages extension helps!).', 'Learn'],
+  ['🍳', 'Breakfast date', 'Have breakfast together on a call on the weekend – dress up for it.', 'Food'],
+  ['🎧', 'Podcast together', 'Listen to the same podcast episode and share your three favourite moments.', 'Learn'],
+  ['🖼️', 'Vision board', 'Make a small vision board of your future together and show each other.', 'Create'],
+  ['🌧️', 'Cosy night in', 'Blanket, candles (safely!), cocoa and a long call – no screens except each other.', 'Talk'],
+  ['🏆', 'Mini Olympics', 'Three silly challenges on camera: longest plank, fastest tongue-twister, best balance.', 'Move'],
+  ['🗝️', 'Escape room', 'Do a free online escape room or riddle set together.', 'Play'],
+  ['📝', 'Gratitude list', 'Write 5 things you appreciate about each other and read them aloud.', 'Talk'],
+  ['🌸', 'Flower photo', 'Find the prettiest flower near you and send a photo – the other picks the winner.', 'Photo'],
+  ['🎭', 'Theatre night', 'Watch a recorded play, concert or ballet together online.', 'Watch'],
+  ['🥳', 'Celebrate us', 'Celebrate a small milestone: first message, first call, first visit. Add a memory to the jar.', 'Plan']
+];

@@ -1272,4 +1272,99 @@ window.HUB_CARDS = [
     accent: '#f59f00',
     files: ['cards/routines/index.html', 'rt-app.js', 'routines.css']
   },
+  {
+    id: 'couple',
+    name: "Couple space",
+    icon: '💞',
+    tagline: "You two, any distance",
+    description: "The start of the Couple extensions: connect with your partner – they only need this site and a one-time code, no GitHub. See who is online, the rivalry scoreboard and what is waiting for you. Everything is kept by your Couple helper and backed up to your private GitHub.",
+    howTo: [
+      "Owner: set up the Couple helper once (private docs: couple-helper.md), then connect with the helper address and owner key.",
+      "Press 💌 Invite partner and send the link and the code.",
+      "Your partner opens the link, types the code and a name – done."
+    ],
+    status: 'ready',
+    path: 'cards/couple/index.html',
+    category: 'Couple',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#e64980',
+    files: ['cards/couple/index.html', 'cp-app.js', 'couple.css', 'assets/couple.js', 'assets/couple.css']
+  },
+  {
+    id: 'memoryjar',
+    name: "Memory jar",
+    icon: '🫙',
+    tagline: "Your memories in one shared jar",
+    description: "Both of you drop memories into one jar – a few lines, the date and a photo. Shake the jar for a random memory, see what happened on this day in earlier years and heart each other’s memories.",
+    howTo: [
+      "Tap ＋ Add a memory (a photo is optional).",
+      "Tap the jar to pull out a random memory.",
+      "Filter mine / theirs / photos."
+    ],
+    status: 'ready',
+    path: 'cards/memoryjar/index.html',
+    category: 'Couple',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#f08c00',
+    files: ['cards/memoryjar/index.html', 'mj-app.js', 'memoryjar.css']
+  },
+  {
+    id: 'datenight',
+    name: "Date night",
+    icon: '💌',
+    tagline: "A date challenge every week",
+    description: "One long-distance date challenge a week: cook the same dinner, a movie night, the same sky, snail mail … Both tick it off with a note or photo and keep your weekly streak going. 40 PG cards, two shuffles a week.",
+    howTo: [
+      "Draw this week’s card.",
+      "Do it together, then both tap ✓ We did it!",
+      "See your streak and your earlier date nights."
+    ],
+    status: 'ready',
+    path: 'cards/datenight/index.html',
+    category: 'Couple',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#d6336c',
+    files: ['cards/datenight/index.html', 'dn-data.js', 'dn-app.js', 'datenight.css']
+  },
+  {
+    id: 'couplegames',
+    name: "Couple games",
+    icon: '🎲',
+    tagline: "Turn-based games for two",
+    description: "Play at your own pace across any distance: Connect Four, How well do you know me?, Battleship, Word duel and Draw & guess. The helper checks every move and never shows secrets (ships, answers, words). Every game counts on your rivalry scoreboard.",
+    howTo: [
+      "Pick a game under ＋ New game.",
+      "Make your move – your partner sees it at once.",
+      "Your turn games are listed at the top."
+    ],
+    status: 'ready',
+    path: 'cards/couplegames/index.html',
+    category: 'Couple',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#1c7ed6',
+    files: ['cards/couplegames/index.html', 'cg-data.js', 'cg-app.js', 'couplegames.css']
+  },
+  {
+    id: 'coupleduel',
+    name: "Live duel",
+    icon: '⚡',
+    tagline: "Play live at the same time",
+    description: "Live games for two: Speed trivia (first right answer scores) and Reaction duel (wait for GO, tap fastest). Both screens update at the same moment.",
+    howTo: [
+      "Open a game – your partner gets the invite.",
+      "Both press Ready.",
+      "Play the rounds; the winner gets +1 on the scoreboard."
+    ],
+    status: 'ready',
+    path: 'cards/coupleduel/index.html',
+    category: 'Couple',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#f59f00',
+    files: ['cards/coupleduel/index.html', 'du-app.js', 'coupleduel.css']
+  }
 ];
