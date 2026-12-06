@@ -51,7 +51,7 @@
     const turns = s.games.filter(g => g.status === 'active' && (g.turn === me || g.turn === 'both' && !(g.data.done && g.data.done[me]) || (g.type === 'battleship' && g.data.placed && !g.data.placed[me]))).length;
     const wk = s.dates[s.week], dateTxt = !wk || wk.pick === null ? 'Pick this week’s challenge' : wk.done[me] ? (wk.done[you] ? '✓ Both done this week' : `Waiting for ${COUPLE.name(you)}`) : 'This week’s challenge is waiting';
     const g = el('div', 'cp-grid');
-    [['memoryjar', '🫙', 'Memory jar', `${s.memories.length} memories`], ['datenight', '💌', 'Date night', dateTxt],
+    [['memoryjar', '🫙', 'Memory jar', `${s.memories.length} ${s.memories.length === 1 ? 'memory' : 'memories'}`], ['datenight', '💌', 'Date night', dateTxt],
      ['couplegames', '🎲', 'Couple games', turns ? `${turns} game${turns > 1 ? 's' : ''} waiting for you` : 'Start a game'], ['coupleduel', '⚡', 'Live duel', s.live && s.live.status === 'lobby' && !s.live.ready[me] ? `${COUPLE.name(you)} challenged you!` : 'Play live together']]
       .forEach(([id, icon, name, sub]) => { const a = el('a', 'cp-tile'); a.href = `../${id}/`; a.append(el('span', 'big', icon), el('b', '', name), el('small', '', sub)); g.append(a); });
     root.append(g);
@@ -73,7 +73,7 @@
     const p = el('section', 'panel'); p.append(el('h3', '', '💌 I have an invite'));
     const code = el('input'); code.maxLength = 8; code.placeholder = 'ABC123'; code.autocomplete = 'one-time-code'; code.style.textTransform = 'uppercase'; code.style.letterSpacing = '.2em';
     const name = el('input'); name.maxLength = 30; name.placeholder = 'Your name';
-    const link = el('input'); link.placeholder = 'Paste the invite link'; link.value = url ? '' : '';
+    const link = el('input'); link.placeholder = 'Paste the invite link';
     p.append(field('Code from your partner', code), field('Your name', name));
     if (!url) p.append(field('Invite link (if you typed the address yourself)', link));
     p.append(btn('Join ▶', 'primary', async () => {
@@ -87,9 +87,10 @@
       o.append(el('p', 'muted small', 'Set up the Couple helper once (step by step in the private docs: couple-helper.md), then connect your devices here.'));
       const hu = el('input'); hu.placeholder = 'https://cardex-couple.yourname.workers.dev'; hu.inputMode = 'url';
       const key = el('input'); key.type = 'password'; key.placeholder = 'OWNER_KEY'; key.autocomplete = 'off';
-      o.append(field('Helper address', hu), field('Owner key', key));
+      const myName = el('input'); myName.maxLength = 30; myName.placeholder = 'Your name (your partner sees it)';
+      o.append(field('Helper address', hu), field('Owner key', key), field('Your name', myName));
       const r = el('div', 'cp-row');
-      r.append(btn('Connect', 'primary', async () => { try { await COUPLE.setup(hu.value, key.value.trim()); HUB.toast('Connected ✓'); start(); } catch (e) { HUB.toast(e.message); } }),
+      r.append(btn('Connect', 'primary', async () => { try { await COUPLE.setup(hu.value, key.value.trim()); if (myName.value.trim()) await COUPLE.act({ type: 'rename', name: myName.value.trim() }); HUB.toast('Connected ✓'); start(); } catch (e) { HUB.toast(e.message); } }),
         btn('🎲 Make a new owner key', '', () => {
           const b = new Uint8Array(32); crypto.getRandomValues(b); const k = [...b].map(x => x.toString(16).padStart(2, '0')).join('');
           key.value = k; key.type = 'text';

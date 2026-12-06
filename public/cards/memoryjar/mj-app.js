@@ -51,7 +51,7 @@
     s.memories.slice(-14).forEach((m, i) => { const p = el('span', 'mj-paper'); p.style.setProperty('--x', `${(i * 37) % 80 + 10}%`); p.style.setProperty('--y', `${90 - Math.floor(i / 4) * 16}%`); p.style.setProperty('--r', `${(i * 53) % 60 - 30}deg`); glass.append(p); });
     jar.onclick = () => shake(jar);
     const txt = el('div');
-    txt.append(el('h2', '', '🫙 Our memory jar'), el('p', '', s.memories.length ? `${s.memories.length} memories inside. Tap the jar to pull one out.` : 'Empty for now – drop in your first memory.'));
+    txt.append(el('h2', '', '🫙 Our memory jar'), el('p', '', s.memories.length ? `${s.memories.length} ${s.memories.length === 1 ? 'memory' : 'memories'} inside. Tap the jar to pull one out.` : 'Empty for now – drop in your first memory.'));
     const on = el('span'); txt.append(on); COUPLE.status(on);
     hero.append(jar, txt);
     root.append(hero);

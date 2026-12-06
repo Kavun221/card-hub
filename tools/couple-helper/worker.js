@@ -268,7 +268,7 @@ function wordScore(guess, word) {
 function finish(g, winner) { g.status = 'done'; g.winner = winner; g.turn = null; g.ended = Date.now(); }
 
 /* ------------------------------ the space ------------------------------ */
-const EMPTY = () => ({ v: 1, names: { owner: 'Me', guest: '' }, memories: [], dates: {}, games: [], live: null, scores: { owner: 0, guest: 0, byType: {} }, updated: Date.now() });
+const EMPTY = () => ({ v: 1, names: { owner: 'Owner', guest: '' }, memories: [], dates: {}, games: [], live: null, scores: { owner: 0, guest: 0, byType: {} }, updated: Date.now() });
 const WEEK = t => { const d = new Date(t); d.setUTCHours(0, 0, 0, 0); d.setUTCDate(d.getUTCDate() + 3 - (d.getUTCDay() + 6) % 7); const y = new Date(Date.UTC(d.getUTCFullYear(), 0, 4)); return `${d.getUTCFullYear()}-W${String(1 + Math.round(((d - y) / 86400000 - 3 + (y.getUTCDay() + 6) % 7) / 7)).padStart(2, '0')}`; };
 
 export class CoupleSpace {
