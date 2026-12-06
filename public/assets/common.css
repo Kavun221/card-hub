@@ -62,8 +62,19 @@ kbd { font: 600 12px var(--hub-mono); border: 1px solid currentColor; border-bot
 /* Top bar on card pages */
 .hub-bar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 14px; padding: 8px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
   background: var(--hub-bar); backdrop-filter: blur(6px); color: var(--hub-ink); border-bottom: 1px solid var(--hub-line); font-size: 14px; }
-.hub-back { color: var(--hub-gold); text-decoration: none; font-weight: 700; letter-spacing: .02em; display: inline-flex; align-items: center; min-height: 40px; padding: 4px 12px 4px 8px; margin-left: -8px;
-  border-radius: 12px; border: 1px solid color-mix(in srgb, var(--hub-gold) 45%, transparent); }
+.hub-bar::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; opacity: .8;
+  background: linear-gradient(90deg, var(--w1, #5b4bff), var(--w2, #ff7a59)); }
+/* logo + "Cardex" = the way home */
+.hub-back { color: var(--hub-ink); text-decoration: none; font-weight: 800; letter-spacing: .01em; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 10px 4px 4px; margin-left: -4px;
+  border-radius: 12px; flex: none; }
+.hub-back:hover { background: var(--hub-field); }
+.hub-logo { width: 28px; height: 28px; border-radius: 8px; box-shadow: 0 3px 10px rgba(91, 75, 255, .35); transition: transform .3s; }
+.hub-back:hover .hub-logo { transform: rotate(-8deg) scale(1.08); }
+/* breadcrumb: › World › Extension */
+.hub-crumb-sep { margin: 0 7px; opacity: .5; }
+.hub-crumb-world { font-weight: 600; }
+.hub-crumb-card { color: var(--hub-ink); }
+@media (max-width: 560px) { .hub-crumb-world, .hub-crumb-world + .hub-crumb-sep, .hub-back-text { display: none; } }
 /* ⌂ back to all cards – bottom-right on every card page (common.js HUB.backHelpers) */
 .hub-home { position: fixed; right: calc(14px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 44; width: 52px; height: 52px; border-radius: 50%;
   display: grid; place-items: center; font-size: 26px; line-height: 1; text-decoration: none; color: var(--hub-ink); background: var(--hub-panel); border: 1px solid var(--hub-line);
@@ -71,10 +82,9 @@ kbd { font: 600 12px var(--hub-mono); border: 1px solid currentColor; border-bot
 .hub-home:hover, .hub-home:focus-visible { opacity: 1; border-color: var(--hub-gold); }
 body.has-pet, body:has(.hub-home) { padding-bottom: 84px; }
 @media print { .hub-home { display: none; } }
-.hub-back:hover { text-decoration: underline; }
 .hub-bar-title { font-weight: 700; color: var(--hub-muted); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* ☀ / 🌙 button on the right of the top bar (theme.js + HUB.cardShell) */
-.hub-theme { border: 1px solid var(--hub-line); background: var(--hub-field); color: var(--hub-ink); border-radius: 20px; padding: 4px 11px; font: 600 12.5px var(--hub-font); cursor: pointer; white-space: nowrap; }
+.hub-theme { border: 1px solid var(--hub-line); background: var(--hub-field); color: var(--hub-ink); border-radius: 50%; width: 36px; height: 36px; padding: 0; flex: none; font: 600 12.5px var(--hub-font); cursor: pointer; white-space: nowrap; }
 .hub-theme:hover { border-color: var(--hub-accent); }
 
 /* Toast */
@@ -97,3 +107,4 @@ body.has-pet, body:has(.hub-home) { padding-bottom: 84px; }
 /* iPhone app mode: bigger tap targets, no accidental text selection on buttons */
 .app-mode button { -webkit-tap-highlight-color: transparent; }
 .app-mode body { -webkit-touch-callout: none; }
+.hub-bar-title .hub-crumb-sep:first-child { margin-left: -6px; }

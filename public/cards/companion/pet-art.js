@@ -1,6 +1,6 @@
 /*
  * ============================================================================
- *  pet-art.js – draws your companion "Mochi" as SVG (an original Card Hub character)
+ *  pet-art.js – draws your companion "Mochi" as SVG (an original Cardex character)
  * ============================================================================
  *  PET.svg(stage, color, mood) → SVG markup made only from fixed shapes and numbers/colours
  *  from the lists below (no user text), so it is safe to put into the page.

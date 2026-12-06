@@ -1,11 +1,17 @@
 <!DOCTYPE html>
 <!--
-  index.html – the main page. Two "screens" in one page:
-    #welcome  – "Welcome Mr. Buell" (click, tap or Enter to continue)
+  index.html – Cardex Studio, the main page ("Expand what you can do."). Two "screens" in one page:
+    #welcome  – the intro: cards are dealt, the Cardex mark bursts in, "Welcome to CARDEX"
+                letter by letter, then "▶ Begin your journey" (click, tap or Enter to continue)
     #select   – the card select: a toolbar (search, groups, ★ favourites, recent cards,
                 Carousel/Grid switch) and then either the game-style carousel (one big card in
                 the middle, neighbours angled to the sides) or a grid of small tiles per group.
                 The ☀/🌙 button switches light/dark mode for the whole site.
+    Navbar     – logo + "Cardex Studio" wordmark, tagline, quick stats (level, streak, explored), theme
+    Footer     – owner (Kavun221), source code link, data sources, visitor counter
+  Naming: the app is "Cardex", this page "Cardex Studio", every function an "Extension", the
+  marketplace view the "Cardex Store". In the code an extension is still a "card" (cards/ folders,
+  HUB_CARDS, card ids) so saved data, links and synced files keep working.
   All behaviour is in assets/main.js, all looks in assets/main.css.
   The cards come from assets/cards-registry.js.
   data-root="" tells the shared scripts that this page sits in the top folder.
@@ -17,14 +23,15 @@
   <!-- Security: only scripts from this site may run (no inline scripts, nothing from other domains) -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <title>Card Hub</title>
+  <title>Cardex Studio</title>
+  <meta name="description" content="Cardex – Card + Experience. Expand what you can do.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Card Hub">
+  <meta name="apple-mobile-web-app-title" content="Cardex">
   <meta name="theme-color" content="#f4f0ff">
   <!-- light / dark mode (shared with all cards); in the head so the page never flashes the wrong colours -->
   <script src="assets/theme.js"></script>
@@ -40,41 +47,56 @@
     <div class="blob b2" aria-hidden="true"></div>
     <div class="blob b3" aria-hidden="true"></div>
     <div class="welcome-inner">
-      <p class="pill"><span class="pulse"></span> Player detected</p>
-      <h1 class="welcome-title"><span class="w-hi">Welcome</span> <span id="welcomeName" class="w-name"></span></h1>
-      <p class="press">Press <kbd>Enter</kbd> or tap anywhere to start</p>
+      <!-- intro: three cards are dealt and fan out, the Cardex mark bursts in on top of them -->
+      <div class="intro-deck" aria-hidden="true">
+        <span class="deal d1"></span><span class="deal d2"></span><span class="deal d3"></span>
+        <span class="burst"></span>
+        <img class="intro-logo" src="assets/logo.svg" alt="" width="96" height="96">
+      </div>
+      <p class="pill"><span class="pulse"></span> A new adventure awaits</p>
+      <h1 class="welcome-title"><span class="w-hi">Welcome to</span>
+        <span class="w-name" aria-label="Cardex"><span>C</span><span>A</span><span>R</span><span>D</span><span>E</span><span>X</span></span></h1>
+      <p class="w-tag">Card + Experience · Expand what you can do.</p>
+      <p class="press"><span class="press-go">▶ Begin your journey</span><span class="press-hint">Press <kbd>Enter</kbd> or tap anywhere</span></p>
     </div>
   </section>
 
   <!-- Screen 2: choose a card. Toolbar (search, groups, view switch), then the carousel OR the grid -->
   <main id="select" class="select" hidden>
-    <header class="select-head">
-      <div class="head-text">
-        <p class="eyebrow">Select your card</p>
-        <h2 id="siteName" class="select-title">Card Hub</h2>
-      </div>
+    <!-- navbar: brand (logo, wordmark, tagline) · quick stats · theme. Stats are filled by main.js drawStats() -->
+    <header class="cx-nav">
+      <a class="cx-brand" href="#cards" aria-label="Cardex Studio">
+        <img class="cx-logo" src="assets/logo.svg" alt="" width="42" height="42">
+        <span class="cx-word">
+          <span class="cx-name"><b id="siteName">Cardex Studio</b></span>
+          <span class="cx-tag">Expand what you can do.</span>
+        </span>
+      </a>
+      <div id="cxStats" class="cx-stats" aria-label="Your progress"></div>
       <button id="themeBtn" class="round-btn" type="button" aria-label="Switch light / dark mode"></button>
     </header>
+    <p class="eyebrow">Select your extension</p>
 
     <!-- find and filter: search box, group chips (★ Favourites, All, Study …) and Select / Worlds / Carousel / Grid -->
     <div class="toolbar">
       <div class="search-row">
         <label class="search"><span aria-hidden="true">🔍</span>
-          <input id="search" type="search" placeholder="Find a card…  (press /)" autocomplete="off" aria-label="Find a card">
+          <input id="search" type="search" placeholder="Find an extension…  (press /)" autocomplete="off" aria-label="Find an extension">
         </label>
-        <button id="surpriseBtn" class="surprise-btn" type="button" title="Surprise me – a random card" aria-label="Surprise me – a random card">🎲</button>
+        <button id="surpriseBtn" class="surprise-btn" type="button" title="Surprise me – a random extension" aria-label="Surprise me – a random extension">🎲</button>
         <div class="view-switch" role="group" aria-label="View">
           <button id="vSelect" type="button" aria-pressed="true" title="Select – a game select screen with a preview of each card">🎮<span> Select</span></button>
           <button id="vWorlds" type="button" aria-pressed="false" title="Worlds – cards grouped as worlds and levels">🗺<span> Worlds</span></button>
           <button id="vCarousel" type="button" aria-pressed="false" title="Carousel">🎠<span> Carousel</span></button>
-          <button id="vGrid" type="button" aria-pressed="false" title="Grid – all cards at once">▦<span> Grid</span></button>
+          <button id="vGrid" type="button" aria-pressed="false" title="Grid – all extensions at once">▦<span> Grid</span></button>
+          <button id="vStore" type="button" aria-pressed="false" title="Cardex Store – add or remove extensions">🛍<span> Store</span></button>
         </div>
       </div>
       <div id="groups" class="groups" role="group" aria-label="Card groups"></div>
       <div id="recent" class="recent" hidden></div>
     </div>
 
-    <p id="noMatch" class="no-match" hidden>No card matches your search.</p>
+    <p id="noMatch" class="no-match" hidden>No extension matches your search.</p>
 
     <!-- view 1: the game-style carousel -->
     <div id="carouselView">
@@ -111,13 +133,24 @@
 
     <!-- view 3: worlds – a world map of the groups, then each world's cards as levels (assets/main-worlds.js) -->
     <div id="worldsView" class="worlds-view" hidden></div>
+
+    <!-- view 5: 🛍 Cardex Store – browse every extension, add / remove them from your Cardex (assets/main-store.js) -->
+    <div id="storeView" class="store-view" hidden></div>
   </main>
 
-  <!-- Visitor counter (bottom of the main page) -->
-  <footer id="counterBar" class="counter-bar" hidden>
-    <span class="counter-label">Visitors</span>
-    <span id="visitorCount" class="odometer"></span>
-    <span id="counterMode" class="counter-mode"></span>
+  <!-- Footer: owner, source, data sources and the visitor counter – one quiet line -->
+  <footer id="cxFooter" class="cx-footer" hidden>
+    <div class="cx-foot-row">
+      <span class="cx-foot-brand"><img src="assets/logo.svg" alt="" width="18" height="18"> Cardex · © 2026 <a href="https://github.com/Kavun221" rel="noopener" target="_blank">Kavun221</a></span>
+      <a href="https://github.com/Kavun221/card-hub" rel="noopener" target="_blank">Source on GitHub</a>
+      <span class="cx-foot-src" title="Services some extensions use – only when you turn them on">Data: TMDB · OMDb · Azure Speech · GitHub</span>
+      <span id="cxVersion" class="cx-foot-ver"></span>
+    </div>
+    <div id="counterBar" class="counter-bar">
+      <span class="counter-label">Visitors</span>
+      <span id="visitorCount" class="odometer"></span>
+      <span id="counterMode" class="counter-mode"></span>
+    </div>
   </footer>
 
   <!-- Scripts: settings and card list first, then helpers, then this page's logic -->
@@ -137,6 +170,7 @@
   <script src="assets/worlds.js"></script>
   <script src="assets/main-select.js"></script>
   <script src="assets/main-worlds.js"></script>
+  <script src="assets/main-store.js"></script>
   <script src="assets/main.js"></script>
 </body>
 </html>

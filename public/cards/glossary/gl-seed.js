@@ -1,6 +1,6 @@
 /*
  * gl-seed.js – Glossary starter pack: common ServiceNow terms with short definitions
- * (written for Card Hub in plain words). Added only when you press "Add starter pack";
+ * (written for Cardex in plain words). Added only when you press "Add starter pack";
  * terms you already have are skipped. Edit or delete them like your own terms.
  * Format: [term, definition, tags]
  */
@@ -61,7 +61,7 @@ window.GL_SEED = [
   ['Entitlement', 'In CSM: what support a customer is entitled to (channels, number of cases, SLAs).', 'csm']
 ];
 
-/* More starter packs – Card Hub is for every topic, not only ServiceNow. Format: [term, definition, tags] */
+/* More starter packs – Cardex is for every topic, not only ServiceNow. Format: [term, definition, tags] */
 window.GL_PACKS = {
   servicenow: ['ServiceNow', '🟢', window.GL_SEED],
   azure: ['Microsoft Azure', '☁️', [

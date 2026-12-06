@@ -89,7 +89,7 @@ window.GM = window.GM || {};
   const FILE = 'games/results.json';
   let busy = false, again = false, timer = null;
   const merge = (remote, local) => ({
-    app: 'Card Hub · Mind Games',
+    app: 'Cardex · Mind Games',
     results: HUB.sync.mergeById(remote && remote.results, local.results).sort((a, b) => a.at - b.at).slice(-MAX)
   });
   GM.syncSoon = () => { if (!HUB.sync.isOn()) return; clearTimeout(timer); timer = setTimeout(GM.syncNow, 3000); };
@@ -98,7 +98,7 @@ window.GM = window.GM || {};
     if (busy) { again = true; return; }
     busy = true; HUB.sync.status('games', 'syncing');
     try {
-      const merged = await HUB.sync.update(FILE, merge, { results: GM.results() }, 'Card Hub: game results');
+      const merged = await HUB.sync.update(FILE, merge, { results: GM.results() }, 'Cardex: game results');
       const all = HUB.sync.mergeById(merged.results, GM.results()).sort((a, b) => a.at - b.at).slice(-MAX);
       const changed = all.length !== GM.results().length;
       HUB.store.set(KEY, all);

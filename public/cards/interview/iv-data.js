@@ -1,5 +1,5 @@
 /*
- * iv-data.js – Interview trainer questions (written for Card Hub)
+ * iv-data.js – Interview trainer questions (written for Cardex)
  *   IV_ROLES[role] = { name, icon, lang: 'en'|'no', qs: [{ id, q, keys: [[point, 'word|other word …']], star, model }] }
  *     keys   the key points a good answer mentions – one of the words shows the point is covered
  *     star   true = a "tell me about a time …" question: the STAR structure is checked

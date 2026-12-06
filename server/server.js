@@ -1,6 +1,6 @@
 /*
  * ============================================================================
- *  Card Hub – small web server
+ *  Cardex – small web server
  * ============================================================================
  *  What it does
  *    1. Serves the website files in ../public (HTML, CSS, JS, images).
@@ -148,7 +148,7 @@ function handleVisits(req, res) {
 //   - only GET, only http(s), at most 5 redirects, 300 MB, 90 seconds
 //   - the page must send the header X-Requested-With: card-hub. Other websites can't send
 //     that header to us (the browser would ask permission first, and we never give it),
-//     so only Card Hub's own pages can use this helper
+//     so only Cardex's own pages can use this helper
 //   - only from this PC (127.0.0.1); no cookies are sent and the reply never sets cookies
 const FETCH_MAX = 300 * 1024 * 1024;
 function handleFetch(req, res, u) {
@@ -238,7 +238,7 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`Card Hub is running:  http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}/`);
+  console.log(`Cardex is running:  http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}/`);
   console.log(auth.loadAuth() ? 'Private cards: password is set.' : 'Private cards: NO password yet – run  node server/set-password.js');
   console.log('Press Ctrl+C to stop.');
 });

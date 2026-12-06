@@ -66,7 +66,7 @@
         duel.score = score;
         store.put({ id: duel.id, title: duel.title, at: Date.now(), mine: score, of: duel.q.length, friends: [] });
         HUB.activity.add('duel');
-        share(location.origin + location.pathname + '#d=' + await pack(duel), `${duel.from} challenges you to a Card Hub duel: ${duel.title}`);
+        share(location.origin + location.pathname + '#d=' + await pack(duel), `${duel.from} challenges you to a Cardex duel: ${duel.title}`);
       });
     }));
     root.append(p);
@@ -87,7 +87,7 @@
     const p = el('div', 'panel'); p.append(el('h2', '', '📨 Send this link'));
     const i = el('input'); i.readOnly = true; i.value = url; i.className = 'linkbox'; p.append(i);
     const r = el('div', 'row');
-    if (navigator.share) r.append(btn('Share…', 'primary', () => navigator.share({ title: 'Card Hub duel', text, url }).catch(() => {})));
+    if (navigator.share) r.append(btn('Share…', 'primary', () => navigator.share({ title: 'Cardex duel', text, url }).catch(() => {})));
     r.append(btn('Copy link', navigator.share ? '' : 'primary', async () => { try { await navigator.clipboard.writeText(url); HUB.toast('Link copied'); } catch { i.select(); } }), btn('Done', '', home));
     p.append(r); root.append(p);
   }

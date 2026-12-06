@@ -19,6 +19,8 @@
  *  Never lose a change when you leave a card quickly: a change marks the store as waiting
  *  (localStorage hub:dirty:<name> = its file). Leaving or hiding the page syncs at once, and the
  *  next page you open (any card or the main page) finishes waiting syncs (HUB.flushDirty()).
+ *  Two tabs open on the same store share changes at once (the browser's 'storage' event), and
+ *  when GitHub asks to slow down the store tries again after the shared cooldown (sync.js).
  * ============================================================================
  */
 (function () {
@@ -57,21 +59,26 @@
         if (busy) { again = true; return; }
         busy = true; clearTimeout(timer); timer = null; HUB.sync.status(name, 'syncing');
         try {
-          const merge = (remote, local) => ({ app: 'Card Hub · ' + name, records: HUB.sync.mergeById(remote && remote.records, local.records).filter(r => !(r.deleted && Date.now() - (r.updated || 0) > KEEP)) });
-          const merged = await HUB.sync.update(file, merge, { records: data }, 'Card Hub: ' + name);
+          const merge = (remote, local) => ({ app: 'Cardex · ' + name, records: HUB.sync.mergeById(remote && remote.records, local.records).filter(r => !(r.deleted && Date.now() - (r.updated || 0) > KEEP)) });
+          const merged = await HUB.sync.update(file, merge, { records: data }, 'Cardex: ' + name);
           const next = HUB.sync.mergeById(merged.records, data);      // keep changes made while syncing
           const changed = JSON.stringify(next) !== JSON.stringify(data);
           data = next; HUB.store.set(KEY, data);
           HUB.sync.status(name, 'ok', `${s.all().length} items`);
           if (!timer && !again) { try { localStorage.removeItem('hub:dirty:' + name); } catch { /* storage unavailable */ } }
           if (changed) fire();
-        } catch (e) { HUB.sync.status(name, e.offline ? 'offline' : 'error', e.message); }
+        } catch (e) {
+          HUB.sync.status(name, e.offline ? 'offline' : 'error', e.message);
+          if (e.cooldown) setTimeout(() => s.syncSoon(), HUB.sync.cooldownLeft() + 1500);   // GitHub said "slow down": try again after the pause
+        }
         finally { busy = false; if (again) { again = false; s.syncSoon(); } }
       },
       badge: () => HUB.sync.badge(name, s.syncNow)
     };
     // sync when the page opens, comes back into view or gets internet again
     addEventListener('online', () => s.syncNow());
+    // another tab of this browser changed the same store → take its copy (no lost updates between tabs)
+    addEventListener('storage', e => { if (e.key === 'hub:' + KEY && e.newValue) { try { data = HUB.sync.mergeById(JSON.parse(e.newValue), data); fire(); } catch { /* bad JSON from another tab */ } } });
     document.addEventListener('visibilitychange', () => { if (!document.hidden || timer) s.syncNow(); });
     addEventListener('pagehide', () => { if (timer) s.syncNow(); });
     stores[name] = s;

@@ -29,6 +29,18 @@
  *    mergeById(a, b)                   merge two lists of { id, updated, deleted? } items
  *    status(card, state, text)         remembers the last result per card (shown in the Sync card)
  *    onStatus(fn)                      get told when the status changes (for the ☁ badge)
+ *    cooldownLeft()                    ms to wait after GitHub said “slow down” (0 = go ahead)
+ *
+ *  Robustness (many cards, many tabs, many devices – even several people on one data repo):
+ *    • every request has a 20 s timeout and at most 3 run at the same time on a page (queue)
+ *    • network errors, 5xx, 429 and GitHub's rate limits are retried with exponential backoff
+ *      + jitter (0.6 s, 1.2 s, 2.4 s …); a hard rate limit sets a shared COOLDOWN
+ *      (hub:syncCooldown) so every card on every tab pauses until GitHub allows requests again
+ *    • writes to the same file are serialised across tabs with the Web Locks API (when the
+ *      browser has it), and writes are spaced at least 0.4 s apart (GitHub's secondary limits)
+ *    • update() re-reads and re-merges on a conflict up to 6 times with growing, random waits, so
+ *      two people saving the same file at once both keep their changes
+ *    • navigator.onLine = false → “offline” at once, without waiting for a timeout
  * ============================================================================
  */
 window.HUB = window.HUB || {};
@@ -61,18 +73,53 @@ window.HUB = window.HUB || {};
   const validName = s => /^[A-Za-z0-9_.-]{1,100}$/.test(s);
   const pathUrl = (s, path) => `${API}/repos/${encodeURIComponent(s.owner)}/${encodeURIComponent(s.repo)}/contents/${path.split('/').map(encodeURIComponent).join('/')}`;
 
+  /* --------------------------- request pipeline --------------------------- */
+  const MAX_PARALLEL = 3, TIMEOUT = 20000, TRIES = 4;
+  let running = 0, lastWrite = 0;
+  const waiting = [];
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const slot = () => new Promise(r => { if (running < MAX_PARALLEL) { running++; r(); } else waiting.push(r); });
+  const release = () => { const next = waiting.shift(); if (next) next(); else running--; };
+  sync.cooldownLeft = () => Math.max(0, (Number(HUB.store.get('syncCooldown', 0)) || 0) - Date.now());
+  const offline = msg => { const e = new Error(msg || 'offline – no connection to GitHub'); e.offline = true; return e; };
+
+  /** one GitHub request with timeout, a parallel limit, retries with backoff and the shared cooldown */
   async function call(url, s, opts = {}) {
-    let res;
-    try {
-      res = await fetch(url, Object.assign({}, opts, {
-        cache: 'no-store',
-        headers: Object.assign({ Authorization: `Bearer ${s.token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, opts.headers || {})
-      }));
-    } catch {
-      const e = new Error('offline – no connection to GitHub'); e.offline = true; throw e;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) throw offline();
+    const wait = sync.cooldownLeft();
+    if (wait > 0) { const e = offline(`GitHub asked to slow down – sync resumes at ${new Date(Date.now() + wait).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`); e.cooldown = true; throw e; }
+    const isWrite = opts.method && opts.method !== 'GET';
+    for (let attempt = 0; ; attempt++) {
+      await slot();
+      let res;
+      try {
+        if (isWrite) { const gap = 400 - (Date.now() - lastWrite); if (gap > 0) await sleep(gap); lastWrite = Date.now(); }
+        const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, t = ctl && setTimeout(() => ctl.abort(), TIMEOUT);
+        try {
+          res = await fetch(url, Object.assign({}, opts, {
+            cache: 'no-store', signal: ctl ? ctl.signal : undefined,
+            headers: Object.assign({ Authorization: `Bearer ${s.token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, opts.headers || {})
+          }));
+        } finally { if (t) clearTimeout(t); }
+      } catch {
+        res = null;
+      } finally { release(); }
+      // decide: done, retry, or stop
+      const limited = res && (res.status === 429 || (res.status === 403 && res.headers.get('x-ratelimit-remaining') === '0'));
+      const retryable = !res || res.status >= 500 || limited;
+      if (!retryable) return res;
+      if (limited) {
+        const reset = Number(res.headers.get('x-ratelimit-reset')) * 1000, after = Number(res.headers.get('retry-after')) * 1000;
+        const until = after > 0 ? Date.now() + after : reset > Date.now() ? reset : Date.now() + 2000 * 2 ** attempt;   // no hint: 2 s, 4 s, 8 s …
+        if (until - Date.now() > 30000 || attempt >= TRIES - 1) { HUB.store.set('syncCooldown', until); const e = offline(`GitHub's limit is reached – sync resumes at ${new Date(until).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`); e.cooldown = true; throw e; }
+        await sleep(until - Date.now() + 250); continue;
+      }
+      if (attempt >= TRIES - 1) { if (!res) throw offline(); return res; }
+      await sleep(600 * 2 ** attempt + Math.random() * 400);
     }
-    return res;
   }
+  /** serialise writes to one file across tabs of this browser (Web Locks), else just run */
+  const withLock = (path, fn) => (typeof navigator !== 'undefined' && navigator.locks && navigator.locks.request) ? navigator.locks.request('cardex-sync:' + path, fn) : fn();
   const httpError = async (res, what) => {
     const e = new Error(
       res.status === 401 ? 'the token is wrong or has expired – make a new one in the GitHub Sync card'
@@ -101,7 +148,7 @@ window.HUB = window.HUB || {};
     if (!repo.private) throw new Error(`“${s.repo}” is PUBLIC – anyone could read your data. Make it private (repository Settings → Danger Zone → Change visibility) or use another repository.`);
     // prove we can write: create/update a small marker file
     const old = await sync.read('card-hub-sync.json', s);
-    await sync.write('card-hub-sync.json', { app: 'Card Hub', note: 'Data for Card Hub sync. Do not make this repository public.', checked: new Date().toISOString() }, old.sha, 'Card Hub: sync check', s);
+    await sync.write('card-hub-sync.json', { app: 'Cardex', note: 'Data for Cardex sync. Do not make this repository public.', checked: new Date().toISOString() }, old.sha, 'Cardex: sync check', s);
     return repo;
   };
 
@@ -123,7 +170,7 @@ window.HUB = window.HUB || {};
   };
 
   sync.write = async (path, data, sha, message, s = sync.settings()) => {
-    const body = { message: message || 'Card Hub sync', content: toB64(JSON.stringify(data)) };
+    const body = { message: message || 'Cardex sync', content: toB64(JSON.stringify(data)) };
     if (sha) body.sha = sha;
     const res = await call(pathUrl(s, path), s, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     if (res.status === 409 || (res.status === 422 && !sha)) { const e = new Error('changed on another device'); e.conflict = true; throw e; }
@@ -135,16 +182,16 @@ window.HUB = window.HUB || {};
    * Read the GitHub copy, merge it with the local data, write back if anything changed.
    * merge(remote|null, local) must return the merged data. Returns the merged data.
    */
-  sync.update = async (path, merge, local, message) => {
-    for (let attempt = 0; attempt < 4; attempt++) {
+  sync.update = (path, merge, local, message) => withLock(path, async () => {
+    for (let attempt = 0; attempt < 6; attempt++) {
       const remote = await sync.read(path);
       const merged = merge(remote.data, local);
       if (remote.data && JSON.stringify(merged) === JSON.stringify(remote.data)) return merged;
       try { await sync.write(path, merged, remote.sha, message); return merged; }
-      catch (e) { if (!e.conflict) throw e; await new Promise(r => setTimeout(r, 400 + Math.random() * 600)); }
+      catch (e) { if (!e.conflict) throw e; await sleep(300 * 2 ** attempt + Math.random() * 700); }   // someone else saved: re-read and merge again
     }
     throw new Error('GitHub copy kept changing – try again');
-  };
+  });
 
   /* ------------------------------ binary files ----------------------------- */
   const bytesToB64 = bytes => {
@@ -165,7 +212,7 @@ window.HUB = window.HUB || {};
       const meta = await call(pathUrl(s, path), s);
       const sha = meta.ok ? (await meta.json()).sha : null;
       const res = await call(pathUrl(s, path), s, { method: 'PUT', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(Object.assign({ message: message || 'Card Hub sync', content: bytesToB64(bytes) }, sha ? { sha } : {})) });
+        body: JSON.stringify(Object.assign({ message: message || 'Cardex sync', content: bytesToB64(bytes) }, sha ? { sha } : {})) });
       if (res.ok) return;
       if (res.status !== 409) throw await httpError(res, 'Saving ' + path);
     }
@@ -177,7 +224,7 @@ window.HUB = window.HUB || {};
     if (meta.status === 404) return;
     if (!meta.ok) throw await httpError(meta, 'Reading ' + path);
     const { sha } = await meta.json();
-    const res = await call(pathUrl(s, path), s, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: message || 'Card Hub sync', sha }) });
+    const res = await call(pathUrl(s, path), s, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: message || 'Cardex sync', sha }) });
     if (!res.ok && res.status !== 404) throw await httpError(res, 'Deleting ' + path);
   };
 

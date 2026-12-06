@@ -1,6 +1,6 @@
 /*
  * ============================================================================
- *  sw.js – the service worker: makes Card Hub work as an app (offline too).
+ *  sw.js – the service worker: makes Cardex work as an app (offline too).
  * ============================================================================
  *  A service worker is a small script the browser keeps next to the site. It sits
  *  between the pages and the network and can answer from a local cache. That is
@@ -21,12 +21,12 @@
  */
 'use strict';
 
-const VERSION = 'card-hub-v24';
+const VERSION = 'cardex-v25';
 
 // Files saved on install so the app works offline right away (paths relative to this file)
 const CORE = [
   './', 'index.html', 'manifest.webmanifest',
-  'assets/common.css', 'assets/main.css', 'assets/common.js', 'assets/main.js', 'assets/main-worlds.js', 'cards/games/gm-ordet.js', 'cards/games/gm-arcade.js', 'cards/projects/index.html', 'cards/projects/pj-app.js', 'cards/projects/projects.css', 'cards/career/index.html', 'cards/career/cv-app.js', 'cards/career/career.css', 'cards/meals/index.html', 'cards/meals/ml-app.js', 'cards/meals/meals.css', 'cards/meds/index.html', 'cards/meds/md-app.js', 'cards/meds/meds.css', 'cards/breathe/index.html', 'cards/breathe/br-app.js', 'cards/breathe/breathe.css', 'cards/home/index.html', 'cards/home/hm-app.js', 'cards/home/home.css', 'cards/car/index.html', 'cards/car/car-app.js', 'cards/car/car.css', 'cards/chores/index.html', 'cards/chores/ch-app.js', 'cards/chores/chores.css', 'cards/routines/index.html', 'cards/routines/rt-app.js', 'cards/routines/routines.css',  'assets/worlds.js', 'assets/main-select.js', 'cards/stories/st-culture.js', 'cards/typing/index.html', 'cards/typing/ty-data.js', 'cards/typing/ty-app.js', 'cards/typing/typing.css', 'cards/diary/index.html', 'cards/diary/dy-app.js', 'cards/diary/diary.css', 'cards/conceptmap/index.html', 'cards/conceptmap/cm-app.js', 'cards/conceptmap/conceptmap.css',  'assets/voice.js', 'cards/voice/index.html', 'cards/voice/vp-app.js', 'cards/voice/voice.css', 'assets/site-config.js',
+  'assets/common.css', 'assets/main.css', 'assets/common.js', 'assets/main.js', 'assets/main-worlds.js', 'cards/games/gm-ordet.js', 'cards/games/gm-arcade.js', 'cards/projects/index.html', 'cards/projects/pj-app.js', 'cards/projects/projects.css', 'cards/career/index.html', 'cards/career/cv-app.js', 'cards/career/career.css', 'cards/meals/index.html', 'cards/meals/ml-app.js', 'cards/meals/meals.css', 'cards/meds/index.html', 'cards/meds/md-app.js', 'cards/meds/meds.css', 'cards/breathe/index.html', 'cards/breathe/br-app.js', 'cards/breathe/breathe.css', 'cards/home/index.html', 'cards/home/hm-app.js', 'cards/home/home.css', 'cards/car/index.html', 'cards/car/car-app.js', 'cards/car/car.css', 'cards/chores/index.html', 'cards/chores/ch-app.js', 'cards/chores/chores.css', 'cards/routines/index.html', 'cards/routines/rt-app.js', 'cards/routines/routines.css',  'assets/worlds.js', 'assets/main-select.js', 'assets/main-store.js', 'assets/logo.svg', 'cards/stories/st-culture.js', 'cards/typing/index.html', 'cards/typing/ty-data.js', 'cards/typing/ty-app.js', 'cards/typing/typing.css', 'cards/diary/index.html', 'cards/diary/dy-app.js', 'cards/diary/diary.css', 'cards/conceptmap/index.html', 'cards/conceptmap/cm-app.js', 'cards/conceptmap/conceptmap.css',  'assets/voice.js', 'cards/voice/index.html', 'cards/voice/vp-app.js', 'cards/voice/voice.css', 'assets/site-config.js',
   'assets/cards-registry.js', 'assets/visitor-counter.js', 'assets/sync.js', 'assets/theme.js', 'assets/favicon.svg',
   'assets/icons/apple-touch-icon.png', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png',
   'cards/quiz-trainer/index.html', 'cards/quiz-trainer/quiz-trainer.css', 'cards/quiz-trainer/qt-storage.js',
@@ -69,17 +69,17 @@ self.addEventListener('activate', event => {
   );
 });
 
-// A push message from your reminder helper (tools/reminder-helper) – shown even when Card Hub is closed
+// A push message from your reminder helper (tools/reminder-helper) – shown even when Cardex is closed
 self.addEventListener('push', event => {
   let m = {};
   try { m = event.data ? event.data.json() : {}; } catch { m = { body: event.data && event.data.text() }; }
-  event.waitUntil(self.registration.showNotification(String(m.title || 'Card Hub').slice(0, 80), {
+  event.waitUntil(self.registration.showNotification(String(m.title || 'Cardex').slice(0, 80), {
     body: String(m.body || '').slice(0, 200), tag: m.tag || 'card-hub', icon: 'assets/icons/icon-192.png', badge: 'assets/icons/icon-192.png',
     data: { url: typeof m.url === 'string' && m.url.startsWith('./') ? m.url : './' }
   }));
 });
 
-// Tapping a notification (Focus done, a reminder …) brings Card Hub to the front, on the right card
+// Tapping a notification (Focus done, a reminder …) brings Cardex to the front, on the right card
 self.addEventListener('notificationclick', event => {
   event.notification.close();
   const raw = (event.notification.data && event.notification.data.url) || './';

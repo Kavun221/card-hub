@@ -2,7 +2,7 @@
  * wk-photo.js – Weekly report "photo mode": your week as a picture, like a game's end-of-match screen.
  *   WKPHOTO.button(parent, week, start) adds "📸 Save as picture". The picture is drawn on a <canvas>
  *   (1080×1350, good for phones and social media) and downloaded – or shared with the phone's
- *   share sheet when the browser supports sharing files. Nothing is uploaded by Card Hub.
+ *   share sheet when the browser supports sharing files. Nothing is uploaded by Cardex.
  */
 window.WKPHOTO = {
   button(parent, w, start) {
@@ -36,7 +36,7 @@ window.WKPHOTO = {
       g.fillStyle = '#fff'; g.font = '800 56px system-ui, sans-serif'; g.fillText(`${ic} ${v}`, x + 140, y + 85);
       g.fillStyle = '#c9cdf2'; g.font = '600 30px system-ui, sans-serif'; g.fillText(k, x + 140, y + 135);
     });
-    g.fillStyle = '#8b90c7'; g.font = '600 26px system-ui, sans-serif'; g.fillText('Card Hub', 540, 1310);
+    g.fillStyle = '#8b90c7'; g.font = '600 26px system-ui, sans-serif'; g.fillText('Cardex', 540, 1310);
     c.toBlob(async blob => {
       const file = new File([blob], 'card-hub-week.png', { type: 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'My week' }); return; } catch { /* cancelled – download instead */ } }

@@ -27,20 +27,8 @@
 window.HUB_WORLDS = function (api) {
   'use strict';
   const { $, el } = HUB;
-  // the look of each world (the group ids come from GROUPS in main.js)
   // the look of each world comes from assets/worlds.js (HUB.WORLDS); fav = Star Island
-  const WORLD = {
-    study: { title: 'Scholar Peaks', c1: '#6c5ce7', c2: '#4dabf7' },
-    plan: { title: 'Task Town', c1: '#0ca678', c2: '#66d9e8' },
-    read: { title: 'Library Isles', c1: '#a9746e', c2: '#f4a261' },
-    health: { title: 'Vital Valley', c1: '#e8590c', c2: '#ffa94d' },
-    life: { title: 'Home Harbor', c1: '#1c7ed6', c2: '#63e6be' },
-    fun: { title: 'Arcade Bay', c1: '#d6336c', c2: '#ffd43b' },
-    play: { title: 'Puzzle Woods', c1: '#2b8a3e', c2: '#a9e34b' },
-    tools: { title: 'The Workshop', c1: '#495057', c2: '#adb5bd' },
-    info: { title: 'Info Tower', c1: '#5f3dc4', c2: '#b197fc' },
-    fav: { title: 'Star Island', c1: '#f59f00', c2: '#ffe066' }
-  };
+  const WORLD = { fav: { title: 'Star Island', c1: '#f59f00', c2: '#ffe066' } };
   const X = [50, 80, 50, 20];               // the path's left–right rhythm (% of the width)
   let sel = {};                             // world id → selected card id
   let redraw = null;
@@ -55,7 +43,7 @@ window.HUB_WORLDS = function (api) {
   const stats = cards => { const o = opened(); const usable = cards.filter(c => !HUB.isLocked(c)); const ex = usable.filter(c => o[c.id]).length; return { ex, total: usable.length, fresh: usable.length - ex, pct: usable.length ? Math.round(ex / usable.length * 100) : 0 }; };
   const btn = (cls, text, fn, label) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); if (label) b.setAttribute('aria-label', label); return b; };
 
-  HUB.WORLDS.forEach(w => { WORLD[w.id] = { title: w.title, c1: w.c1, c2: w.c2 }; });
+  HUB.WORLDS.forEach(w => { WORLD[w.id] = { title: w.title, c1: w.c1, c2: w.c2 }; });   // one source of truth
 
   function build() {
     const box = $('#worldsView'); box.textContent = ''; redraw = null;

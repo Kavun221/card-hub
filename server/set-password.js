@@ -35,7 +35,7 @@ function askHidden(question) {
 }
 
 (async () => {
-  console.log('Set the password for your private Card Hub cards.');
+  console.log('Set the password for your private Cardex cards.');
   console.log('Use at least 10 characters (a short sentence is easy to remember and strong).\n');
   const a = await askHidden('New password: ');
   if (a.length < 10) { console.log('Too short – use at least 10 characters. Nothing was saved.'); process.exit(1); }

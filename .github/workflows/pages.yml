@@ -4,7 +4,7 @@
 #  Private cards (they need the password on your own PC) are removed before publishing.
 #  (Settings → Pages → Source must be set to "GitHub Actions".)
 # ============================================================================
-name: Deploy Card Hub to GitHub Pages
+name: Deploy Cardex to GitHub Pages
 
 on:
   push:

@@ -82,7 +82,7 @@ window.CV = window.CV || {};
         try {
           const { PDFDocument, PageSizes } = PDFLib;
           const pdf = await PDFDocument.create();
-          pdf.setProducer('Card Hub Converter (pdf-lib)');
+          pdf.setProducer('Cardex Converter (pdf-lib)');
           for (let i = 0; i < files.length; i++) {
             st.progress('Adding page', i + 1, files.length);
             const f = files[i], ext = CV.ext(f.name);
