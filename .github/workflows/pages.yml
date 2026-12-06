@@ -35,10 +35,16 @@ jobs:
         run: rm -rf public/cards/converter
       - name: Set up Pages
         uses: actions/configure-pages@v5
+      # Each attempt uploads under its own name (github-pages-1, -2 …). Without this, pressing
+      # "Re-run jobs" left two uploads called "github-pages" in the same run and Publish failed
+      # with "Multiple artifacts named github-pages were unexpectedly found".
       - name: Upload the public folder
         uses: actions/upload-pages-artifact@v4
         with:
           path: './public'
+          name: github-pages-${{ github.run_attempt }}
       - name: Publish
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
