@@ -56,14 +56,15 @@
       <button id="themeBtn" class="round-btn" type="button" aria-label="Switch light / dark mode"></button>
     </header>
 
-    <!-- find and filter: search box, group chips (★ Favourites, All, Study …) and Carousel / Grid -->
+    <!-- find and filter: search box, group chips (★ Favourites, All, Study …) and Worlds / Carousel / Grid -->
     <div class="toolbar">
       <div class="search-row">
         <label class="search"><span aria-hidden="true">🔍</span>
           <input id="search" type="search" placeholder="Find a card…  (press /)" autocomplete="off" aria-label="Find a card">
         </label>
         <div class="view-switch" role="group" aria-label="View">
-          <button id="vCarousel" type="button" aria-pressed="true" title="Carousel">🎠<span> Carousel</span></button>
+          <button id="vWorlds" type="button" aria-pressed="true" title="Worlds – cards grouped as worlds and levels">🗺<span> Worlds</span></button>
+          <button id="vCarousel" type="button" aria-pressed="false" title="Carousel">🎠<span> Carousel</span></button>
           <button id="vGrid" type="button" aria-pressed="false" title="Grid – all cards at once">▦<span> Grid</span></button>
         </div>
       </div>
@@ -100,8 +101,11 @@
       </section>
     </div>
 
-    <!-- view 2: every card as a small tile, grouped -->
+    <!-- view 2: every card as a small tile, grouped (sections fold) -->
     <div id="gridView" class="grid-view" hidden></div>
+
+    <!-- view 3: worlds – a world map of the groups, then each world's cards as levels (assets/main-worlds.js) -->
+    <div id="worldsView" class="worlds-view" hidden></div>
   </main>
 
   <!-- Visitor counter (bottom of the main page) -->
@@ -125,6 +129,7 @@
   <script src="cards/capture/qc-core.js"></script>
   <script src="cards/sounds/snd-engine.js"></script>
   <script src="cards/achievements/xp-core.js"></script>
+  <script src="assets/main-worlds.js"></script>
   <script src="assets/main.js"></script>
 </body>
 </html>

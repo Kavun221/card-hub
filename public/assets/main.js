@@ -6,13 +6,16 @@
  *    1. Page opens → the welcome screen ("Welcome Mr. Buell"), unless you already
  *       entered in this browser session (then straight to the cards).
  *    2. Click / tap / Enter → enterHub(): counts the visit, shows the card select.
- *    3. Card select = a TOOLBAR plus one of two VIEWS:
+ *    3. Card select = a TOOLBAR plus one of three VIEWS:
  *         toolbar   – search box, group chips (★ Favourites · All · Study · Productivity · Fun …),
- *                     a "Recent" row (the last cards you opened) and the Carousel / Grid switch
+ *                     a "Recent" row (the last cards you opened) and the Worlds / Carousel / Grid switch
+ *         worlds    – (default) a game world map: each group is a world, its cards are levels on a
+ *                     path; explored / new / 👑 progress. Code: assets/main-worlds.js
  *         carousel  – the game-style character select (one card in the middle)
- *         grid      – every card as a small tile, under a heading per group (fast with many cards)
- *       Both views show the same FILTERED list ("visible"): the cards of the chosen group
- *       that match the search. Favourites come first in every list.
+ *         grid      – every card as a small tile, under a heading per group; headings fold away
+ *       Carousel and grid show the same FILTERED list ("visible"): the cards of the chosen group
+ *       that match the search. Favourites come first. Worlds hides the group chips (the map is
+ *       the grouping) and shows search results from every world.
  *
  *  How the carousel works (like a character-select menu)
  *    visible  – the ordered, filtered list of cards
@@ -24,7 +27,9 @@
  *    openCard() is the "spawn" step: it opens the chosen card's page.
  *
  *  Saved on this device (localStorage, via HUB.store – nothing private):
- *    hub:homePrefs   { view: 'carousel'|'grid', group: 'all'|'fav'|<group id> }
+ *    hub:homePrefs   { view: 'worlds'|'carousel'|'grid', group: 'all'|'fav'|<group id>, world: <group id>|null, v: 2 }
+ *    hub:openedCards { id: { n, last } } – how often each card was opened (Worlds: "explored")
+ *    hub:gridCollapsed [section titles] – folded grid sections
  *    hub:favCards    [card ids] – your ★ favourites
  *    hub:recentCards [card ids] – last opened, newest first (max 5)
  *
@@ -41,9 +46,9 @@
  *    layout()            moves every card to its place (transform), marks the active one
  *    goTo(i) / next() / prev()   change the current card (wrapping), then layout()
  *    showDetail()        the panel under the carousel (name, stats, ☆, description, Play)
- *    buildGrid()         grid view: tiles under group headings
+ *    buildGrid()         grid view: tiles under group headings (tap a heading to fold it)
  *    toggleFav(card)     add/remove a favourite
- *    setView(v)          switch Carousel / Grid
+ *    setView(v)          switch Worlds / Carousel / Grid
  *    openCard(card)      opens the card's page – or shakes + "coming soon" / "private"
  *    onKeys(e)           ← → move, Enter plays, Home/End, "/" search, Esc clears the search
  *    enableSwipe()       swipe left/right on phones and trackpads
@@ -75,7 +80,10 @@
   ];
   const groupOf = c => (GROUPS.find(g => g.cats.includes(c.category)) || GROUPS[GROUPS.length - 1]).id;
 
-  let prefs = Object.assign({ view: 'carousel', group: 'all' }, HUB.store.get('homePrefs', {}) || {});
+  let prefs = Object.assign({ view: 'worlds', group: 'all', world: null }, HUB.store.get('homePrefs', {}) || {});
+  if (prefs.v !== 2) { prefs.view = 'worlds'; prefs.v = 2; HUB.store.set('homePrefs', prefs); }   // the new Worlds view is shown once to everybody
+  let collapsed = new Set(HUB.store.get('gridCollapsed', []) || []);   // grid: folded group sections
+  let worlds = null;                           // the 🗺 Worlds view (assets/main-worlds.js)
   let favs = new Set(HUB.store.get('favCards', []) || []);
   let query = '';
   let visible = [];                            // the filtered list both views show
@@ -95,6 +103,8 @@
     s.addEventListener('input', () => { query = s.value.trim().toLowerCase(); refresh(); });
     $('#vCarousel').addEventListener('click', () => setView('carousel'));
     $('#vGrid').addEventListener('click', () => setView('grid'));
+    $('#vWorlds').addEventListener('click', () => setView('worlds'));
+    worlds = window.HUB_WORLDS({ roster, GROUPS, groupOf, prefs, savePrefs: () => savePrefs(), isFav: id => favs.has(id), openCard: (c, e) => openCard(c, e), toggleFav: c => toggleFav(c), query: () => query, matches: c => matches(c) });
     themeButton();
 
     // carousel controls – after an arrow the keyboard focus moves to the middle card, so Enter plays it
@@ -182,7 +192,8 @@
     drawRecent();
     buildCards();
     buildGrid();
-    $('#noMatch').hidden = visible.length > 0;
+    if (worlds) worlds.build();
+    $('#noMatch').hidden = visible.length > 0 || prefs.view === 'worlds';
     $('#noMatch').textContent = prefs.group === 'fav' && !query ? 'No favourites yet – tap ☆ on a card to add it here.' : 'No card matches your search.';
     $('#carouselView').classList.toggle('empty', !visible.length);
     layout();
@@ -229,15 +240,21 @@
     refresh(card.id);
   }
 
+  /** three views: 🗺 worlds (default) · 🎠 carousel · ▦ grid */
   function setView(v, first) {
-    prefs.view = v === 'grid' ? 'grid' : 'carousel';
+    prefs.view = ['grid', 'carousel', 'worlds'].includes(v) ? v : 'worlds';
     if (!first) savePrefs();
-    const grid = prefs.view === 'grid';
-    $('#carouselView').hidden = grid;
-    $('#gridView').hidden = !grid;
-    $('#vCarousel').setAttribute('aria-pressed', String(!grid));
-    $('#vGrid').setAttribute('aria-pressed', String(grid));
-    if (!grid) layout();
+    const V = prefs.view;
+    $('#carouselView').hidden = V !== 'carousel';
+    $('#gridView').hidden = V !== 'grid';
+    $('#worldsView').hidden = V !== 'worlds';
+    $('#groups').hidden = V === 'worlds';                        // the world map replaces the group chips
+    $('#vCarousel').setAttribute('aria-pressed', String(V === 'carousel'));
+    $('#vGrid').setAttribute('aria-pressed', String(V === 'grid'));
+    $('#vWorlds').setAttribute('aria-pressed', String(V === 'worlds'));
+    $('#noMatch').hidden = visible.length > 0 || V === 'worlds';
+    if (V === 'carousel') layout();
+    if (V === 'worlds' && worlds) { worlds.build(); }
   }
   const savePrefs = () => HUB.store.set('homePrefs', prefs);
 
@@ -357,12 +374,16 @@
       const list = visible.filter(c => groupOf(c) === g.id && !favs.has(c.id));
       if (list.length) sections.push({ title: `${g.icon} ${g.name}`, cards: list });
     });
+    // each section can be folded away (remembered on this device); while searching all are open
     sections.forEach(sec => {
       const s = el('section', 'grid-sec');
-      s.append(el('h3', 'grid-title', sec.title));
-      const wrap = el('div', 'tiles');
-      sec.cards.forEach(card => wrap.append(tile(card)));
-      s.append(wrap);
+      const shut = collapsed.has(sec.title) && !query;
+      const h = el('button', 'grid-title' + (shut ? ' shut' : ''));
+      h.type = 'button'; h.setAttribute('aria-expanded', String(!shut));
+      h.append(el('span', 'gt-chev', shut ? '▸' : '▾'), document.createTextNode(' ' + sec.title + ' '), el('span', 'gt-n', String(sec.cards.length)));
+      h.addEventListener('click', () => { if (collapsed.has(sec.title)) collapsed.delete(sec.title); else collapsed.add(sec.title); HUB.store.set('gridCollapsed', [...collapsed]); buildGrid(); });
+      s.append(h);
+      if (!shut) { const wrap = el('div', 'tiles'); sec.cards.forEach(card => wrap.append(tile(card))); s.append(wrap); }
       box.append(s);
     });
   }
@@ -399,6 +420,9 @@
     }
     const recent = (HUB.store.get('recentCards', []) || []).filter(id => id !== card.id);
     HUB.store.set('recentCards', [card.id].concat(recent).slice(0, 5));
+    const op = HUB.store.get('openedCards', {}) || {};                // 🗺 Worlds: "explored" cards
+    op[card.id] = { n: ((op[card.id] || {}).n || 0) + 1, last: Date.now() };
+    HUB.store.set('openedCards', op);
     try { sessionStorage.setItem(LAST, card.id); } catch { /* ignore */ }
     if (cardEl) cardEl.classList.add('chosen');
     document.body.classList.add('fade-out');
@@ -414,12 +438,14 @@
     const s = $('#search');
     if (e.target === s) {
       if (e.key === 'Escape') { s.value = ''; query = ''; refresh(); s.blur(); }
-      else if (e.key === 'Enter' && visible.length) { e.preventDefault(); openCard(visible[current]); }
+      else if (e.key === 'Enter' && visible.length) { e.preventDefault(); openCard(prefs.view === 'worlds' ? (roster.filter(matches)[0] || visible[current]) : visible[current]); }
       else if (prefs.view === 'carousel' && (e.key === 'ArrowDown')) { e.preventDefault(); focusActive(); }
+      else if (prefs.view === 'worlds' && e.key === 'ArrowDown') { const n = $('#worldsView .lv-node.sel, #worldsView .island'); if (n) { e.preventDefault(); n.focus(); } }
       return;
     }
     if (e.target.closest && e.target.closest('input, textarea, select')) return;
     if (e.key === '/') { e.preventDefault(); s.focus(); return; }
+    if (prefs.view === 'worlds') { worlds.onKey(e); return; }
     if (prefs.view !== 'carousel') return;                     // the grid uses normal Tab / Enter
     if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
