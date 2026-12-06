@@ -22,7 +22,7 @@
   let current = null;                                          // the running game
   const game = id => GM.games.find(g => g.id === id);
   const btn = (text, cls, fn) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; };
-  const fmtBest = (g, v) => (v === null || v === undefined ? '–' : g.score === 'points' ? `${v} pts` : GM.fmtTime(v));
+  const fmtBest = (g, v) => (v === null || v === undefined ? '–' : g.score === 'points' ? `${v} pts` : g.score === 'tries' ? `${v} ${v === 1 ? 'try' : 'tries'}` : GM.fmtTime(v));
   const today = () => new Date().toISOString().slice(0, 10);
   const doneToday = (id, level) => GM.results().some(r => r.game === id && r.level === level && r.daily === today() && r.won);
 
@@ -143,6 +143,7 @@
     const api = {
       timer,
       setInfo: t => { info.textContent = t; },
+      paused: () => !veil.hidden,                     // real-time games (Snake, Blocks) wait while paused
       save: state => { if (!current || current.done) return; current.state = state; GM.saveGame(id, { level, daily, state, seconds: timer.seconds(), at: Date.now() }); },
       finish: ({ won = true, score = null, extra = '' } = {}) => {
         if (!current || current.done) return;
@@ -151,7 +152,7 @@
         const before = GM.stats(id, level).best;
         GM.addResult({ game: id, level, daily, won, seconds, score: score === null ? seconds : score, extra });
         GM.clearSaved(id);
-        const better = before === null || (g.score === 'points' ? score > before : seconds < before);
+        const better = before === null || (g.score === 'points' ? score > before : g.score === 'tries' ? score < before : seconds < before);
         setTimeout(() => showResult(g, lv, { seconds, score, extra, better, daily }), 450);
       }
     };

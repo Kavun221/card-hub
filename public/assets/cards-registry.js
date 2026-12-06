@@ -192,7 +192,7 @@ window.HUB_CARDS = [
     name: 'Mind Games',
     icon: '🧩',
     tagline: 'Sudoku, crosswords and more – new every time',
-    description: 'Puzzles to train your brain, generated fresh every time: Sudoku (4 levels, always one solution), crosswords, word search, memory and a mental-math sprint. A Daily puzzle that is the same on all your devices, best times and statistics synced with GitHub Sync, and unfinished games you can continue later.',
+    description: "Puzzles to train your brain, generated fresh every time: Sudoku (4 levels, always one solution), crosswords, word search, memory and a mental-math sprint – plus 🟩 Ordet (guess the 5-letter word in Norwegian or English) and three retro break games: 🐍 Snake, 🔢 2048 and 🧱 Blocks. A Daily puzzle that is the same on all your devices, statistics and best times.",
     howTo: [
       'Pick a game, then a level and “▶ New game” – or “📅 Daily” for today’s puzzle.',
       'Sudoku: tap a cell, then a number. ✎ Notes for pencil marks, 💡 Hint if you are stuck.',
@@ -203,10 +203,10 @@ window.HUB_CARDS = [
     status: 'ready',
     path: 'cards/games/index.html',
     category: 'Brain training',
-    version: '1.1',
+    version: '1.2',
     added: '2026-12-06',
     accent: '#7c5cf0',
-    files: ['cards/games/index.html', 'gm-core.js', 'gm-words.js', 'gm-sudoku.js', 'gm-crossword.js', 'gm-wordsearch.js', 'gm-memory.js', 'gm-math.js', 'gm-app.js', 'games.css']
+    files: ['cards/games/index.html', 'gm-core.js', 'gm-words.js', 'gm-sudoku.js', 'gm-crossword.js', 'gm-wordsearch.js', 'gm-memory.js', 'gm-math.js', 'gm-ordet.js', 'gm-arcade.js', 'gm-app.js', 'games.css']
   },
   {
     id: 'today',
@@ -441,7 +441,7 @@ window.HUB_CARDS = [
     name: "Reading goals",
     icon: "📈",
     tagline: "Books per year, pages per day",
-    description: "Set a yearly book goal and a daily page goal. The Library logs your pages and reading time while you read; see your pace, streak, a 12-week calendar and the books you finished this year.",
+    description: "Set a yearly book goal and a daily page goal. The Library logs your pages and reading time while you read; see your pace, streak, a 12-week calendar and the books you finished. New: 📚 a shelf of this year’s books and a 🏅 12-prompt reading challenge.",
     howTo: [
       "⚙ Goals: books per year and pages per day.",
       "Just read in the Library – pages are counted automatically.",
@@ -450,7 +450,7 @@ window.HUB_CARDS = [
     status: 'ready',
     path: 'cards/reading/index.html',
     category: 'Reading',
-    version: '1.0',
+    version: '1.1',
     added: '2026-12-06',
     accent: '#c9792b',
     files: ['cards/reading/index.html', 'rg-log.js', 'rg-app.js', 'reading.css']
@@ -783,7 +783,7 @@ window.HUB_CARDS = [
     name: "Sounds",
     icon: '🎧',
     tagline: "Ambient sounds & effects",
-    description: "Rain, waves, café, wind and noise made live in the browser for studying, with a sleep timer. Turn game sounds and vibration on or off.",
+    description: "Rain, waves, café, wind and noise made live in the browser for studying, with a sleep timer. Turn game sounds and vibration on or off. New: 🎵 music for your mood – picks a mood from today’s Sleep & mood check-in and opens matching playlists on Spotify or YouTube Music.",
     howTo: [
       "Tap a sound to play it.",
       "Focus can play one during focus time (Focus → ⚙ Settings).",
@@ -792,7 +792,7 @@ window.HUB_CARDS = [
     status: 'ready',
     path: 'cards/sounds/index.html',
     category: 'Tools',
-    version: '1.0',
+    version: '1.1',
     added: '2026-12-06',
     accent: '#15aabf',
     files: ['cards/sounds/index.html', 'snd-engine.js', 'snd-app.js', 'sounds.css']
@@ -878,7 +878,7 @@ window.HUB_CARDS = [
     name: "Movie & series picks",
     icon: '🎬',
     tagline: "Swipe to find your next watch",
-    description: "Swipe through films and series like a dating app: ♥ like, ✕ not for me, 👁 already seen. Filter by movie/series, language, country and years. Tap the poster for the synopsis, release date, ratings (TMDB, and Rotten Tomatoes/IMDb with a free OMDb key), cast and where to stream in Norway. It learns your taste and refreshes its batch every month. Your liked / disliked / seen lists are kept as text.",
+    description: "Swipe through films and series like a dating app: ♥ like, ✕ not for me, 👁 already seen. Filter by type, language, country and years; tap the poster for synopsis, release date, ratings (TMDB, Rotten Tomatoes/IMDb with OMDb) and where to stream. Learns your taste, refreshes monthly, lists as text. New: 🍿 Movie night – three of your likes to vote on, share or spin.",
     howTo: [
       "⚙ Add your free TMDB key once (themoviedb.org → Settings → API).",
       "Choose filters, press ▶ Play and swipe – or use ♥ ✕ 👁 below the poster.",
@@ -887,7 +887,7 @@ window.HUB_CARDS = [
     status: 'ready',
     path: 'cards/movies/index.html',
     category: 'Fun',
-    version: '1.0',
+    version: '1.1',
     added: '2026-12-06',
     accent: '#e64980',
     files: ['cards/movies/index.html', 'mv-api.js', 'mv-app.js', 'movies.css']
