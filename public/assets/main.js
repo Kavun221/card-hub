@@ -67,6 +67,7 @@
     { id: 'plan', name: 'Productivity', icon: '✅', cats: ['Productivity'] },
     { id: 'read', name: 'Reading', icon: '📖', cats: ['Reading'] },
     { id: 'health', name: 'Health', icon: '❤️', cats: ['Health'] },
+    { id: 'life', name: 'Life', icon: '🏡', cats: ['Life'] },
     { id: 'fun', name: 'Fun & rewards', icon: '🎮', cats: ['Fun'] },
     { id: 'play', name: 'Brain training', icon: '🧠', cats: ['Brain training'] },
     { id: 'tools', name: 'Tools', icon: '🛠️', cats: ['Tools'] },

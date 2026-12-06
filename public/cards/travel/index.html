@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!--
+  Travel planner – trips with a countdown, packing and document checklists, a day-by-day plan,
+  a travel budget and useful phrases from your language courses.
+    tr-app.js   trips, lists, itinerary, budget, phrases (load last)
+-->
+<html lang="en" data-root="../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Travel planner</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Card Hub">
+  <meta name="theme-color" content="#080a18">
+  <script src="../../assets/theme.js"></script>
+  <link rel="stylesheet" href="../../assets/common.css">
+  <link rel="stylesheet" href="../../assets/cards-ui.css">
+  <link rel="stylesheet" href="travel.css">
+</head>
+<body class="dark">
+  <main class="cu">
+    <div class="cu-top"><h1>✈️ Travel planner</h1><span id="syncSlot"></span></div>
+    <div id="tr"></div>
+  </main>
+  <dialog id="dlg" class="cu-dlg"></dialog>
+  <script src="../../assets/site-config.js"></script>
+  <script src="../../assets/cards-registry.js"></script>
+  <script src="../../assets/common.js"></script>
+  <script src="../../assets/sync.js"></script>
+  <script src="../../assets/records.js"></script>
+  <script src="../../assets/hub-data.js"></script>
+  <script src="../../assets/activity.js"></script>
+  <script src="../languages/lg-no.js"></script>
+  <script src="../languages/lg-ta.js"></script>
+  <script src="../languages/lg-de.js"></script>
+  <script src="../languages/lg-fr.js"></script>
+  <script src="../languages/lg-zh.js"></script>
+  <script src="../languages/lg-ja.js"></script>
+  <script src="tr-app.js"></script>
+</body>
+</html>

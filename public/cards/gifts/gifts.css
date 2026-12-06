@@ -1,0 +1,10 @@
+/* gifts.css – Gift ideas */
+body { --accent: #c2255c; }
+.panel.urgent { border-color: #f08c00; }
+.when { font-size: 13px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+.idea { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--hub-line); }
+.itext { display: flex; flex-direction: column; text-align: left; border: 0; background: none; color: var(--hub-ink); font: inherit; cursor: pointer; padding: 2px 0; min-width: 0; }
+.idea.given .itext b { text-decoration: line-through; color: var(--hub-muted); }
+.stsel { font-size: 13px; padding: 4px 6px; max-width: 120px; }
+.pcard { display: flex; align-items: center; gap: 12px; width: 100%; margin: 6px 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--hub-line); background: var(--hub-panel); color: var(--hub-ink); font: inherit; text-align: left; cursor: pointer; }
+.pav { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-weight: 800; }

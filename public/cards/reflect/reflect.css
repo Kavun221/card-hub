@@ -1,0 +1,14 @@
+/* reflect.css – Weekly reflection */
+body { --accent: #1c7ed6; }
+.big-r { font-size: 18px; font-weight: 800; margin: 12px 0 6px; }
+.faces { display: flex; gap: 6px; margin-bottom: 10px; }
+.face { flex: 1; font-size: 26px; padding: 6px 0; }
+.face.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 20%, var(--hub-field)); }
+.cu-dlg input:not([type]) { width: 100%; margin-bottom: 6px; }
+.gap { margin-top: 10px; }
+.goal { display: flex; gap: 10px; align-items: center; padding: 6px 0; font-size: 15px; cursor: pointer; }
+.goal input { width: 20px; height: 20px; accent-color: var(--accent); }
+.goal.done span { text-decoration: line-through; color: var(--hub-muted); }
+.rline { position: relative; display: flex; height: 90px; margin: 6px 0 14px; border-bottom: 1px solid var(--hub-line); }
+.rc { flex: 1; position: relative; } .rd { position: absolute; left: 50%; transform: translate(-50%, 50%); font-size: 18px; }
+.week { border-top: 1px solid var(--hub-line); padding: 8px 0; } .week summary { cursor: pointer; font-weight: 600; }

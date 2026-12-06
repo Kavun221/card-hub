@@ -1,0 +1,16 @@
+/* sleep.css – Sleep & mood */
+body { --accent: #7048e8; }
+.chart { position: relative; display: flex; align-items: flex-end; gap: 4px; height: 170px; margin: 14px 0 22px; padding-top: 12px; border-bottom: 1px solid var(--hub-line);
+  background: linear-gradient(to top, transparent calc(8 / 11 * 100% - 1px), color-mix(in srgb, var(--hub-muted) 40%, transparent) calc(8 / 11 * 100% - 1px), transparent calc(8 / 11 * 100% + 1px)); }
+.chart.dense { gap: 1px; }
+.col { position: relative; flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.hb { width: 100%; max-width: 34px; background: var(--accent); border-radius: 4px 4px 0 0; opacity: .8; }
+.hb.low { background: #e8833a; }
+.mdot { position: absolute; font-size: 15px; line-height: 1; transform: translateY(50%); }
+.dense .mdot { font-size: 9px; }
+.lbl { position: absolute; bottom: -18px; font-size: 11px; color: var(--hub-muted); }
+.faces { display: flex; gap: 6px; margin-bottom: 10px; }
+.face { flex: 1; font-size: 24px; padding: 6px 0; }
+.face.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 20%, var(--hub-field)); }
+.hist { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--hub-line); background: none; color: var(--hub-ink); font: inherit; font-size: 14px; padding: 8px 0; cursor: pointer; }
+details.panel summary { cursor: pointer; font-weight: 700; }

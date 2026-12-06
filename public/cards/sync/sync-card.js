@@ -13,7 +13,7 @@
   'use strict';
   const { $, el } = HUB;
   HUB.cardShell('sync');
-  const NAMES = { 'quiz-trainer': 'Quiz Trainer', timer: 'Study Timer', library: 'Library', checklist: 'Checklists', games: 'Mind Games', focus: 'Focus', flashcards: 'Flashcards', exams: 'Exam Planner', notes: 'Notes', habits: 'Habits', links: 'Link vault', mock: 'Mock exam', calendar: 'Calendar', glossary: 'Glossary', reading: 'Reading goals', reminders: 'Reminders', activity: 'XP activity', certs: 'Certifications', mistakes: 'Mistake notebook', skills: 'Skill map', lang: 'Languages', speed: 'Speed round', duels: 'Duels', speak: 'Speaking practice', fitness: 'Fitness', dates: 'Important dates', interview: 'Interview trainer' };
+  const NAMES = { 'quiz-trainer': 'Quiz Trainer', timer: 'Study Timer', library: 'Library', checklist: 'Checklists', games: 'Mind Games', focus: 'Focus', flashcards: 'Flashcards', exams: 'Exam Planner', notes: 'Notes', habits: 'Habits', links: 'Link vault', mock: 'Mock exam', calendar: 'Calendar', glossary: 'Glossary', reading: 'Reading goals', reminders: 'Reminders', activity: 'XP activity', certs: 'Certifications', mistakes: 'Mistake notebook', skills: 'Skill map', lang: 'Languages', speed: 'Speed round', duels: 'Duels', speak: 'Speaking practice', fitness: 'Fitness', dates: 'Important dates', interview: 'Interview trainer', movies: 'Movies', sleep: 'Sleep & mood', budget: 'Budget', reflect: 'Weekly reflection', travel: 'Travel', gifts: 'Gift ideas', writepad: 'Writing pad', stories: 'Language stories' };
 
   function drawStatus() {
     const box = $('#statusBox'); box.textContent = '';

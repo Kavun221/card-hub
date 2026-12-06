@@ -1,0 +1,20 @@
+/* writepad.css – Writing pad */
+body { --accent: #f76707; }
+.center { justify-content: center; }
+.setcard { display: flex; align-items: center; gap: 14px; width: 100%; margin: 8px 0; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--hub-line); background: var(--hub-panel); color: var(--hub-ink); font: inherit; text-align: left; cursor: pointer; }
+.setcard .grow { display: flex; flex-direction: column; gap: 4px; }
+.setchar { font-size: 40px; width: 56px; text-align: center; }
+.cgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 6px; margin: 12px 0; }
+.cg { display: flex; flex-direction: column; align-items: center; padding: 6px 2px; border-radius: 10px; border: 1px solid var(--hub-line); background: var(--hub-field); color: var(--hub-ink); cursor: pointer; font: inherit; }
+.cg.tried { border-color: var(--hub-muted); } .cg.ok { border-color: var(--hub-good); background: color-mix(in srgb, var(--hub-good) 14%, var(--hub-field)); } .cg.star { border-color: var(--hub-gold); background: color-mix(in srgb, var(--hub-gold) 18%, var(--hub-field)); }
+.cgc { font-size: 26px; line-height: 1.2; } .cgr { font-size: 11px; color: var(--hub-muted); }
+.pinfo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 10px 0; text-align: center; }
+.reading { font-size: 20px; }
+.ghost { border: 0; background: none; }
+.padbox { position: relative; width: min(340px, 86vw); aspect-ratio: 1; margin: 0 auto; border-radius: 16px; border: 2px solid var(--hub-line); background: var(--hub-field);
+  background-image: linear-gradient(var(--hub-line) 1px, transparent 1px), linear-gradient(90deg, var(--hub-line) 1px, transparent 1px); background-size: 50% 50%; background-position: center; overflow: hidden; }
+.guide { position: absolute; inset: 0; opacity: .16; pointer-events: none; }
+.guide.hidden { opacity: 0; }
+.pad { position: absolute; inset: 0; touch-action: none; cursor: crosshair; }
+.result { text-align: center; min-height: 64px; margin: 10px 0; }
+.score { font: 900 30px var(--hub-display); } .score.star { color: var(--hub-gold); } .score.ok { color: var(--hub-good); } .score.low { color: var(--hub-muted); }

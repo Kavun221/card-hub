@@ -1,0 +1,16 @@
+/* travel.css – Travel planner */
+body { --accent: #0b7285; }
+.trip { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; margin: 8px 0; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--hub-line); background: var(--hub-panel); color: var(--hub-ink); font: inherit; cursor: pointer; }
+.trip .grow { display: flex; flex-direction: column; gap: 2px; }
+.tflag { font-size: 30px; } .bigflag { font-size: 46px; }
+.tcount { font-weight: 800; color: var(--accent); white-space: nowrap; font-size: 14px; } .tcount.big { font-size: 18px; margin-top: 4px; }
+.thead { display: flex; gap: 14px; align-items: center; } .thead h2 { margin: 0; }
+.ck { display: flex; align-items: center; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--hub-line); }
+.ck input { width: 20px; height: 20px; accent-color: var(--accent); } .ck label { cursor: pointer; }
+.ck.done label { text-decoration: line-through; color: var(--hub-muted); }
+.ghost { border: 0; background: none; color: var(--hub-muted); }
+.pday { border-left: 3px solid var(--hub-line); padding: 6px 0 10px 12px; margin-bottom: 8px; } .pday.now { border-color: var(--accent); }
+.pit { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+.ptime { font: 700 13px var(--hub-mono); color: var(--accent); width: 46px; }
+.punit { border-bottom: 1px solid var(--hub-line); padding: 6px 0; } .punit summary { cursor: pointer; font-weight: 700; }
+.phr { display: flex; gap: 8px; align-items: center; padding: 4px 0; } .phr .grow { display: flex; flex-direction: column; }

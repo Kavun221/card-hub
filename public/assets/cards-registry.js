@@ -873,4 +873,156 @@ window.HUB_CARDS = [
     accent: '#364fc7',
     files: ['cards/interview/index.html', 'iv-data.js', 'iv-app.js', 'interview.css']
   },
+  {
+    id: 'movies',
+    name: "Movie & series picks",
+    icon: '🎬',
+    tagline: "Swipe to find your next watch",
+    description: "Swipe through films and series like a dating app: ♥ like, ✕ not for me, 👁 already seen. Filter by movie/series, language, country and years. Tap the poster for the synopsis, release date, ratings (TMDB, and Rotten Tomatoes/IMDb with a free OMDb key), cast and where to stream in Norway. It learns your taste and refreshes its batch every month. Your liked / disliked / seen lists are kept as text.",
+    howTo: [
+      "⚙ Add your free TMDB key once (themoviedb.org → Settings → API).",
+      "Choose filters, press ▶ Play and swipe – or use ♥ ✕ 👁 below the poster.",
+      "Tap the poster for details; your lists are under the filters (⧉ copy as text)."
+    ],
+    status: 'ready',
+    path: 'cards/movies/index.html',
+    category: 'Fun',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#e64980',
+    files: ['cards/movies/index.html', 'mv-api.js', 'mv-app.js', 'movies.css']
+  },
+  {
+    id: 'sleep',
+    name: "Sleep & mood",
+    icon: '😴',
+    tagline: "Daily check-in: sleep, mood, energy",
+    description: "A 20-second morning check-in: bedtime, wake-up time, sleep quality, mood and energy, plus tags like “late coffee” or “stress”. Week, month and 3-month charts, averages, and insights such as how your mood changes after 7 h+ of sleep.",
+    howTo: [
+      "Tap “Check in now” every morning.",
+      "Add tags for things that might affect your sleep.",
+      "After a week, “What your data says” shows patterns."
+    ],
+    status: 'ready',
+    path: 'cards/sleep/index.html',
+    category: 'Health',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#7048e8',
+    files: ['cards/sleep/index.html', 'sl-app.js', 'sleep.css']
+  },
+  {
+    id: 'budget',
+    name: "Budget & savings",
+    icon: '💰',
+    tagline: "Spending, budgets & savings goals",
+    description: "Log income and expenses by category, set monthly budgets per category (bars turn orange and red), see the month and the year, and save towards goals with deposits and a “put aside X a month” plan. Export a month as CSV. Your choice of currency.",
+    howTo: [
+      "− Expense / + Income: amount, category, date.",
+      "Tap a category to give it a monthly budget.",
+      "🎯 Savings goals: target, date, deposits."
+    ],
+    status: 'ready',
+    path: 'cards/budget/index.html',
+    category: 'Life',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#2b8a3e',
+    files: ['cards/budget/index.html', 'bu-app.js', 'budget.css']
+  },
+  {
+    id: 'reflect',
+    name: "Weekly reflection",
+    icon: '🪞',
+    tagline: "Look back, plan the next week",
+    description: "Once a week: rate the week, write what went well and what could be better, three things you are grateful for and up to five goals for next week. Card Hub adds your week’s numbers (study time, habits, workouts, sleep, mood). Next week you tick the goals off – the Coach reminds you of them.",
+    howTo: [
+      "Sunday or Monday: tap “Reflect on this week”.",
+      "Set 1–5 goals for next week.",
+      "Tick goals off during the week; past weeks keep their numbers."
+    ],
+    status: 'ready',
+    path: 'cards/reflect/index.html',
+    category: 'Productivity',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#1c7ed6',
+    files: ['cards/reflect/index.html', 'rf-app.js', 'reflect.css']
+  },
+  {
+    id: 'travel',
+    name: "Travel planner",
+    icon: '✈️',
+    tagline: "Trips, packing, plans & phrases",
+    description: "Plan trips with a countdown, ready-made packing and document checklists, a day-by-day plan, a travel budget and useful phrases with read-aloud from your Languages courses.",
+    howTo: [
+      "+ New trip: name, place, dates, budget.",
+      "Tick off 🎒 packing and 📄 documents.",
+      "🗓 Plan each day; 🗣 phrases for the language of the trip."
+    ],
+    status: 'ready',
+    path: 'cards/travel/index.html',
+    category: 'Life',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#0b7285',
+    files: ['cards/travel/index.html', 'tr-app.js', 'travel.css']
+  },
+  {
+    id: 'gifts',
+    name: "Gift ideas",
+    icon: '🎁',
+    tagline: "Never forget a good gift idea",
+    description: "Write down gift ideas per person and link them to Important dates. “Coming up” shows the next birthdays and days with their ideas (and warns when there are none). Mark ideas bought and given – the history stops you from giving the same thing twice. Important dates and the reminders mention your ideas.",
+    howTo: [
+      "+ Gift idea: who, what, price, link, which day.",
+      "🗓 Coming up: the next dates with their ideas.",
+      "Set the status to 🛍 bought and 🎉 given."
+    ],
+    status: 'ready',
+    path: 'cards/gifts/index.html',
+    category: 'Life',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#c2255c',
+    files: ['cards/gifts/index.html', 'gf-app.js', 'gifts.css']
+  },
+  {
+    id: 'writepad',
+    name: "Writing pad",
+    icon: '✍️',
+    tagline: "Write kana, kanji & Tamil letters",
+    description: "Practise writing hiragana, katakana, the N5 kanji and Tamil letters with your finger, mouse or Apple Pencil. Trace over a faint guide or write from memory – the pad scores how well your writing covers the character and tells you if you used the right number of strokes.",
+    howTo: [
+      "Pick a set, then a character.",
+      "✏️ Trace or 🧠 Recall, then ✓ Check.",
+      "Aim for ✓ 70+ and ⭐ 85+ on every character."
+    ],
+    status: 'ready',
+    path: 'cards/writepad/index.html',
+    category: 'Learning',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#f76707',
+    files: ['cards/writepad/index.html', 'wp-data.js', 'wp-app.js', 'writepad.css']
+  },
+  {
+    id: 'stories',
+    name: "Language stories",
+    icon: '📖',
+    tagline: "Graded stories with read-aloud",
+    description: "Short stories from A1 to B1 in Norwegian, Tamil, German, French, Japanese and Chinese. Tap a sentence for the translation (and romanisation), let the device read it aloud with the sentence lit up, check the glossary and answer three questions.",
+    howTo: [
+      "Pick a language and a story at your level.",
+      "Tap sentences to see the English; ▶ Read aloud.",
+      "❓ Questions at the end."
+    ],
+    status: 'ready',
+    path: 'cards/stories/index.html',
+    category: 'Learning',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#9c36b5',
+    files: ['cards/stories/index.html', 'st-data.js', 'st-app.js', 'stories.css']
+  },
 ];
