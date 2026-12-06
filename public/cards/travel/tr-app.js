@@ -1,0 +1,135 @@
+/*
+ * ============================================================================
+ *  tr-app.js – Travel planner (load last)
+ * ============================================================================
+ *  A trip (synced: travel/trips.json):
+ *    { id, name, place, flag, from: 'YYYY-MM-DD', to, lang: '' | course id (no, ta, de, fr, zh, ja),
+ *      pack: [{ text, done }], docs: [{ text, done }], plan: { 'YYYY-MM-DD': [{ time, text }] },
+ *      budget: number, costs: [{ text, amount }], currency, notes }
+ *  Trip list → countdown (“✈️ 23 days”), progress of packing & documents.
+ *  Open a trip: tabs 🎒 Packing · 📄 Documents · 🗓 Plan (one block per day) · 💰 Budget · 🗣 Phrases.
+ *  Phrases come from the Languages card's courses (window.LANGS – loaded on the page) and are read
+ *  aloud with the device's voice. New trips get ready-made packing and document lists.
+ * ============================================================================
+ */
+(function () {
+  'use strict';
+  const { $, el } = HUB;
+  HUB.cardShell('travel');
+  const store = HUB.records('travel', 'travel/trips.json');
+  const root = $('#tr');
+  const PACK = ['Passport / ID', 'Phone + charger', 'Power bank', 'Travel adapter', 'Headphones', 'Toothbrush & toiletries', 'Medicine', 'Clothes for each day', 'Underwear & socks', 'Comfortable shoes', 'Jacket / rain gear', 'Sunglasses', 'Book or e-reader', 'Water bottle', 'Snacks for the trip'];
+  const DOCS = ['Passport valid 6+ months', 'Visa (if needed)', 'Flight tickets', 'Hotel booking', 'Travel insurance', 'European health card (EHIC)', 'Bank card + some cash', 'Driving licence', 'Copies of documents (photo / cloud)', 'Emergency contacts'];
+  const PHRASE_UNITS = ['greet', 'intro', 'phrases', 'food', 'numbers', 'days', 'everyday'];
+  let openId = null, tab = 'pack';
+  const btn = (t, cls, fn, title) => { const b = el('button', 'btn ' + (cls || ''), t); b.type = 'button'; b.onclick = fn; if (title) { b.title = title; b.setAttribute('aria-label', title); } return b; };
+  const today = () => HUB.data.dayKey(Date.now());
+  const daysTo = k => Math.round((new Date(k + 'T12:00') - new Date(today() + 'T12:00')) / 86400000);
+  const nice = k => k ? new Date(k + 'T12:00').toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) : '?';
+  const pct = list => list && list.length ? Math.round(list.filter(x => x.done).length / list.length * 100) : 0;
+  const money = (n, c) => { try { return new Intl.NumberFormat([], { style: 'currency', currency: c || 'NOK', maximumFractionDigits: 0 }).format(n); } catch { return Math.round(n) + ' ' + (c || ''); } };
+  const status = t => { const a = daysTo(t.from), b = daysTo(t.to || t.from); return a > 0 ? `✈️ in ${a} day${a === 1 ? '' : 's'}` : b >= 0 ? '🌴 travelling now' : '📸 done'; };
+
+  function draw() {
+    root.textContent = '';
+    if (openId && store.get(openId)) return trip(store.get(openId));
+    openId = null;
+    root.append(btn('+ New trip', 'primary', () => form(null)));
+    const all = store.all().sort((a, b) => (a.from || '').localeCompare(b.from || ''));
+    const up = all.filter(t => daysTo(t.to || t.from) >= 0), past = all.filter(t => daysTo(t.to || t.from) < 0).reverse();
+    if (!all.length) { root.append(el('div', 'empty', '✈️ Plan your next trip: countdown, packing list, documents, a day plan, budget and phrases.')); return; }
+    const card = t => { const c = el('button', 'trip'); c.type = 'button'; c.onclick = () => { openId = t.id; tab = 'pack'; draw(); }; c.append(el('span', 'tflag', t.flag || '✈️'), (() => { const m = el('span', 'grow'); m.append(el('b', '', t.name), el('span', 'small muted', `${t.place ? t.place + ' · ' : ''}${nice(t.from)} – ${nice(t.to)}`), el('span', 'small', `🎒 ${pct(t.pack)} % · 📄 ${pct(t.docs)} %`)); return m; })(), el('span', 'tcount', status(t))); return c; };
+    up.forEach(t => root.append(card(t)));
+    if (past.length) { const d = el('details', 'panel'); d.append(el('summary', '', `📸 Past trips (${past.length})`)); past.forEach(t => d.append(card(t))); root.append(d); }
+  }
+
+  function trip(t) {
+    const top = el('div', 'row'); top.append(btn('‹ Trips', 'sm', () => { openId = null; draw(); }), el('span', 'grow'), btn('✎', 'sm', () => form(t), 'Edit trip'));
+    root.append(top);
+    const h = el('div', 'panel thead'); h.append(el('div', 'bigflag', t.flag || '✈️'), (() => { const m = el('div', 'grow'); m.append(el('h2', '', t.name), el('div', 'muted', `${t.place || ''} · ${nice(t.from)} – ${nice(t.to)}`), el('div', 'tcount big', status(t))); return m; })());
+    root.append(h);
+    const tabs = el('div', 'chips');
+    [['pack', '🎒 Packing'], ['docs', '📄 Documents'], ['plan', '🗓 Plan'], ['budget', '💰 Budget'], ['phrases', '🗣 Phrases']].forEach(([k, n]) => { const c = el('button', 'chip' + (tab === k ? ' on' : ''), n); c.type = 'button'; c.onclick = () => { tab = k; draw(); }; tabs.append(c); });
+    root.append(tabs);
+    const p = el('div', 'panel'); root.append(p);
+    if (tab === 'pack' || tab === 'docs') checklist(t, tab, p);
+    if (tab === 'plan') plan(t, p);
+    if (tab === 'budget') budget(t, p);
+    if (tab === 'phrases') phrases(t, p);
+  }
+  const save = t => store.put(t);
+
+  function checklist(t, key, p) {
+    const list = t[key] || [];
+    const b = el('div', 'bar'); const f = el('div'); f.style.width = pct(list) + '%'; b.append(f); p.append(b, el('p', 'small muted', `${list.filter(x => x.done).length} of ${list.length} ${key === 'pack' ? 'packed' : 'ready'}`));
+    list.forEach((x, i) => { const l = el('div', 'ck' + (x.done ? ' done' : '')); const c = el('input'); c.type = 'checkbox'; c.checked = !!x.done; c.id = `${key}${i}`; c.onchange = () => { t[key] = list.map((y, j) => j === i ? Object.assign({}, y, { done: c.checked }) : y); save(t); }; const lab = el('label', 'grow', x.text); lab.htmlFor = c.id; l.append(c, lab, btn('✕', 'sm ghost', () => { t[key] = list.filter((_, j) => j !== i); save(t); }, 'Remove')); p.append(l); });
+    const add = el('div', 'row'); const i = el('input'); i.className = 'grow'; i.maxLength = 80; i.placeholder = key === 'pack' ? 'Add an item…' : 'Add a document…';
+    const go = () => { if (!i.value.trim()) return; t[key] = list.concat({ text: i.value.trim(), done: false }); save(t); };
+    i.onkeydown = e => { if (e.key === 'Enter') go(); };
+    add.append(i, btn('+', 'primary', go, 'Add')); p.append(add);
+    if (list.some(x => x.done)) p.append(btn('↺ Untick all (for the trip home)', 'sm', () => { t[key] = list.map(x => Object.assign({}, x, { done: false })); save(t); }));
+  }
+
+  function plan(t, p) {
+    if (!t.from) { p.append(el('p', 'muted', 'Add the dates of the trip first (✎).')); return; }
+    const n = Math.min(60, Math.max(1, daysTo(t.to || t.from) - daysTo(t.from) + 1));
+    for (let i = 0; i < n; i++) {
+      const d = new Date(t.from + 'T12:00'); d.setDate(d.getDate() + i); const k = HUB.data.dayKey(d.getTime()), items = ((t.plan || {})[k] || []).slice().sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
+      const day = el('div', 'pday' + (k === today() ? ' now' : '')); day.append(el('b', '', `Day ${i + 1} · ${nice(k)}`));
+      items.forEach((x, j) => { const r = el('div', 'pit'); r.append(el('span', 'ptime', x.time || '–'), el('span', 'grow', x.text), btn('✕', 'sm ghost', () => { t.plan = Object.assign({}, t.plan, { [k]: items.filter((_, z) => z !== j) }); save(t); }, 'Remove')); day.append(r); });
+      const add = el('div', 'row'); const tm = el('input'); tm.type = 'time'; tm.setAttribute('aria-label', 'Time'); const tx = el('input'); tx.className = 'grow'; tx.maxLength = 100; tx.placeholder = 'Museum, dinner at…, train 14:05';
+      const go = () => { if (!tx.value.trim()) return; t.plan = Object.assign({}, t.plan, { [k]: items.concat({ time: tm.value, text: tx.value.trim() }) }); save(t); };
+      tx.onkeydown = e => { if (e.key === 'Enter') go(); };
+      add.append(tm, tx, btn('+', 'sm', go, 'Add')); day.append(add); p.append(day);
+    }
+  }
+
+  function budget(t, p) {
+    const costs = t.costs || [], spent = costs.reduce((a, c) => a + c.amount, 0), c = t.currency || 'NOK';
+    const st = el('div', 'stats');
+    [[money(t.budget || 0, c), 'budget'], [money(spent, c), 'planned / spent'], [money((t.budget || 0) - spent, c), (t.budget || 0) - spent >= 0 ? 'left' : 'over']].forEach(([v, k]) => { const x = el('div', 'stat'); x.append(el('b', '', v), el('span', '', k)); st.append(x); });
+    p.append(st);
+    if (t.budget) { const b = el('div', 'bar'); const f = el('div'); f.style.width = Math.min(100, spent / t.budget * 100) + '%'; if (spent > t.budget) f.style.background = 'var(--hub-bad)'; b.append(f); b.style.margin = '10px 0'; p.append(b); }
+    costs.forEach((x, i) => { const r = el('div', 'pit'); r.append(el('span', 'grow', x.text), el('b', '', money(x.amount, c)), btn('✕', 'sm ghost', () => { t.costs = costs.filter((_, j) => j !== i); save(t); }, 'Remove')); p.append(r); });
+    const add = el('div', 'row'); const tx = el('input'); tx.className = 'grow'; tx.placeholder = 'Flights, hotel, food, tickets…'; tx.maxLength = 60; const am = el('input'); am.type = 'number'; am.min = 0; am.placeholder = c; am.style.width = '110px';
+    add.append(tx, am, btn('+', 'primary', () => { const n = Number(am.value); if (!tx.value.trim() || !(n > 0)) return; t.costs = costs.concat({ text: tx.value.trim(), amount: n }); save(t); }, 'Add')); p.append(add);
+    p.append(el('p', 'small muted', 'Tip: save up for it with a goal in Budget & savings.'));
+  }
+
+  function phrases(t, p) {
+    const L = window.LANGS || {}, ids = Object.keys(L);
+    const sel = el('select'); sel.append(new Option('Choose a language…', '')); ids.forEach(id => sel.append(new Option(`${L[id].flag} ${L[id].name}`, id))); sel.value = t.lang || '';
+    sel.onchange = () => { t.lang = sel.value; save(t); };
+    const w = el('label', 'fld'); w.append(el('span', '', 'Language of the trip'), sel); p.append(w);
+    const c = L[t.lang]; if (!c) { p.append(el('p', 'muted', 'Pick the language and you get useful phrases from your language course, with read-aloud.')); return; }
+    const units = [];
+    (c.levels || []).slice(0, 2).forEach(l => (l.units || []).forEach(u => { if (u.kind !== 'grammar' && u.kind !== 'script' && u.id !== 'alphabet' && PHRASE_UNITS.some(k => u.id.startsWith(k))) units.push(u); }));
+    if (!units.length) (c.levels || [])[0].units.filter(u => u.kind !== 'grammar' && u.kind !== 'script').slice(1, 5).forEach(u => units.push(u));
+    const voice = () => (speechSynthesis.getVoices() || []).find(v => v.lang && v.lang.toLowerCase().startsWith((c.tts || '').toLowerCase().slice(0, 2)));
+    units.forEach(u => {
+      const d = el('details', 'punit'); d.append(el('summary', '', `${u.icon || '💬'} ${u.title}`));
+      (u.items || []).forEach(it => { const r = el('div', 'phr'); const s = btn('🔊', 'sm ghost', () => { try { const x = new SpeechSynthesisUtterance(it[0]); x.lang = c.tts; const v = voice(); if (v) x.voice = v; x.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(x); } catch { HUB.toast('Read-aloud is not available here'); } }, 'Read aloud'); const m = el('span', 'grow'); m.append(el('b', '', it[0]), el('span', 'small muted', it[1])); r.append(s, m); d.append(r); });
+      p.append(d);
+    });
+    p.append(el('p', 'small muted', `From the ${c.name} course in the Languages card.`));
+  }
+
+  function form(t) {
+    const d = $('#dlg'); d.textContent = '';
+    const x = t ? Object.assign({}, t) : { name: '', place: '', flag: '✈️', from: '', to: '', lang: '', pack: PACK.map(text => ({ text, done: false })), docs: DOCS.map(text => ({ text, done: false })), plan: {}, budget: 0, costs: [], currency: 'NOK' };
+    d.append(el('h2', '', t ? 'Edit trip' : '✈️ New trip'));
+    const inp = (label, k, attrs = {}) => { const i = el('input'); Object.assign(i, attrs); i.value = x[k] || ''; const w = el('label', 'fld'); w.append(el('span', '', label), i); return [w, i]; };
+    const [nw, name] = inp('Trip', 'name', { maxLength: 60, placeholder: 'Summer in Japan' }); d.append(nw);
+    const row = el('div', 'row'); const [pw, place] = inp('Where', 'place', { maxLength: 60, placeholder: 'Tokyo, Kyoto' }); pw.classList.add('grow'); const [fw, flag] = inp('Flag / emoji', 'flag', { maxLength: 8 }); flag.style.width = '80px'; row.append(pw, fw); d.append(row);
+    const r2 = el('div', 'row'); const [aw, from] = inp('From', 'from', { type: 'date' }); const [bw, to] = inp('To', 'to', { type: 'date' }); r2.append(aw, bw); d.append(r2);
+    const r3 = el('div', 'row'); const [cw, bud] = inp('Budget', 'budget', { type: 'number', min: 0 }); const cur = el('select'); ['NOK', 'EUR', 'USD', 'GBP', 'SEK', 'DKK', 'INR', 'LKR', 'JPY'].forEach(c => cur.append(new Option(c, c))); cur.value = x.currency || 'NOK'; const cuw = el('label', 'fld'); cuw.append(el('span', '', 'Currency'), cur); r3.append(cw, cuw); d.append(r3);
+    const r = el('div', 'row');
+    r.append(btn('Save', 'primary', () => { if (!name.value.trim()) { HUB.toast('Give the trip a name'); return; } Object.assign(x, { name: name.value.trim(), place: place.value.trim(), flag: flag.value.trim() || '✈️', from: from.value, to: to.value || from.value, budget: Number(bud.value) || 0, currency: cur.value }); const saved = store.put(x); openId = saved.id; d.close(); draw(); }), btn('Cancel', '', () => d.close()));
+    if (t) r.append(btn('🗑', 'danger', () => { if (confirm(`Delete “${t.name}”?`)) { store.remove(t.id); openId = null; d.close(); } }, 'Delete'));
+    d.append(r); d.showModal();
+  }
+
+  $('#syncSlot').append(store.badge());
+  store.onChange(draw);
+  draw(); store.syncNow();
+})();

@@ -15,6 +15,10 @@
  *  Saved on this device in localStorage "hub:rec:<name>"; synced (if GitHub Sync is set up)
  *  to the file you give, in your PRIVATE repository card-hub-data. Merge rule: per record
  *  the newest change wins (HUB.sync.mergeById). Tombstones older than 90 days are removed.
+ *
+ *  Never lose a change when you leave a card quickly: a change marks the store as waiting
+ *  (localStorage hub:dirty:<name> = its file). Leaving or hiding the page syncs at once, and the
+ *  next page you open (any card or the main page) finishes waiting syncs (HUB.flushDirty()).
  * ============================================================================
  */
 (function () {
@@ -47,11 +51,11 @@
       remove: id => { const i = data.findIndex(r => r.id === id); if (i < 0) return; data[i] = { id, deleted: true, updated: Date.now() }; save(); },
       onChange: fn => listeners.push(fn),
       reload: () => { data = HUB.store.get(KEY, []) || []; },
-      syncSoon: () => { if (!HUB.sync.isOn()) return; clearTimeout(timer); timer = setTimeout(s.syncNow, 2500); },
+      syncSoon: () => { if (!HUB.sync.isOn()) return; HUB.store.set('dirty:' + name, file); clearTimeout(timer); timer = setTimeout(s.syncNow, 2500); },
       syncNow: async () => {
         if (!HUB.sync.isOn()) return;
         if (busy) { again = true; return; }
-        busy = true; HUB.sync.status(name, 'syncing');
+        busy = true; clearTimeout(timer); timer = null; HUB.sync.status(name, 'syncing');
         try {
           const merge = (remote, local) => ({ app: 'Card Hub · ' + name, records: HUB.sync.mergeById(remote && remote.records, local.records).filter(r => !(r.deleted && Date.now() - (r.updated || 0) > KEEP)) });
           const merged = await HUB.sync.update(file, merge, { records: data }, 'Card Hub: ' + name);
@@ -59,6 +63,7 @@
           const changed = JSON.stringify(next) !== JSON.stringify(data);
           data = next; HUB.store.set(KEY, data);
           HUB.sync.status(name, 'ok', `${s.all().length} items`);
+          if (!timer && !again) { try { localStorage.removeItem('hub:dirty:' + name); } catch { /* storage unavailable */ } }
           if (changed) fire();
         } catch (e) { HUB.sync.status(name, e.offline ? 'offline' : 'error', e.message); }
         finally { busy = false; if (again) { again = false; s.syncSoon(); } }
@@ -67,8 +72,23 @@
     };
     // sync when the page opens, comes back into view or gets internet again
     addEventListener('online', () => s.syncNow());
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) s.syncNow(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden || timer) s.syncNow(); });
+    addEventListener('pagehide', () => { if (timer) s.syncNow(); });
     stores[name] = s;
     return s;
   };
+
+  /** sync stores that still have changes from an earlier page (left before the 2.5 s timer) */
+  HUB.flushDirty = () => {
+    if (!HUB.sync || !HUB.sync.isOn()) return;
+    try {
+      Object.keys(localStorage).filter(k => k.startsWith('hub:dirty:')).forEach(k => {
+        const name = k.slice(10), file = HUB.store.get(k.slice(4), '');
+        if (!/^[a-z0-9-]+$/i.test(name) || !/^[a-z0-9-]+\/[a-z0-9.-]+\.json$/i.test(file)) { localStorage.removeItem(k); return; }
+        if (stores[name]) return;                              // the card itself syncs it
+        HUB.records(name, file).syncNow();
+      });
+    } catch { /* storage unavailable */ }
+  };
+  setTimeout(HUB.flushDirty, 1500);
 })();

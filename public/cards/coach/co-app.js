@@ -54,6 +54,11 @@
     const dayOfWeek = (new Date().getDay() + 6) % 7 + 1, shouldBe = goal * dayOfWeek / 7;
     if (done < shouldBe) add(50 + (shouldBe - done) * 5, '⏱', `Study ${Math.max(15, Math.round((shouldBe - done) * 60))} minutes today`, `${done.toFixed(1)} of ${goal} h this week – a little behind your goal.`, '../focus/', 'Start a focus session');
     // daily challenge, languages, reading, habits
+    // goals from your latest Weekly reflection (set for the week after it)
+    const refl = rec('reflect').filter(r => Date.now() - new Date(r.id + 'T12:00').getTime() < 14 * DAY).sort((a, b) => b.id.localeCompare(a.id))[0];
+    const openG = refl ? (refl.goals || []).filter(g => !g.done) : [];
+    if (openG.length) add(60, '🪞', `Your week goal: ${openG[0].text}`, openG.length > 1 ? `${openG.length} goals from your weekly reflection are still open.` : 'From your weekly reflection.', '../reflect/', 'Open');
+    else if (new Date().getDay() === 0 && !rec('reflect').some(r => Date.now() - r.at < 3 * DAY)) add(35, '🪞', 'Reflect on your week', 'Sunday is a good day for 3 minutes of looking back and setting goals.', '../reflect/', 'Reflect');
     if (!HUB.activity.on(today(), 'daily')) add(30, '🌟', 'Finish today’s daily challenge', 'Three small tasks, +40 XP.', '../daily/', 'Open');
     const langs = rec('lang');
     if (langs.length) { const last = Math.max(...langs.map(l => l.at || 0)); if (Date.now() - last > 2 * DAY) add(40, '🗣️', 'Keep your language going', `Last lesson ${Math.floor((Date.now() - last) / DAY)} days ago – 10 minutes is enough.`, '../languages/', 'Do a lesson'); }

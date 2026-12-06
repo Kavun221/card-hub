@@ -35,7 +35,7 @@ window.XP = window.XP || {};
     study: ['⏱', 'Study time'], focus: ['🍅', 'Focus sessions'], quiz: ['🧠', 'Quizzes'], mock: ['🎯', 'Mock exams'],
     flash: ['🗂️', 'Flashcards'], habit: ['🔁', 'Habits'], puzzle: ['🧩', 'Puzzles'], read: ['📖', 'Reading'],
     note: ['📝', 'Notes'], task: ['✅', 'Tasks'], boss: ['🐉', 'Boss battles'], speed: ['⚡', 'Speed rounds'],
-    duel: ['⚔️', 'Duels'], lang: ['🗣️', 'Languages'], speak: ['🎙️', 'Speaking'], fit: ['🏋️', 'Fitness'], job: ['🎤', 'Interview practice'], daily: ['🌟', 'Daily challenges'], cert: ['🏅', 'Certifications']
+    duel: ['⚔️', 'Duels'], lang: ['🗣️', 'Languages'], speak: ['🎙️', 'Speaking'], fit: ['🏋️', 'Fitness'], job: ['🎤', 'Interview practice'], daily: ['🌟', 'Daily challenges'], cert: ['🏅', 'Certifications'], life: ['🪞', 'Check-ins & reflection']
   };
 
   let cacheQuiz = null;
@@ -65,8 +65,8 @@ window.XP = window.XP || {};
     if (HUB.data.fitDay) { const g = HUB.data.fitGoals(fit); [...new Set(fit.filter(r => r.kind === 'day').map(r => r.date))].forEach(d => { const v = HUB.data.fitDay(d, fit), t = new Date(d + 'T12:00').getTime(); if (v.water >= g.water) push(t, 'fit', 5); if (v.steps >= g.steps) push(t, 'fit', 5); }); }
     rec('certs').forEach(c => { if (c.status === 'passed' && c.passed) push(new Date(c.passed + 'T12:00').getTime(), 'cert', 200); });
     // things only the activity log knows (assets/activity.js)
-    const W = { flash: 2, boss: 10, bossWin: 60, speedRight: 1, duel: 15, lang: 20, langRead: 15, langWrite: 5, langTest: 50, speakGood: 3, interview: 10, daily: 40 };
-    const SRC = { flash: 'flash', boss: 'boss', bossWin: 'boss', speedRight: 'speed', duel: 'duel', lang: 'lang', langRead: 'lang', langWrite: 'lang', langTest: 'lang', speakGood: 'speak', interview: 'job', daily: 'daily' };
+    const W = { flash: 2, boss: 10, bossWin: 60, speedRight: 1, duel: 15, lang: 20, langRead: 15, langWrite: 5, langTest: 50, speakGood: 3, interview: 10, daily: 40, sleepLog: 5, reflect: 30, story: 15, storyQuiz: 10, write: 1 };
+    const SRC = { flash: 'flash', boss: 'boss', bossWin: 'boss', speedRight: 'speed', duel: 'duel', lang: 'lang', langRead: 'lang', langWrite: 'lang', langTest: 'lang', speakGood: 'speak', interview: 'job', daily: 'daily', sleepLog: 'life', reflect: 'life', story: 'lang', storyQuiz: 'lang', write: 'lang' };
     rec('activity').forEach(r => Object.entries(r.counts || {}).forEach(([k, n]) => { if (W[k]) push(new Date(r.day + 'T12:00').getTime(), SRC[k], W[k] * n); }));
     return ev.sort((a, b) => a.t - b.t);
   };
@@ -98,7 +98,7 @@ window.XP = window.XP || {};
       books: (await HUB.data.books()).filter(b => b.finished).length, notes: rec('notes').length, tasks: by('task').length,
       bossWins: act.bossWin || 0, bosses: act.boss || 0, speedBest: maxv.speedRight || 0, duels: act.duel || 0,
       workouts: fit.filter(r => r.kind === 'workout').length, gym: fit.filter(r => r.kind === 'workout' && r.gym).length,
-      langTests: act.langTest || 0, interviews: act.interview || 0,
+      langTests: act.langTest || 0, interviews: act.interview || 0, reflections: act.reflect || 0, sleepLogs: act.sleepLog || 0, stories: act.story || 0, written: act.write || 0,
       lang: act.lang || 0, speak: act.speak || 0, speakGood: act.speakGood || 0, daily: act.daily || 0, certs: rec('certs').filter(c => c.status === 'passed').length,
       streak: cur, bestStreak: best, activeDays: days.length
     };
@@ -144,6 +144,10 @@ window.XP = window.XP || {};
     ['fit-100', '🏆', 'Athlete', '100 workouts', 'epic', s => s.workouts >= 100],
     ['langtest-1', '🎓', 'Level up!', 'Pass a language level test', 'rare', s => s.langTests >= 1],
     ['interview-10', '🎤', 'Interview ready', 'Answer 10 interview questions', 'rare', s => s.interviews >= 10],
+    ['reflect-4', '🪞', 'Looking back', 'Write 4 weekly reflections', 'rare', s => s.reflections >= 4],
+    ['sleep-30', '🌙', 'Sleep tracker', '30 sleep & mood check-ins', 'rare', s => s.sleepLogs >= 30],
+    ['story-5', '📖', 'Bookworm abroad', 'Read 5 language stories', 'common', s => s.stories >= 5],
+    ['write-100', '✍️', 'Calligrapher', 'Write 100 characters on the Writing pad', 'rare', s => s.written >= 100],
     ['daily-1', '🌟', 'Daily doer', 'Complete a daily challenge', 'common', s => s.daily >= 1],
     ['daily-30', '💫', 'Unstoppable', 'Complete 30 daily challenges', 'legendary', s => s.daily >= 30],
     ['cert-1', '🏅', 'Certified', 'Pass a certification', 'epic', s => s.certs >= 1],

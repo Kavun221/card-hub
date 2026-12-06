@@ -18,6 +18,8 @@
   const { $, el } = HUB;
   HUB.cardShell('dates');
   const store = HUB.records('dates', 'dates/list.json');
+  // gift ideas linked to a date (Gift ideas card; read from this device's copy)
+  const GF_COUNT = id => (HUB.store.get('rec:gifts', []) || []).filter(i => !i.deleted && i.occasion === id && i.status !== 'given').length;
   const root = $('#dt');
   const ICONS = ['🎂', '💐', '🎁', '💍', '❤️', '🎄', '🎆', '🇳🇴', '⭐', '🕯️', '🎓', '🏠'];
   const WD = [0, 1, 2, 3, 4, 5, 6].map(i => new Date(2024, 0, 7 + i).toLocaleDateString([], { weekday: 'long' }));
@@ -45,6 +47,7 @@
       const t = el('div', 'grow');
       const age = d.year && occ ? Number(occ.slice(0, 4)) - d.year : null;
       t.append(el('div', 'dtl', `${d.icon || '📅'} ${d.title}`), el('div', 'small muted', `${occ ? nice(occ) : ''}${d.time ? ' · ' + d.time : ''}${age > 0 ? ` · turns / years: ${age}` : ''}`), el('div', 'small muted', ruleText(d)));
+      const gi = GF_COUNT(d.id); if (gi) { const a = el('a', 'small giftlink', `🎁 ${gi} gift idea${gi === 1 ? '' : 's'}`); a.href = '../gifts/'; t.append(a); }
       const chips = el('div', 'rchips'); (occ ? DTR.reminderTimes(d, occ) : []).forEach(r => chips.append(el('span', 'tag' + (r.date < HUB.data.dayKey() ? ' past' : ''), `🔔 ${r.label}`))); t.append(chips);
       c.append(cnt, t, btn('📅', 'sm', () => exportIcs([d]), 'Add to phone calendar'), btn('✎', 'sm', () => edit(d), 'Edit'));
       root.append(c);
