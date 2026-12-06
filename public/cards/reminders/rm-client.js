@@ -81,7 +81,7 @@ window.RM = window.RM || {};
       DTR.reminderTimes(d, occ).forEach((r, k) => {
         if (r.date < (HUB.data ? HUB.data.dayKey() : '')) return;
         const left = DTR.daysTo(occ, r.date);
-        out.push({ id: `dt-${String(d.id).slice(0, 12)}-${k}`.replace(/[^a-z0-9-]/gi, ''), kind: 'once', date: r.date, time: r.time, title: `${d.icon || '📅'} ${d.title}${left > 0 ? ` in ${left} day${left === 1 ? '' : 's'}` : r.unit === 'hours' ? ` in ${r.n} hours` : ' – today!'}`, body: giftText(d) || (d.notes ? d.notes.slice(0, 150) : 'Open Important dates in Card Hub'), url: giftText(d) ? './cards/gifts/' : './cards/dates/' });
+        out.push({ id: `dt-${String(d.id).slice(0, 12)}-${k}`.replace(/[^a-z0-9-]/gi, ''), kind: 'once', date: r.date, time: r.time, title: `${d.icon || '📅'} ${d.title}${left > 0 ? ` in ${left} day${left === 1 ? '' : 's'}` : r.unit === 'hours' ? ` in ${r.n} hours` : ' – today!'}`, body: giftText(d) || (d.notes ? d.notes.slice(0, 150) : 'Open Important dates in Cardex'), url: giftText(d) ? './cards/gifts/' : './cards/dates/' });
       });
     });
     // 💊 medicine doses (daily at their times), 🏠 expiring documents & warranties, 🚗 car checks,
@@ -91,7 +91,7 @@ window.RM = window.RM || {};
     const before = (date, days) => { const d = new Date(date + 'T12:00'); d.setDate(d.getDate() - days); return HUB.data.dayKey(d.getTime()); };
     const safeId = s => s.replace(/[^a-z0-9-]/gi, '').slice(0, 40);
     recs('meds').filter(m => m.type === 'med' && m.remind && !m.paused).forEach(m => (m.times || []).forEach((t, i) => { if (/^\d\d:\d\d$/.test(t)) out.push({ id: safeId(`md-${m.id}-${i}`), kind: 'daily', time: t, title: `💊 ${m.name}`, body: m.dose ? `Time for ${m.dose}` : 'Time for your dose', url: './cards/meds/' }); }));
-    recs('home').filter(x => x.remind !== false && (x.expires || x.warranty)).forEach(x => { const d = x.expires || x.warranty; [30, 7].forEach(n => { const k = before(d, n); if (k >= todayK) out.push({ id: safeId(`hm-${x.id}-${n}`), kind: 'once', date: k, time: '12:00', title: `${x.expires ? '📄' : '🧾'} ${x.name}: ${x.expires ? 'expires' : 'warranty ends'} in ${n} days`, body: 'Open Home & documents in Card Hub.', url: './cards/home/' }); }); });
+    recs('home').filter(x => x.remind !== false && (x.expires || x.warranty)).forEach(x => { const d = x.expires || x.warranty; [30, 7].forEach(n => { const k = before(d, n); if (k >= todayK) out.push({ id: safeId(`hm-${x.id}-${n}`), kind: 'once', date: k, time: '12:00', title: `${x.expires ? '📄' : '🧾'} ${x.name}: ${x.expires ? 'expires' : 'warranty ends'} in ${n} days`, body: 'Open Home & documents in Cardex.', url: './cards/home/' }); }); });
     recs('car').filter(x => x.type === 'due' && x.date).forEach(x => [14, 3].forEach(n => { const k = before(x.date, n); if (k >= todayK) out.push({ id: safeId(`car-${x.id}-${n}`), kind: 'once', date: k, time: '12:00', title: `🚗 ${x.what} in ${n} days`, body: x.vehicleName || 'Vehicle log', url: './cards/car/' }); }));
     recs('budget').filter(x => x.type === 'sub' && x.next && x.remind !== false).forEach(x => { const k = before(x.next, 3); if (k >= todayK) out.push({ id: safeId(`sub-${x.id}`), kind: 'once', date: k, time: '12:00', title: `🔁 ${x.name} renews in 3 days`, body: `${x.amount || ''} – cancel in time if you don't use it.`, url: './cards/budget/' }); });
     return out;
@@ -120,7 +120,7 @@ window.RM = window.RM || {};
   RM.soon = () => { clearTimeout(t); t = setTimeout(() => RM.push().catch(e => console.warn('reminders:', e.message)), 3000); };
 
   RM.enable = async () => {
-    if (!RM.supported()) throw new Error(/iPhone|iPad/.test(navigator.userAgent) ? 'On iPhone: add Card Hub to the Home Screen first (iOS 16.4+), then open it from there' : 'This browser does not support push notifications');
+    if (!RM.supported()) throw new Error(/iPhone|iPad/.test(navigator.userAgent) ? 'On iPhone: add Cardex to the Home Screen first (iOS 16.4+), then open it from there' : 'This browser does not support push notifications');
     const p = await Notification.requestPermission();
     if (p !== 'granted') throw new Error('Notifications are blocked – allow them in the settings');
     await subscription(true);

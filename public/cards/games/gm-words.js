@@ -1,5 +1,5 @@
 /*
- * gm-words.js – the word list for Crossword and Word search (clues written for Card Hub).
+ * gm-words.js – the word list for Crossword and Word search (clues written for Cardex).
  * Add your own words: one line "WORD|clue". Only letters A–Z, 3–10 letters. Themes are used by
  * Word search to pick words that belong together.
  *   GM.WORDS = [{ w: 'PLANET', c: 'Earth or Mars', t: 'space' }, …]

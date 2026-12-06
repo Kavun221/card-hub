@@ -2,7 +2,7 @@
  * sk-data.js – Speaking practice: the conversation prompts (Norwegian + Tamil)
  *   SK_DATA.<lang> = [{ d, q, tr?, en, say: [suggested answers], keys: [words a free answer should contain] }]
  *     d    difficulty 1 (first words) … 10 (B2 discussion) – the adaptive coach picks around your level
- *     q    the question Card Hub asks (read out loud)       tr  Latin letters (Tamil)
+ *     q    the question Cardex asks (read out loud)       tr  Latin letters (Tamil)
  *     say  answers you can repeat: 'text' or ['text', 'latin letters', [other spellings the recognizer may give]]; {name} = your name
  *     keys a free answer counts as an answer when it contains one of these (a|b = either)
  *   Difficulty ↔ level: 1–2 A1 · 3–4 A2 · 5–7 B1 · 8–10 B2

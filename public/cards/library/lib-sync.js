@@ -50,7 +50,7 @@ window.LIB = window.LIB || {};
 
   const newer = (a, b) => (!a ? b || null : !b ? a : (b.updated || 0) > (a.updated || 0) ? b : a);
   const merge = (remote, local) => ({
-    app: 'Card Hub · Library',
+    app: 'Cardex · Library',
     items: HUB.sync.mergeById(remote && remote.items, local.items),
     sources: HUB.sync.mergeById(remote && remote.sources, local.sources),
     // download helper address + key: the newest change wins (so you type it on one device only)
@@ -69,7 +69,7 @@ window.LIB = window.LIB || {};
     try {
       const local = await LIB.allBooks();
       const byId = new Map(local.map(b => [b.id, b]));
-      const merged = await HUB.sync.update(FILE, merge, { items: local.map(strip), sources: LIB.allSourcesWithDeleted(), helper: LIB.helperRecord() }, 'Card Hub: library');
+      const merged = await HUB.sync.update(FILE, merge, { items: local.map(strip), sources: LIB.allSourcesWithDeleted(), helper: LIB.helperRecord() }, 'Cardex: library');
 
       // 1) apply what other devices changed
       for (const item of merged.items) {
@@ -97,7 +97,7 @@ window.LIB = window.LIB || {};
         if (budget <= 0) break;
         if (b.hasCover && !b.coverSynced) {
           const c = await LIB.getCover(b.id);
-          if (c) { await HUB.sync.writeBytes(coverPath(b.id), new Uint8Array(await c.arrayBuffer()), 'Card Hub: cover'); b.coverSynced = true; await LIB.putBook(b); budget--; }
+          if (c) { await HUB.sync.writeBytes(coverPath(b.id), new Uint8Array(await c.arrayBuffer()), 'Cardex: cover'); b.coverSynced = true; await LIB.putBook(b); budget--; }
           else if (b.hasCover) {
             const bytes = await HUB.sync.readBytes(coverPath(b.id));
             if (bytes) { await LIB.putCover(b.id, new Blob([bytes], { type: 'image/jpeg' })); b.coverSynced = true; await LIB.putBook(b); changedHere = true; budget--; }
@@ -110,9 +110,9 @@ window.LIB = window.LIB || {};
         if (LIB.isSeries && LIB.isSeries(b)) { await syncChapterCopies(b); continue; }
         if (b.inRepo && b.hasFile && !b.fileSynced && b.size <= LIB.REPO_MAX) {
           const f = await LIB.getFile(b.id);
-          if (f) { HUB.sync.status('library', 'syncing', 'uploading ' + b.title); await HUB.sync.writeBytes(bookPath(b), new Uint8Array(await f.arrayBuffer()), `Card Hub: book copy “${String(b.title).slice(0, 40)}”`); b.fileSynced = true; await LIB.putBook(b); }
+          if (f) { HUB.sync.status('library', 'syncing', 'uploading ' + b.title); await HUB.sync.writeBytes(bookPath(b), new Uint8Array(await f.arrayBuffer()), `Cardex: book copy “${String(b.title).slice(0, 40)}”`); b.fileSynced = true; await LIB.putBook(b); }
         }
-        if (!b.inRepo && b.fileSynced) { await HUB.sync.remove(bookPath(b), 'Card Hub: remove book copy'); b.fileSynced = false; await LIB.putBook(b); }
+        if (!b.inRepo && b.fileSynced) { await HUB.sync.remove(bookPath(b), 'Cardex: remove book copy'); b.fileSynced = false; await LIB.putBook(b); }
       }
       HUB.sync.status('library', 'ok', `${merged.items.filter(i => !i.deleted).length} books`);
       if (changedHere && LIB.onSynced) LIB.onSynced();
@@ -130,9 +130,9 @@ window.LIB = window.LIB || {};
     for (const c of sr.chapters || []) {
       if (c.inRepo && c.hasFile && !c.fileSynced && (c.size || 0) <= LIB.REPO_MAX) {
         const f = await LIB.getFile(c.id);
-        if (f) { HUB.sync.status('library', 'syncing', `uploading ${sr.title} · ${c.title}`); await HUB.sync.writeBytes(chapterPath(c), new Uint8Array(await f.arrayBuffer()), `Card Hub: chapter copy “${String(sr.title).slice(0, 30)} · ${c.title}”`); c.fileSynced = true; dirty = true; }
+        if (f) { HUB.sync.status('library', 'syncing', `uploading ${sr.title} · ${c.title}`); await HUB.sync.writeBytes(chapterPath(c), new Uint8Array(await f.arrayBuffer()), `Cardex: chapter copy “${String(sr.title).slice(0, 30)} · ${c.title}”`); c.fileSynced = true; dirty = true; }
       }
-      if (!c.inRepo && c.fileSynced) { await HUB.sync.remove(chapterPath(c), 'Card Hub: remove chapter copy'); c.fileSynced = false; dirty = true; }
+      if (!c.inRepo && c.fileSynced) { await HUB.sync.remove(chapterPath(c), 'Cardex: remove chapter copy'); c.fileSynced = false; dirty = true; }
     }
     for (const id of sr.removedChapters || []) {             // chapters removed on this device
       for (const ext of ['pdf', 'cbz', 'epub', 'txt']) { try { await HUB.sync.remove(`library/books/${id}.${ext}`); } catch { /* not there */ } }

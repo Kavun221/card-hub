@@ -12,7 +12,7 @@ window.SITE_CONFIG = Object.freeze({
   ownerName: 'Mr. Buell',
 
   // Name of the whole site (browser tab title and header)
-  siteName: 'Card Hub',
+  siteName: 'Cardex Studio',
 
   // Where the visitor counter is stored when the site runs on the server (server/server.js).
   // If the server isn't reachable (site opened by double-clicking index.html), the counter

@@ -41,7 +41,7 @@
 
   function slides(s) {
     const L = [];
-    L.push(['🎆', `Your ${s.y}`, 'in Card Hub', `${s.activeDays} active days · ${s.xp.toLocaleString()} XP`]);
+    L.push(['🎆', `Your ${s.y}`, 'in Cardex', `${s.activeDays} active days · ${s.xp.toLocaleString()} XP`]);
     if (s.hours) L.push(['⏱', `${s.hours.toFixed(1)} hours`, 'of studying', [s.bestMonth && `Best month: ${s.bestMonth[0]} (${s.bestMonth[1].toFixed(1)} h)`, s.topCat && `Most time on ${s.topCat[0]} – ${s.topCat[1].toFixed(1)} h`].filter(Boolean).join(' · ')]);
     if (s.focus || s.bestStreak) L.push(['🔥', `${s.bestStreak}-day streak`, 'your longest run', `${s.focus} focus sessions finished`]);
     if (s.quizRuns || s.mocks.length) L.push(['🧠', `${s.quizRuns} quiz runs`, `best score ${Math.round(s.bestQuiz)} %`, s.mocks.length ? `${s.mocks.length} mock exams · ${s.mocks.filter(m => m.passed).length} passed` : '']);
@@ -77,7 +77,7 @@
     gr.addColorStop(0, '#3b1f7a'); gr.addColorStop(.5, '#c2255c'); gr.addColorStop(1, '#f08c00'); g.fillStyle = gr; g.fillRect(0, 0, 1080, 1350);
     g.fillStyle = '#fff'; g.textAlign = 'center';
     g.font = '900 96px system-ui, sans-serif'; g.fillText(`My ${S.y}`, 540, 190);
-    g.font = '600 40px system-ui, sans-serif'; g.fillText('in Card Hub', 540, 250);
+    g.font = '600 40px system-ui, sans-serif'; g.fillText('in Cardex', 540, 250);
     const rows = [['⏱', `${S.hours.toFixed(1)} hours studied`], ['🔥', `${S.bestStreak}-day best streak`], ['🧠', `${S.quizRuns} quiz runs`], ['🎯', `${S.mocks.filter(m => m.passed).length} mock exams passed`], ['🏅', `${S.certs.length} certifications`], ['📚', `${S.books.length} books · ${Math.round(S.pages)} pages`], ['🐉', `${S.bossWins} bosses defeated`], ['⭐', `Level ${S.level} · ${S.xp.toLocaleString()} XP`]];
     g.textAlign = 'left'; g.font = '700 50px system-ui, sans-serif';
     rows.forEach(([i, t], k) => { g.fillText(`${i}  ${t}`, 150, 400 + k * 110); });

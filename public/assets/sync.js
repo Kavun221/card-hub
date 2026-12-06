@@ -110,7 +110,7 @@ window.HUB = window.HUB || {};
       if (!retryable) return res;
       if (limited) {
         const reset = Number(res.headers.get('x-ratelimit-reset')) * 1000, after = Number(res.headers.get('retry-after')) * 1000;
-        const until = after > 0 ? Date.now() + after : reset > Date.now() ? reset : Date.now() + 60000;
+        const until = after > 0 ? Date.now() + after : reset > Date.now() ? reset : Date.now() + 2000 * 2 ** attempt;   // no hint: 2 s, 4 s, 8 s …
         if (until - Date.now() > 30000 || attempt >= TRIES - 1) { HUB.store.set('syncCooldown', until); const e = offline(`GitHub's limit is reached – sync resumes at ${new Date(until).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`); e.cooldown = true; throw e; }
         await sleep(until - Date.now() + 250); continue;
       }
@@ -148,7 +148,7 @@ window.HUB = window.HUB || {};
     if (!repo.private) throw new Error(`“${s.repo}” is PUBLIC – anyone could read your data. Make it private (repository Settings → Danger Zone → Change visibility) or use another repository.`);
     // prove we can write: create/update a small marker file
     const old = await sync.read('card-hub-sync.json', s);
-    await sync.write('card-hub-sync.json', { app: 'Card Hub', note: 'Data for Card Hub sync. Do not make this repository public.', checked: new Date().toISOString() }, old.sha, 'Card Hub: sync check', s);
+    await sync.write('card-hub-sync.json', { app: 'Cardex', note: 'Data for Cardex sync. Do not make this repository public.', checked: new Date().toISOString() }, old.sha, 'Cardex: sync check', s);
     return repo;
   };
 
@@ -170,7 +170,7 @@ window.HUB = window.HUB || {};
   };
 
   sync.write = async (path, data, sha, message, s = sync.settings()) => {
-    const body = { message: message || 'Card Hub sync', content: toB64(JSON.stringify(data)) };
+    const body = { message: message || 'Cardex sync', content: toB64(JSON.stringify(data)) };
     if (sha) body.sha = sha;
     const res = await call(pathUrl(s, path), s, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     if (res.status === 409 || (res.status === 422 && !sha)) { const e = new Error('changed on another device'); e.conflict = true; throw e; }
@@ -212,7 +212,7 @@ window.HUB = window.HUB || {};
       const meta = await call(pathUrl(s, path), s);
       const sha = meta.ok ? (await meta.json()).sha : null;
       const res = await call(pathUrl(s, path), s, { method: 'PUT', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(Object.assign({ message: message || 'Card Hub sync', content: bytesToB64(bytes) }, sha ? { sha } : {})) });
+        body: JSON.stringify(Object.assign({ message: message || 'Cardex sync', content: bytesToB64(bytes) }, sha ? { sha } : {})) });
       if (res.ok) return;
       if (res.status !== 409) throw await httpError(res, 'Saving ' + path);
     }
@@ -224,7 +224,7 @@ window.HUB = window.HUB || {};
     if (meta.status === 404) return;
     if (!meta.ok) throw await httpError(meta, 'Reading ' + path);
     const { sha } = await meta.json();
-    const res = await call(pathUrl(s, path), s, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: message || 'Card Hub sync', sha }) });
+    const res = await call(pathUrl(s, path), s, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: message || 'Cardex sync', sha }) });
     if (!res.ok && res.status !== 404) throw await httpError(res, 'Deleting ' + path);
   };
 

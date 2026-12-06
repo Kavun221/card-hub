@@ -80,7 +80,7 @@
     root.append(lp);
     // taste
     const w = taste(), top = Object.entries(w.g).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 5), avoid = Object.entries(w.g).filter(([, v]) => v < 0).sort((a, b) => a[1] - b[1]).slice(0, 3);
-    if (top.length || avoid.length) { const tp = el('div', 'panel'); tp.append(el('h2', '', '🧠 What Card Hub learned about your taste')); if (top.length) tp.append(el('p', '', '♥ You like: ' + top.map(([g]) => genres[g] || g).join(', '))); if (avoid.length) tp.append(el('p', 'muted', '✕ Less for you: ' + avoid.map(([g]) => genres[g] || g).join(', '))); root.append(tp); }
+    if (top.length || avoid.length) { const tp = el('div', 'panel'); tp.append(el('h2', '', '🧠 What Cardex learned about your taste')); if (top.length) tp.append(el('p', '', '♥ You like: ' + top.map(([g]) => genres[g] || g).join(', '))); if (avoid.length) tp.append(el('p', 'muted', '✕ Less for you: ' + avoid.map(([g]) => genres[g] || g).join(', '))); root.append(tp); }
     root.append(el('p', 'small muted attr', 'Data and images: TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. Ratings: OMDb (Rotten Tomatoes, IMDb, Metacritic) if you add an OMDb key.'));
   }
   const save = () => HUB.store.set('mvFilters', f);
@@ -88,7 +88,7 @@
   function setup(first) {
     const d = $('#dlg'); d.textContent = ''; const k = MV.keys();
     d.append(el('h2', '', '🔑 Movie data keys'));
-    d.append(el('p', 'small muted', 'Card Hub gets films and series from TMDB, a big free film database. You need your own free key – it takes two minutes and is saved only on this device.'));
+    d.append(el('p', 'small muted', 'Cardex gets films and series from TMDB, a big free film database. You need your own free key – it takes two minutes and is saved only on this device.'));
     const ol = el('ol', 'small'); ['Make a free account on themoviedb.org.', 'Settings → API → “Create” → Developer, accept, fill in (personal use).', 'Copy the “API Key” (or the “API Read Access Token”) and paste it below.', 'Optional – Rotten Tomatoes / IMDb scores: get a free key at omdbapi.com/apikey.aspx and paste it too.'].forEach(t => ol.append(el('li', '', t))); d.append(ol);
     const f1 = el('input'); f1.type = 'password'; f1.autocomplete = 'off'; f1.placeholder = k.tmdb ? 'saved – paste a new one to replace' : 'TMDB API key or read access token'; const w1 = el('label', 'fld'); w1.append(el('span', '', 'TMDB key'), f1); d.append(w1);
     const f2 = el('input'); f2.type = 'password'; f2.autocomplete = 'off'; f2.placeholder = k.omdb ? 'saved – paste a new one to replace' : 'optional'; const w2 = el('label', 'fld'); w2.append(el('span', '', 'OMDb key (for Rotten Tomatoes scores)'), f2); d.append(w2);

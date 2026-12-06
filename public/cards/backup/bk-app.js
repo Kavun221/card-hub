@@ -1,14 +1,14 @@
 /*
  * ============================================================================
- *  bk-app.js – Backup: all Card Hub data of THIS device in one file (load last)
+ *  bk-app.js – Backup: all Cardex data of THIS device in one file (load last)
  * ============================================================================
- *  Card Hub keeps data in two places in the browser:
+ *  Cardex keeps data in two places in the browser:
  *    localStorage  small things: settings, Study Timer, Checklists, Notes, Habits … (keys "hub:…")
  *    IndexedDB     bigger things: Quiz Trainer quizzes ("quiz-trainer") and the
  *                  Library ("card-hub-library": book records, covers and the book files)
  *
  *  EXPORT  → card-hub-backup-YYYY-MM-DD.json
- *    { app: 'Card Hub backup', version: 1, created, device, withBooks,
+ *    { app: 'Cardex backup', version: 1, created, device, withBooks,
  *      local: { key: value },
  *      idb: { 'quiz-trainer': { kv: [[key, value]] },
  *             'card-hub-library': { books: [[key, value]], covers: [[key, dataURL]], files: [[key, dataURL]] } } }
@@ -87,7 +87,7 @@
   }
 
   async function exportData(withBooks, name) {
-    const data = { app: 'Card Hub backup', version: 1, created: new Date().toISOString(), device: navigator.userAgent.slice(0, 120), withBooks: !!withBooks, local: readLocal(), idb: await readIdb(withBooks) };
+    const data = { app: 'Cardex backup', version: 1, created: new Date().toISOString(), device: navigator.userAgent.slice(0, 120), withBooks: !!withBooks, local: readLocal(), idb: await readIdb(withBooks) };
     const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
     a.download = name || `card-hub-backup-${HUB.data.dayKey()}.json`;
@@ -142,8 +142,8 @@
 
   async function restore(file) {
     let data;
-    try { data = JSON.parse(await file.text()); } catch { HUB.toast('This is not a Card Hub backup file'); return; }
-    if (!data || data.app !== 'Card Hub backup' || typeof data.local !== 'object') { HUB.toast('This is not a Card Hub backup file'); return; }
+    try { data = JSON.parse(await file.text()); } catch { HUB.toast('This is not a Cardex backup file'); return; }
+    if (!data || !['Cardex backup', 'Card Hub backup'].includes(data.app) || typeof data.local !== 'object') { HUB.toast('This is not a Cardex backup file'); return; }
     const L = data.idb && data.idb['card-hub-library'] || {}, Q = data.idb && data.idb['quiz-trainer'] || {};
     const msg = `Restore the backup from ${new Date(data.created).toLocaleString()}?\n\n` +
       `• ${Object.keys(data.local).length} settings / card data\n• ${(Q.kv || []).filter(([k]) => String(k).startsWith('quiz:')).length} quizzes\n` +

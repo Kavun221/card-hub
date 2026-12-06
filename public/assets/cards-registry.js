@@ -422,7 +422,7 @@ window.HUB_CARDS = [
     name: "Reminders",
     icon: "🔔",
     tagline: "Notifications, even when closed",
-    description: "Reminders at set times – every day, on some weekdays or once – plus automatic ones for flashcards, exams, certifications, important dates, medicine times, expiring documents and warranties, car checks and subscription renewals. With your own free Cloudflare helper they reach your phone even when Card Hub is closed.",
+    description: "Reminders at set times – every day, on some weekdays or once – plus automatic ones for flashcards, exams, certifications, important dates, medicine times, expiring documents and warranties, car checks and subscription renewals. With your own free Cloudflare helper they reach your phone even when Cardex is closed.",
     howTo: [
       "Add reminders or pick an idea (study time, Daily puzzle, weekly report).",
       "⚙ Setup: make keys, put them in your Cloudflare helper, paste its address here.",
@@ -460,7 +460,7 @@ window.HUB_CARDS = [
     name: "Backup",
     icon: "💾",
     tagline: "All your data in one file",
-    description: "Save everything Card Hub keeps on this device – settings, quizzes, card data, book records, covers and optionally the book files – in one file, and restore it later. Your GitHub token is never included.",
+    description: "Save everything Cardex keeps on this device – settings, quizzes, card data, book records, covers and optionally the book files – in one file, and restore it later. Your GitHub token is never included.",
     howTo: [
       "⇩ Download backup (tick “Include the book files” for a full copy).",
       "Keep the file in iCloud Drive, OneDrive or on a USB stick.",
@@ -711,7 +711,7 @@ window.HUB_CARDS = [
     howTo: [
       "Tap the card to reveal today.",
       "Change your sign under the reading.",
-      "Made by Card Hub for fun – not real astrology."
+      "Made by Cardex for fun – not real astrology."
     ],
     status: 'ready',
     path: 'cards/fortune/index.html',
@@ -802,7 +802,7 @@ window.HUB_CARDS = [
     name: 'Speaking practice',
     icon: '🎙️',
     tagline: 'Talk in Norwegian or Tamil',
-    description: "Card Hub asks you a question out loud and suggests what you can say. You answer with your voice and get feedback on every word and an adaptive level. Also 🎭 role plays, 🔁 tricky words, 📖 read aloud, 🎧 Listening (hear a sentence, type it or pick it) and 🗣 Shadowing (repeat right after the voice). Norwegian, Tamil, German, French, Mandarin and Japanese.",
+    description: "Cardex asks you a question out loud and suggests what you can say. You answer with your voice and get feedback on every word and an adaptive level. Also 🎭 role plays, 🔁 tricky words, 📖 read aloud, 🎧 Listening (hear a sentence, type it or pick it) and 🗣 Shadowing (repeat right after the voice). Norwegian, Tamil, German, French, Mandarin and Japanese.",
     howTo: [
       "💬 Conversation: listen, pick an answer, tap 🎙️ and say it.",
       "🎧 Listening: hear a sentence and type what you heard – 5 right in a row levels you up.",
@@ -840,7 +840,7 @@ window.HUB_CARDS = [
     name: "Important dates",
     icon: '🎂',
     tagline: "Birthdays & days to remember",
-    description: "Birthdays, Mother’s Day, anniversaries … each with reminders days, weeks or hours before at the time you choose (e.g. 1 week and 3 days before at 13:00). Reminders come through the Reminders card – on the website and in the app, also when Card Hub is closed – or as alarms in your phone calendar.",
+    description: "Birthdays, Mother’s Day, anniversaries … each with reminders days, weeks or hours before at the time you choose (e.g. 1 week and 3 days before at 13:00). Reminders come through the Reminders card – on the website and in the app, also when Cardex is closed – or as alarms in your phone calendar.",
     howTo: [
       "+ Date or ⭐ Ready-made (Morsdag, Farsdag, 17. mai, Christmas …).",
       "Add reminders: “1 week before at 13:00”, “3 days before”, “2 hours before”.",
@@ -935,7 +935,7 @@ window.HUB_CARDS = [
     name: "Weekly reflection",
     icon: '🪞',
     tagline: "Look back, plan the next week",
-    description: "Once a week: rate the week, write what went well and what could be better, three things you are grateful for and up to five goals for next week. Card Hub adds your week’s numbers (study time, habits, workouts, sleep, mood). Next week you tick the goals off – the Coach reminds you of them.",
+    description: "Once a week: rate the week, write what went well and what could be better, three things you are grateful for and up to five goals for next week. Cardex adds your week’s numbers (study time, habits, workouts, sleep, mood). Next week you tick the goals off – the Coach reminds you of them.",
     howTo: [
       "Sunday or Monday: tap “Reflect on this week”.",
       "Set 1–5 goals for next week.",
@@ -1030,7 +1030,7 @@ window.HUB_CARDS = [
     name: "Voice pack",
     icon: '🎙',
     tagline: "Smoother read-aloud voices in every language",
-    description: "Choose how Card Hub reads text aloud: the smoothest voice on this device (picked automatically – Natural, Premium and Enhanced voices first), a voice you pick per language, or Microsoft Azure neural voices that sound almost human in Norwegian, Tamil, German, French, Japanese, Chinese and more. Used by Languages, Speaking practice, Stories, Travel, Writing pad and Interview trainer.",
+    description: "Choose how Cardex reads text aloud: the smoothest voice on this device (picked automatically – Natural, Premium and Enhanced voices first), a voice you pick per language, or Microsoft Azure neural voices that sound almost human in Norwegian, Tamil, German, French, Japanese, Chinese and more. Used by Languages, Speaking practice, Stories, Travel, Writing pad and Interview trainer.",
     howTo: [
       "▶ next to a language plays a test sentence with the voice in use.",
       "Tap a language to pick ✨ Auto, a device voice or ☁ Azure neural.",

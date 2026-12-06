@@ -88,23 +88,36 @@ window.HUB = window.HUB || {};
   HUB.cardUrl = card => HUB.root() + card.path;
 
   /**
-   * HUB.cardShell('card-id') – call this at the top of every card page.
-   * Adds the slim top bar with "◀ All cards", the card's name and the ☀/🌙 theme button,
-   * and sets the tab title.
+   * HUB.cardShell('card-id') – call this at the top of every extension page.
+   * Adds the Cardex top bar:  [logo] Cardex › 🌍 World › 🧩 Extension name      [☀ / 🌙]
+   *   – the logo + "Cardex" is the way home (index.html#cards); the world crumb opens the main
+   *     page on that world (worlds come from assets/worlds.js when the page loads it)
+   *   – a thin gradient line in the world's colours under the bar
+   * and sets the tab title "<Extension> · Cardex Studio".
    */
   HUB.cardShell = id => {
     const card = HUB.card(id) || { name: id, icon: '' };
     const cfg = window.SITE_CONFIG || {};
-    document.title = `${card.name} · ${cfg.siteName || 'Card Hub'}`;
+    document.title = `${card.name} · ${cfg.siteName || 'Cardex Studio'}`;
     const bar = HUB.el('nav', 'hub-bar');
-    const back = HUB.el('a', 'hub-back', '◀ All cards');
+    bar.setAttribute('aria-label', 'Cardex');
+    const back = HUB.el('a', 'hub-back');
     back.href = HUB.root() + 'index.html#cards';
-    const title = HUB.el('span', 'hub-bar-title', `${card.icon || ''} ${card.name}`.trim());
-    bar.append(back, title);
-    // light / dark switch (assets/theme.js keeps the choice; all cards share it)
+    back.title = 'Back to Cardex Studio';
+    const logo = HUB.el('img', 'hub-logo'); logo.src = HUB.root() + 'assets/logo.svg'; logo.alt = ''; logo.width = 28; logo.height = 28;
+    back.append(logo, HUB.el('span', 'hub-back-text', 'Cardex'));
+    const crumbs = HUB.el('span', 'hub-bar-title');
+    const world = HUB.WORLDS && HUB.worldOf ? HUB.WORLDS.find(w => w.id === HUB.worldOf(card)) : null;
+    if (world) {
+      crumbs.append(HUB.el('span', 'hub-crumb-sep', '›'), HUB.el('span', 'hub-crumb-world', `${world.icon} ${world.title}`));
+      bar.style.setProperty('--w1', world.c1); bar.style.setProperty('--w2', world.c2);
+    }
+    crumbs.append(HUB.el('span', 'hub-crumb-sep', '›'), HUB.el('b', 'hub-crumb-card', `${card.icon || ''} ${card.name}`.trim()));
+    bar.append(back, crumbs);
+    // light / dark switch (assets/theme.js keeps the choice; all extensions share it)
     if (window.HUB_THEME) {
       const tb = HUB.el('button', 'hub-theme'); tb.type = 'button';
-      const label = () => { const light = HUB_THEME.get() === 'light'; tb.textContent = light ? '🌙 Dark' : '☀️ Light'; tb.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode'); };
+      const label = () => { const light = HUB_THEME.get() === 'light'; tb.textContent = light ? '🌙' : '☀️'; tb.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode'); tb.title = tb.getAttribute('aria-label'); };
       tb.onclick = HUB_THEME.toggle; label();
       document.addEventListener('hub:theme', label);
       bar.append(tb);
@@ -123,7 +136,7 @@ window.HUB = window.HUB || {};
    */
   HUB.backHelpers = href => {
     const fab = HUB.el('a', 'hub-home', '⌂');
-    fab.href = href; fab.title = 'All cards'; fab.setAttribute('aria-label', 'Back to all cards');
+    fab.href = href; fab.title = 'Cardex Studio'; fab.setAttribute('aria-label', 'Back to Cardex Studio');
     document.body.append(fab);
     let x0 = null, y0 = 0;
     document.addEventListener('touchstart', e => { const t = e.touches[0]; x0 = t.clientX <= 22 ? t.clientX : null; y0 = t.clientY; }, { passive: true });

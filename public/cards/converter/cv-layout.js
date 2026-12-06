@@ -52,8 +52,8 @@ window.CV = window.CV || {};
     const { PDFDocument, StandardFonts, rgb, PageSizes } = PDFLib;
     const doc = await PDFDocument.create();
     doc.setTitle(opts.title || 'Document');
-    doc.setProducer('Card Hub Converter (pdf-lib)');
-    doc.setCreator('Card Hub Converter');
+    doc.setProducer('Cardex Converter (pdf-lib)');
+    doc.setCreator('Cardex Converter');
     const fonts = {
       r: await doc.embedFont(StandardFonts.Helvetica),
       b: await doc.embedFont(StandardFonts.HelveticaBold),

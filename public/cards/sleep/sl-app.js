@@ -76,7 +76,7 @@
     root.append(cp);
     const ins = insights(list.filter(x => x.id >= days[0] || range < 30 && x.id >= lastDays(60)[0]));
     const ip = el('div', 'panel'); ip.append(el('h2', '', '💡 What your data says'));
-    if (ins.length) ins.forEach(t => ip.append(el('p', '', t))); else ip.append(el('p', 'muted', 'Check in for about a week and Card Hub will spot patterns between sleep, mood and your days.'));
+    if (ins.length) ins.forEach(t => ip.append(el('p', '', t))); else ip.append(el('p', 'muted', 'Check in for about a week and Cardex will spot patterns between sleep, mood and your days.'));
     root.append(ip);
     // history
     const hp = el('details', 'panel'); hp.append(el('summary', '', `📜 All check-ins (${list.length})`));

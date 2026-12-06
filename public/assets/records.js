@@ -59,8 +59,8 @@
         if (busy) { again = true; return; }
         busy = true; clearTimeout(timer); timer = null; HUB.sync.status(name, 'syncing');
         try {
-          const merge = (remote, local) => ({ app: 'Card Hub · ' + name, records: HUB.sync.mergeById(remote && remote.records, local.records).filter(r => !(r.deleted && Date.now() - (r.updated || 0) > KEEP)) });
-          const merged = await HUB.sync.update(file, merge, { records: data }, 'Card Hub: ' + name);
+          const merge = (remote, local) => ({ app: 'Cardex · ' + name, records: HUB.sync.mergeById(remote && remote.records, local.records).filter(r => !(r.deleted && Date.now() - (r.updated || 0) > KEEP)) });
+          const merged = await HUB.sync.update(file, merge, { records: data }, 'Cardex: ' + name);
           const next = HUB.sync.mergeById(merged.records, data);      // keep changes made while syncing
           const changed = JSON.stringify(next) !== JSON.stringify(data);
           data = next; HUB.store.set(KEY, data);

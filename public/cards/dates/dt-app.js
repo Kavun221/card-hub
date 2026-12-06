@@ -8,7 +8,7 @@
  *  "2 hours before" (for dates with a time).
  *  How you get them – on the website AND in the iPhone app:
  *    🔔 Reminders card: the next reminders are added to its list (RM.list in rm-client.js) and
- *       sent by your reminder helper even when Card Hub is closed (or shown while it is open).
+ *       sent by your reminder helper even when Cardex is closed (or shown while it is open).
  *    📅 Phone calendar: "Add to phone calendar" makes an .ics file with a yearly event and an
  *       alarm for every reminder – iPhone/Outlook/Google then remind you by themselves.
  * ============================================================================
@@ -35,7 +35,7 @@
     root.append(top);
     const dev = window.RM ? RM.device() : { on: false };
     const info = el('p', 'small muted');
-    info.append(document.createTextNode(dev.on ? '🔔 Reminders are on for this device – they arrive even when Card Hub is closed. ' : '🔔 For notifications when Card Hub is closed, turn on reminders in the '));
+    info.append(document.createTextNode(dev.on ? '🔔 Reminders are on for this device – they arrive even when Cardex is closed. ' : '🔔 For notifications when Cardex is closed, turn on reminders in the '));
     if (!dev.on) { const a = el('a', '', 'Reminders card'); a.href = '../reminders/'; info.append(a, document.createTextNode(' – or use “Add to phone calendar” (your phone then reminds you).')); }
     root.append(info);
     if (!all.length) { const e = el('div', 'empty'); e.append(el('div', 'big', '🎂'), el('p', '', 'Birthdays, Mother’s Day, anniversaries … add a date and choose when to be reminded – for example 1 week and 3 days before at 13:00.')); root.append(e); return; }

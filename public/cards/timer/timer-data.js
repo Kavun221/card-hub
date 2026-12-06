@@ -147,7 +147,7 @@ window.TM = window.TM || {};
     busy = true;
     HUB.sync.status('timer', 'syncing');
     try {
-      const merged = await HUB.sync.update(FILE, TM.merge, TM.data, 'Card Hub: study timer');
+      const merged = await HUB.sync.update(FILE, TM.merge, TM.data, 'Cardex: study timer');
       // changes made on this device while we were syncing are merged in too
       TM.data = TM.merge(merged, TM.data);
       HUB.store.set(KEY, TM.data);

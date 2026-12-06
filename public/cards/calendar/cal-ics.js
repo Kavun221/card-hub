@@ -43,7 +43,7 @@ window.CAL = window.CAL || {};
 
   CAL.ics = items => {
     const now = stamp(new Date());
-    const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Card Hub//Calendar//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Card Hub'];
+    const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Cardex//Calendar//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Cardex'];
     items.forEach(it => {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(it.date || '')) return;
       L.push('BEGIN:VEVENT', 'UID:' + esc(it.uid || (Math.random().toString(36).slice(2) + '@card-hub')), 'DTSTAMP:' + now, 'SUMMARY:' + esc(it.title));

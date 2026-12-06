@@ -1,18 +1,18 @@
 /*
  * ============================================================================
- *  Card Hub – Reminder helper (a Cloudflare Worker, free plan)
+ *  Cardex – Reminder helper (a Cloudflare Worker, free plan)
  * ============================================================================
  *  Why: a web page can only show notifications while it is open. To get a reminder
- *  on your iPhone when Card Hub is CLOSED, a server must send a "Web Push" message at
+ *  on your iPhone when Cardex is CLOSED, a server must send a "Web Push" message at
  *  the right time. This small worker is that server.
  *
  *  How it works
  *    1. The Reminders card asks the browser/iPhone for a push subscription (an address
- *       at Apple/Google/Mozilla that can wake up Card Hub) and sends it, with your
+ *       at Apple/Google/Mozilla that can wake up Cardex) and sends it, with your
  *       reminder list, to   POST /save   (header X-Helper-Key: <your key>).
  *    2. Cloudflare runs this worker every 5 minutes (a "Cron Trigger"). It checks every
  *       reminder in the device's own time zone and sends a push when one is due.
- *    3. Your phone shows the notification – even if Card Hub is closed.
+ *    3. Your phone shows the notification – even if Cardex is closed.
  *
  *  Routes (all need the right X-Helper-Key, and come only from ALLOWED_ORIGINS)
  *    GET  /key              → { publicKey }   the public VAPID key (for the subscription)
@@ -122,7 +122,7 @@ export default {
     if (path.endsWith('/test')) {
       const d = await getDevice(env, id);
       if (!d) return json(404, { error: 'This device is not saved yet' });
-      const res = await sendPush(env, d.sub, { title: '🔔 Card Hub', body: 'Reminders work! You will get them even when Card Hub is closed.', url: './cards/reminders/', tag: 'test' });
+      const res = await sendPush(env, d.sub, { title: '🔔 Cardex', body: 'Reminders work! You will get them even when Cardex is closed.', url: './cards/reminders/', tag: 'test' });
       return json(res.ok ? 200 : 502, { ok: res.ok, status: res.status });
     }
     return json(404, { error: 'Unknown route' });
@@ -156,7 +156,7 @@ function cleanReminder(r, lastKeys) {
   const time = /^\d{2}:\d{2}$/.test(r.time || '') ? r.time : '18:00';
   return {
     id: String(r.id), kind, time,
-    title: String(r.title || 'Card Hub').slice(0, 80), body: String(r.body || '').slice(0, 200),
+    title: String(r.title || 'Cardex').slice(0, 80), body: String(r.body || '').slice(0, 200),
     days: Array.isArray(r.days) ? r.days.map(Number).filter(n => n >= 0 && n <= 6).slice(0, 7) : [],
     date: /^\d{4}-\d{2}-\d{2}$/.test(r.date || '') ? r.date : '',
     url: /^\.\/[a-z0-9\/_-]*$/i.test(r.url || '') ? r.url : './',

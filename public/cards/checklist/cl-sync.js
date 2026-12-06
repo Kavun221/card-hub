@@ -23,7 +23,7 @@ window.CL = window.CL || {};
     const now = Date.now();
     const records = HUB.sync.mergeById(remote && remote.records, local.records)
       .filter(r => !(r.deleted && now - (r.updated || 0) > KEEP_TOMBSTONES));
-    return { app: 'Card Hub · Checklists', records };
+    return { app: 'Cardex · Checklists', records };
   };
 
   CL.syncSoon = () => { if (!HUB.sync.isOn()) return; clearTimeout(timer); timer = setTimeout(CL.syncNow, 2500); };
@@ -35,7 +35,7 @@ window.CL = window.CL || {};
     HUB.sync.status('checklist', 'syncing');
     try {
       const before = JSON.stringify(CL.all());
-      const merged = await HUB.sync.update(FILE, merge, { records: CL.all() }, 'Card Hub: checklists');
+      const merged = await HUB.sync.update(FILE, merge, { records: CL.all() }, 'Cardex: checklists');
       // keep changes made while the request was on its way
       const now = HUB.sync.mergeById(merged.records, CL.all());
       if (JSON.stringify(now) !== before) { CL.replaceAll(now); if (CL.onSynced) CL.onSynced(); }

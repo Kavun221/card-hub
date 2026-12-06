@@ -1,7 +1,7 @@
 /*
  * fo-app.js – Daily fortune (load last)
  *   Flip today's card: a motivational line + a just-for-fun reading for your sign (default ♊ Gemini)
- *   for TODAY and for THIS MONTH. Card Hub makes the reading itself from fo-data.js with a random
+ *   for TODAY and for THIS MONTH. Cardex makes the reading itself from fo-data.js with a random
  *   generator seeded by the date and the sign – the same on all devices, new every day/month.
  *   It is entertainment, not real astrology, and nothing is fetched from the internet.
  *   Settings: hub:fortuneSign (this device).
@@ -47,7 +47,7 @@
     p.append(meters, el('div', 'lucky', `Lucky colour: ${R.lucky.color} · number: ${R.lucky.number} · word: ${R.lucky.word}`));
     root.append(p);
     const mp = el('div', 'panel'); mp.append(el('h2', '', `${S[1]} ${S[2]} – this month`)); R.month.forEach(t => mp.append(el('p', '', t))); root.append(mp);
-    root.append(el('p', 'muted small center', 'Just for fun: Card Hub writes these readings itself – it is not real astrology. The motivational line is the same for everyone today.'));
+    root.append(el('p', 'muted small center', 'Just for fun: Cardex writes these readings itself – it is not real astrology. The motivational line is the same for everyone today.'));
   }
   draw();
   window.FORTUNE = { reading };
