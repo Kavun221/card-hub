@@ -105,10 +105,10 @@
     const units = [];
     (c.levels || []).slice(0, 2).forEach(l => (l.units || []).forEach(u => { if (u.kind !== 'grammar' && u.kind !== 'script' && u.id !== 'alphabet' && PHRASE_UNITS.some(k => u.id.startsWith(k))) units.push(u); }));
     if (!units.length) (c.levels || [])[0].units.filter(u => u.kind !== 'grammar' && u.kind !== 'script').slice(1, 5).forEach(u => units.push(u));
-    const voice = () => (speechSynthesis.getVoices() || []).find(v => v.lang && v.lang.toLowerCase().startsWith((c.tts || '').toLowerCase().slice(0, 2)));
+    // read-aloud: the Voice pack (assets/voice.js)
     units.forEach(u => {
       const d = el('details', 'punit'); d.append(el('summary', '', `${u.icon || '💬'} ${u.title}`));
-      (u.items || []).forEach(it => { const r = el('div', 'phr'); const s = btn('🔊', 'sm ghost', () => { try { const x = new SpeechSynthesisUtterance(it[0]); x.lang = c.tts; const v = voice(); if (v) x.voice = v; x.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(x); } catch { HUB.toast('Read-aloud is not available here'); } }, 'Read aloud'); const m = el('span', 'grow'); m.append(el('b', '', it[0]), el('span', 'small muted', it[1])); r.append(s, m); d.append(r); });
+      (u.items || []).forEach(it => { const r = el('div', 'phr'); const s = btn('🔊', 'sm ghost', () => { HUB.voice.speak(it[0], c.tts, { rate: 0.9 })}, 'Read aloud'); const m = el('span', 'grow'); m.append(el('b', '', it[0]), el('span', 'small muted', it[1])); r.append(s, m); d.append(r); });
       p.append(d);
     });
     p.append(el('p', 'small muted', `From the ${c.name} course in the Languages card.`));

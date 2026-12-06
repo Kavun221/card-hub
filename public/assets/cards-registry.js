@@ -1025,4 +1025,23 @@ window.HUB_CARDS = [
     accent: '#9c36b5',
     files: ['cards/stories/index.html', 'st-data.js', 'st-app.js', 'stories.css']
   },
+  {
+    id: 'voice',
+    name: "Voice pack",
+    icon: '🎙',
+    tagline: "Smoother read-aloud voices in every language",
+    description: "Choose how Card Hub reads text aloud: the smoothest voice on this device (picked automatically – Natural, Premium and Enhanced voices first), a voice you pick per language, or Microsoft Azure neural voices that sound almost human in Norwegian, Tamil, German, French, Japanese, Chinese and more. Used by Languages, Speaking practice, Stories, Travel, Writing pad and Interview trainer.",
+    howTo: [
+      "▶ next to a language plays a test sentence with the voice in use.",
+      "Tap a language to pick ✨ Auto, a device voice or ☁ Azure neural.",
+      "💡 shows how to download better free voices on iPhone, Mac, Windows and Android."
+    ],
+    status: 'ready',
+    path: 'cards/voice/index.html',
+    category: 'Tools',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#845ef7',
+    files: ['cards/voice/index.html', 'vp-app.js', 'voice.css', 'assets/voice.js']
+  },
 ];

@@ -21,11 +21,9 @@
   const root = $('#st');
   let lang = HUB.store.get('stLang', 'no'), story = null, rate = HUB.store.get('stRate', 0.85);
   const btn = (t, cls, fn, title) => { const b = el('button', 'btn ' + (cls || ''), t); b.type = 'button'; b.onclick = fn; if (title) { b.title = title; b.setAttribute('aria-label', title); } return b; };
-  const voiceFor = tts => (window.speechSynthesis ? speechSynthesis.getVoices() : []).find(v => (v.lang || '').toLowerCase().replace('_', '-').startsWith(tts.toLowerCase().slice(0, 2)));
-  function speak(text, tts, onend) {
-    try { const u = new SpeechSynthesisUtterance(text); u.lang = tts; u.rate = rate; const v = voiceFor(tts); if (v) u.voice = v; if (onend) { u.onend = onend; u.onerror = onend; } speechSynthesis.speak(u); return true; } catch { HUB.toast('Read-aloud is not available here'); return false; }
-  }
-  const stop = () => { try { speechSynthesis.cancel(); } catch { /* not supported */ } };
+  // the Voice pack (assets/voice.js) picks the smoothest voice; onend chains the next sentence
+  function speak(text, tts, onend) { HUB.voice.speak(text, tts, { rate, onend: onend ? () => onend() : null }); return true; }
+  const stop = () => HUB.voice.stop();
 
   function library() {
     stop(); story = null; root.textContent = '';
@@ -98,7 +96,6 @@
 
   $('#syncSlot').append(store.badge());
   store.onChange(() => { if (!story) library(); });
-  if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => {};
   library(); store.syncNow();
   window.ST = { open: id => open(ST_STORIES.find(s => s.id === id)) };
 })();

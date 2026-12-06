@@ -107,7 +107,7 @@
       if (SK.canListen()) {
         if (busy) { SK.stop(); return; }
         busy = true; mic.classList.add('live'); lab.textContent = 'Listening… speak now';
-        if (window.speechSynthesis) speechSynthesis.cancel();
+        HUB.voice.stop();
         try { const heard = await SK.listen(C()); done({ heard, target: getTarget() }); }
         catch (e) { HUB.toast(e.message); }
         busy = false; mic.classList.remove('live'); lab.textContent = 'Tap and speak';
@@ -258,7 +258,6 @@
   $('#syncSlot').append(SK.store.badge());
   SK.store.onChange(() => {});
   SK.store.syncNow();
-  if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => {};
   draw();
   window.SKAPP = { draw, feedback: (res, p) => { const out = $('#skOut') || root; feedback(out, res, p || prompt); }, prompt: () => prompt, target: () => (prompt ? textOf(prompt.say[target]) : '') };
 })();
