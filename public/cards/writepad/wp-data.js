@@ -31,3 +31,20 @@ window.WP_SETS = [
     ['த', 'ta', 'consonant'], ['ந', 'na', 'consonant'], ['ப', 'pa', 'consonant'], ['ம', 'ma', 'consonant'], ['ய', 'ya', 'consonant'], ['ர', 'ra', 'consonant'],
     ['ல', 'la', 'consonant'], ['வ', 'va', 'consonant'], ['ழ', 'ḻa (zha)', 'consonant'], ['ள', 'ḷa', 'consonant'], ['ற', 'ṟa', 'consonant'], ['ன', 'ṉa', 'consonant']] }
 ];
+
+/* 🧩 Kanji builder: kanji made of parts (radicals / components) – [kanji, [parts], meaning, reading] */
+window.WP_BUILD = [
+  ['明', ['日', '月'], 'bright', 'mei / aka(rui)'], ['休', ['亻', '木'], 'rest (a person by a tree)', 'kyū / yasu(mu)'], ['林', ['木', '木'], 'grove', 'rin / hayashi'],
+  ['森', ['木', '木', '木'], 'forest', 'shin / mori'], ['好', ['女', '子'], 'like, fond of', 'kō / su(ki)'], ['男', ['田', '力'], 'man (power in the field)', 'dan / otoko'],
+  ['字', ['宀', '子'], 'character, letter', 'ji'], ['安', ['宀', '女'], 'safe, cheap', 'an / yasu(i)'], ['時', ['日', '寺'], 'time', 'ji / toki'],
+  ['話', ['言', '舌'], 'talk', 'wa / hana(su)'], ['語', ['言', '吾'], 'language, word', 'go'], ['体', ['亻', '本'], 'body', 'tai / karada'],
+  ['花', ['艹', '化'], 'flower', 'ka / hana'], ['草', ['艹', '早'], 'grass', 'sō / kusa'], ['岩', ['山', '石'], 'rock', 'gan / iwa'],
+  ['畑', ['火', '田'], 'field (farm)', 'hatake'], ['炎', ['火', '火'], 'flame', 'en / honoo'], ['鳴', ['口', '鳥'], 'cry (of a bird)', 'mei / na(ku)'],
+  ['間', ['門', '日'], 'interval, between', 'kan / aida'], ['聞', ['門', '耳'], 'hear, ask', 'bun / ki(ku)'], ['姉', ['女', '市'], 'older sister', 'shi / ane'],
+  ['妹', ['女', '未'], 'younger sister', 'mai / imōto'], ['校', ['木', '交'], 'school', 'kō'], ['村', ['木', '寸'], 'village', 'son / mura'],
+  ['町', ['田', '丁'], 'town', 'chō / machi'], ['海', ['氵', '毎'], 'sea', 'kai / umi'], ['池', ['氵', '也'], 'pond', 'chi / ike'],
+  ['晴', ['日', '青'], 'clear weather', 'sei / ha(reru)'], ['信', ['亻', '言'], 'trust', 'shin'], ['位', ['亻', '立'], 'rank, position', 'i / kurai'],
+  ['思', ['田', '心'], 'think', 'shi / omo(u)'], ['回', ['口', '口'], 'turn, times', 'kai / mawa(su)'], ['昌', ['日', '日'], 'prosperous', 'shō'],
+  ['品', ['口', '口', '口'], 'goods, quality', 'hin / shina'], ['相', ['木', '目'], 'mutual', 'sō / ai'], ['看', ['手', '目'], 'watch over', 'kan']
+];
+window.WP_PARTS = ['日', '月', '亻', '木', '女', '子', '田', '力', '宀', '寺', '言', '舌', '吾', '本', '艹', '化', '早', '山', '石', '火', '口', '鳥', '門', '耳', '市', '未', '交', '寸', '丁', '氵', '毎', '也', '青', '立', '心', '目', '手', '水', '金', '土', '糸', '貝'];

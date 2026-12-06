@@ -21,12 +21,12 @@
  */
 'use strict';
 
-const VERSION = 'card-hub-v21';
+const VERSION = 'card-hub-v22';
 
 // Files saved on install so the app works offline right away (paths relative to this file)
 const CORE = [
   './', 'index.html', 'manifest.webmanifest',
-  'assets/common.css', 'assets/main.css', 'assets/common.js', 'assets/main.js', 'assets/main-worlds.js', 'assets/voice.js', 'cards/voice/index.html', 'cards/voice/vp-app.js', 'cards/voice/voice.css', 'assets/site-config.js',
+  'assets/common.css', 'assets/main.css', 'assets/common.js', 'assets/main.js', 'assets/main-worlds.js', 'assets/worlds.js', 'assets/main-select.js', 'cards/stories/st-culture.js', 'cards/typing/index.html', 'cards/typing/ty-data.js', 'cards/typing/ty-app.js', 'cards/typing/typing.css', 'cards/diary/index.html', 'cards/diary/dy-app.js', 'cards/diary/diary.css', 'cards/conceptmap/index.html', 'cards/conceptmap/cm-app.js', 'cards/conceptmap/conceptmap.css',  'assets/voice.js', 'cards/voice/index.html', 'cards/voice/vp-app.js', 'cards/voice/voice.css', 'assets/site-config.js',
   'assets/cards-registry.js', 'assets/visitor-counter.js', 'assets/sync.js', 'assets/theme.js', 'assets/favicon.svg',
   'assets/icons/apple-touch-icon.png', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png',
   'cards/quiz-trainer/index.html', 'cards/quiz-trainer/quiz-trainer.css', 'cards/quiz-trainer/qt-storage.js',

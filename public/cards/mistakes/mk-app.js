@@ -3,6 +3,7 @@
  *   Collects wrong answers from:
  *     • Quiz Trainer attempts (each attempt keeps the ids of the wrong questions)
  *     • Mock exam, Boss battles and Speed round (they call MK.add)
+ *     • Flashcards you pressed “Again” on (MK.addFlash – front/back are kept in the record)
  *   Shows them grouped by quiz and category with the question, the right answer and the
  *   explanation. Per mistake: your own note ("why did I get it wrong?") and ✓ Understood.
  *   "Practise as flashcards" turns the open mistakes into a Flashcards deck "Mistakes".
@@ -31,7 +32,7 @@
     }
     MK.store.all().forEach(r => { add(r.quiz, r.qid, 0, null, r.last); const m = map.get(r.id); m.count = Math.max(m.count, 0) + (r.count || 0); r.from.forEach(f => { if (!m.from.includes(f)) m.from.push(f); }); m.note = r.note || ''; m.understood = !!r.understood && (r.last || 0) >= (m.last || 0) - 1; m.rec = r; });
     const out = [];
-    map.forEach(m => { const quiz = full[m.quiz]; const qq = quiz && quiz.questions.find(x => x.id === m.qid); if (qq) out.push(Object.assign(m, { quizTitle: quiz.title, question: qq })); });
+    map.forEach(m => { if (m.quiz === 'flashcards') { if (m.rec && m.rec.q) out.push(Object.assign(m, { quizTitle: '🗂️ Flashcards', question: { question: m.rec.q, answerText: m.rec.a, category: m.rec.deck || 'Deck' } })); return; } const quiz = full[m.quiz]; const qq = quiz && quiz.questions.find(x => x.id === m.qid); if (qq) out.push(Object.assign(m, { quizTitle: quiz.title, question: qq })); });
     return { list: out, full };
   }
 
@@ -53,7 +54,7 @@
     bar.append(s, chips); root.append(bar);
     root.append(btn('🗂️ Practise open mistakes as flashcards', 'primary', async () => {
       let added = 0; const byQ = {};
-      open.forEach(m => { (byQ[m.quiz] = byQ[m.quiz] || []).push(m.qid); });
+      open.filter(m => m.quiz !== 'flashcards').forEach(m => { (byQ[m.quiz] = byQ[m.quiz] || []).push(m.qid); });   // flashcard mistakes already are cards
       Object.entries(byQ).forEach(([qz, ids]) => { if (full[qz]) added += FL.importQuiz(full[qz], ids, 'Mistakes'); });
       HUB.toast(added ? `${added} flashcards added (deck “Mistakes”)` : 'They are already flashcards');
     }));
@@ -65,7 +66,7 @@
     const box = $('#mklist'); box.textContent = '';
     const items = list.filter(m => (show === 'all' || (show === 'open' ? !m.understood : m.understood)) && (!q || `${m.question.question} ${m.note || ''} ${m.quizTitle}`.toLowerCase().includes(q)))
       .sort((a, b) => b.count - a.count || b.last - a.last);
-    if (!items.length) { box.append(el('div', 'empty', show === 'open' ? '🎉 No open mistakes. Wrong answers from quizzes, mock exams, bosses and speed rounds appear here.' : 'Nothing here.')); return; }
+    if (!items.length) { box.append(el('div', 'empty', show === 'open' ? '🎉 No open mistakes. Wrong answers from quizzes, mock exams, bosses, speed rounds and flashcards (“Again”) appear here.' : 'Nothing here.')); return; }
     const groups = {};
     items.forEach(m => { const g = `${m.quizTitle} · ${m.question.category || 'General'}`; (groups[g] = groups[g] || []).push(m); });
     Object.entries(groups).forEach(([g, ms]) => {
@@ -73,7 +74,7 @@
       ms.forEach(m => {
         const qq = m.question, c = el('div', 'mcard' + (m.understood ? ' ok' : ''));
         c.append(el('div', 'mq', qq.question));
-        const right = qq.type === 'match' ? (qq.pairs || []).map(p => `${p.text} → ${p.answer}`) : (qq.answer || []).map(k => { const o = (qq.options || []).find(x => x.key === k); return o ? o.text : k; });
+        const right = qq.answerText != null ? [qq.answerText] : qq.type === 'match' ? (qq.pairs || []).map(p => `${p.text} → ${p.answer}`) : (qq.answer || []).map(k => { const o = (qq.options || []).find(x => x.key === k); return o ? o.text : k; });
         right.forEach(t => c.append(el('div', 'ra', '✓ ' + t)));
         if (qq.explanation) c.append(el('div', 'small muted expl', '💡 ' + qq.explanation));
         c.append(el('div', 'small muted', `Wrong ${m.count}× · from ${m.from.join(', ')}${m.last ? ' · last ' + new Date(m.last).toLocaleDateString() : ''}`));

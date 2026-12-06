@@ -11,6 +11,9 @@
  *    coverage  = how much of the character you covered (target pixels near your ink)
  *    precision = how much of your ink is on the character (your pixels near the target)
  *    score     = 100 × coverage × precision, a bit forgiving. ≥ 70 = ✓ good, ≥ 85 = ⭐.
+ *  🧩 Kanji builder (build()): see a meaning and reading, then tap the right PARTS (radicals) to put
+ *    the kanji together – 明 = 日 + 月, 休 = 亻 + 木 … (WP_BUILD in wp-data.js). Best streak is kept
+ *    as progress id 'build:streak'.
  *  Progress (synced: writepad/progress.json): { id: '<set>:<char>', best, tries, last }
  *  The card works with mouse, finger or Apple Pencil (pointer events, pressure ignored).
  * ============================================================================
@@ -36,6 +39,10 @@
       const b = el('div', 'bar'); const f = el('div'); f.style.width = good / s.items.length * 100 + '%'; b.append(f); m.append(b);
       c.append(big, m); root.append(c);
     });
+    const bp = store.get('build:streak'), bc = el('button', 'setcard'); bc.type = 'button'; bc.onclick = build;
+    const bs = el('span', 'setchar', '明'); bs.style.fontFamily = WP_SETS[2].font;
+    const bm = el('span', 'grow'); bm.append(el('b', '', '🧩 Kanji builder'), el('span', 'small muted', `Put kanji together from their parts · best streak ${bp ? bp.best : 0}`));
+    bc.append(bs, bm); root.append(bc);
     root.append(el('p', 'small muted', 'Tip: on iPhone/iPad the system fonts for Japanese and Tamil are built in. Write big, using the whole box.'));
   }
 
@@ -101,6 +108,48 @@
     g.fillText(ch, n / 2, n / 2 + n * 0.02);
     if (fat) { g.lineWidth = fat; g.lineJoin = 'round'; g.strokeStyle = g.fillStyle; g.strokeText(ch, n / 2, n / 2 + n * 0.02); }
   }
+  /* ------------------------------ 🧩 kanji builder ------------------------------ */
+  function build() {
+    root.textContent = ''; set = WP_SETS[2];
+    let streak = 0;
+    const font = WP_SETS[2].font;
+    const top = el('div', 'row'); top.append(btn('‹ Sets', 'sm', home), el('b', 'grow', '🧩 Kanji builder')); root.append(top);
+    const area = el('div'); root.append(area);
+    next();
+    function next() {
+      area.textContent = '';
+      const [k, parts, meaning, reading] = WP_BUILD[Math.floor(Math.random() * WP_BUILD.length)];
+      const extra = WP_PARTS.filter(p => !parts.includes(p)).sort(() => Math.random() - 0.5).slice(0, Math.max(3, 7 - new Set(parts).size));
+      const pool = [...new Set(parts)].concat(extra).sort(() => Math.random() - 0.5);
+      const need = {}; parts.forEach(p => { need[p] = (need[p] || 0) + 1; });
+      const picked = [];
+      area.append(el('div', 'small muted center', `Streak ${streak}`), el('div', 'bmean', meaning), el('div', 'reading center', reading));
+      const slots = el('div', 'bslots'); for (let i = 0; i < parts.length; i++) { const s = el('span', 'bslot', '?'); s.style.fontFamily = font; slots.append(s); } area.append(slots);
+      const res = el('div', 'result');
+      const grid = el('div', 'bparts');
+      pool.forEach(p => {
+        const b = btn(p, 'bpart', () => {
+          if (picked.length >= parts.length || b.disabled) return;
+          const used = picked.filter(x => x === p).length;
+          if (used >= (need[p] || 0)) { b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 400); if (window.SND) SND.play('wrong'); streak = 0; return; }
+          picked.push(p); slots.children[picked.length - 1].textContent = p; slots.children[picked.length - 1].classList.add('on');
+          if (used + 1 >= need[p]) b.disabled = true;
+          if (picked.length === parts.length) {
+            streak++; const old = store.get('build:streak') || { id: 'build:streak', best: 0, tries: 0 };
+            store.put(Object.assign({}, old, { best: Math.max(old.best, streak), tries: old.tries + 1, last: Date.now() }));
+            HUB.activity.add('write', parts.length);
+            const big = el('div', 'bdone', k); big.style.fontFamily = font;
+            res.append(big, el('div', '', `${parts.join(' + ')} = ${k}`)); say(k);
+            if (window.SND) SND.play('right');
+            res.append(btn('Next ›', 'primary', next));
+          }
+        });
+        b.style.fontFamily = font; grid.append(b);
+      });
+      area.append(grid, res, btn('🙈 Show the answer', 'sm', () => { streak = 0; const big = el('div', 'bdone', k); big.style.fontFamily = font; res.textContent = ''; res.append(big, el('div', '', `${parts.join(' + ')} = ${k}`), btn('Next ›', 'primary', next)); }));
+    }
+  }
+
   /** compare the written strokes with the character drawn in the same font.
    *  The ink is first moved so its middle sits on the character's middle – writing a bit too high
    *  or to the left (normal in Recall mode) is not punished; the shape is what counts. */

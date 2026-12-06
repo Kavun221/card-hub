@@ -9,3 +9,4 @@ body { --accent: #6c7fd8; }
 .tn { font: 700 11px var(--hub-mono); color: var(--hub-muted); } .tr { font-size: 26px; } .tx { font-size: 10.5px; color: var(--hub-muted); }
 .qrow { display: grid; grid-template-columns: minmax(150px, 40%) 1fr auto; gap: 10px; align-items: center; margin: 8px 0; }
 .champ { font-weight: 800; color: var(--hub-gold); }
+.wq { text-decoration: none; color: inherit; } .wqt { display: grid; min-width: 180px; } .wq.done .wqt b { color: var(--hub-good); }

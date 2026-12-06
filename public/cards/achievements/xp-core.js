@@ -65,8 +65,8 @@ window.XP = window.XP || {};
     if (HUB.data.fitDay) { const g = HUB.data.fitGoals(fit); [...new Set(fit.filter(r => r.kind === 'day').map(r => r.date))].forEach(d => { const v = HUB.data.fitDay(d, fit), t = new Date(d + 'T12:00').getTime(); if (v.water >= g.water) push(t, 'fit', 5); if (v.steps >= g.steps) push(t, 'fit', 5); }); }
     rec('certs').forEach(c => { if (c.status === 'passed' && c.passed) push(new Date(c.passed + 'T12:00').getTime(), 'cert', 200); });
     // things only the activity log knows (assets/activity.js)
-    const W = { flash: 2, boss: 10, bossWin: 60, speedRight: 1, duel: 15, lang: 20, langRead: 15, langWrite: 5, langTest: 50, speakGood: 3, interview: 10, daily: 40, sleepLog: 5, reflect: 30, story: 15, storyQuiz: 10, write: 1 };
-    const SRC = { flash: 'flash', boss: 'boss', bossWin: 'boss', speedRight: 'speed', duel: 'duel', lang: 'lang', langRead: 'lang', langWrite: 'lang', langTest: 'lang', speakGood: 'speak', interview: 'job', daily: 'daily', sleepLog: 'life', reflect: 'life', story: 'lang', storyQuiz: 'lang', write: 'lang' };
+    const W = { flash: 2, boss: 10, bossWin: 60, speedRight: 1, duel: 15, lang: 20, langRead: 15, langWrite: 5, langTest: 50, speakGood: 3, interview: 10, daily: 40, quest: 15, listen: 2, shadow: 2, explain: 10, typing: 10, diary: 15, conceptmap: 2, sleepLog: 5, reflect: 30, story: 15, storyQuiz: 10, write: 1 };
+    const SRC = { flash: 'flash', boss: 'boss', bossWin: 'boss', speedRight: 'speed', duel: 'duel', lang: 'lang', langRead: 'lang', langWrite: 'lang', langTest: 'lang', speakGood: 'speak', interview: 'job', daily: 'daily', quest: 'daily', listen: 'speak', shadow: 'speak', explain: 'job', typing: 'lang', diary: 'lang', conceptmap: 'study', sleepLog: 'life', reflect: 'life', story: 'lang', storyQuiz: 'lang', write: 'lang' };
     rec('activity').forEach(r => Object.entries(r.counts || {}).forEach(([k, n]) => { if (W[k]) push(new Date(r.day + 'T12:00').getTime(), SRC[k], W[k] * n); }));
     return ev.sort((a, b) => a.t - b.t);
   };
@@ -100,8 +100,19 @@ window.XP = window.XP || {};
       workouts: fit.filter(r => r.kind === 'workout').length, gym: fit.filter(r => r.kind === 'workout' && r.gym).length,
       langTests: act.langTest || 0, interviews: act.interview || 0, reflections: act.reflect || 0, sleepLogs: act.sleepLog || 0, stories: act.story || 0, written: act.write || 0,
       lang: act.lang || 0, speak: act.speak || 0, speakGood: act.speakGood || 0, daily: act.daily || 0, certs: rec('certs').filter(c => c.status === 'passed').length,
-      streak: cur, bestStreak: best, activeDays: days.length
+      streak: cur, bestStreak: best, activeDays: days.length, quests: act.quest || 0, diaries: act.diary || 0, typings: act.typing || 0,
+      explored: exploredWorlds()
     };
+  }
+
+  // world badges: a world counts as explored when every (unlocked) card in it was opened on this device
+  const WORLD_BADGES = [['study', '🏔️', 'Scholar Peaks', ['Study', 'Learning']], ['plan', '🏘️', 'Task Town', ['Productivity']], ['read', '🏝️', 'Library Isles', ['Reading']],
+    ['health', '🌋', 'Vital Valley', ['Health']], ['life', '⚓', 'Home Harbor', ['Life']], ['fun', '🎡', 'Arcade Bay', ['Fun']], ['play', '🌲', 'Puzzle Woods', ['Brain training']],
+    ['tools', '🔧', 'The Workshop', ['Tools']], ['info', '🗼', 'Info Tower', ['Info']]];
+  function exploredWorlds() {
+    const o = HUB.store.get('openedCards', {}) || {}, out = {};
+    WORLD_BADGES.forEach(([id, , , cats]) => { const cs = (window.HUB_CARDS || []).filter(c => cats.includes(c.category) && !(HUB.isLocked && HUB.isLocked(c))); out[id] = cs.length > 0 && cs.every(c => o[c.id]); });
+    return out;
   }
 
   // [id, icon, name, how, rarity, test(stats, level)]
@@ -157,7 +168,12 @@ window.XP = window.XP || {};
     ['streak-30', '☄️', 'Unbreakable', '30-day streak', 'legendary', s => s.bestStreak >= 30],
     ['level-5', '⭐', 'Rising star', 'Reach level 5', 'common', (s, l) => l >= 5],
     ['level-10', '🌠', 'Shooting star', 'Reach level 10', 'rare', (s, l) => l >= 10],
-    ['level-25', '🌌', 'Galaxy brain', 'Reach level 25', 'legendary', (s, l) => l >= 25]
+    ['level-25', '🌌', 'Galaxy brain', 'Reach level 25', 'legendary', (s, l) => l >= 25],
+    ['quest-10', '🏆', 'Quest hunter', 'Finish 10 world quests', 'rare', s => s.quests >= 10],
+    ['diary-7', '📔', 'Dear diary', 'Write 7 language diary entries', 'rare', s => s.diaries >= 7],
+    ['typing-10', '⌨️', 'Swift fingers', 'Finish 10 typing tests', 'common', s => s.typings >= 10],
+    ...WORLD_BADGES.map(([id, icon, name]) => [`world-${id}`, icon, `${name} explorer`, `Open every card in ${name}`, 'epic', s => s.explored[id]]),
+    ['world-all', '🗺️', 'World traveller', 'Explore every world', 'legendary', s => Object.values(s.explored).every(Boolean)]
   ].map(([id, icon, name, how, rarity, test]) => ({ id, icon, name, how, rarity, test }));
   XP.RARITY = { common: ['Common', '#8a94a6'], rare: ['Rare', '#3d8bfd'], epic: ['Epic', '#a259ff'], legendary: ['Legendary', '#f0a500'] };
 

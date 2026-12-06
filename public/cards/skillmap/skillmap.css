@@ -13,3 +13,7 @@ body { --accent: #2b8a9e; }
 .legend { text-align: center; }
 .prow { display: grid; grid-template-columns: 130px 1fr auto; gap: 10px; align-items: center; margin: 8px 0; }
 .picks { display: grid; gap: 2px; margin: 4px 0 10px; max-height: 160px; overflow: auto; }
+.bp .obj { border-top: 1px solid var(--hub-line); padding: 8px 0; } .bp .obj summary { cursor: pointer; font-weight: 700; }
+.bp .conf { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; } .bp .conf .on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--hub-field)); }
+.bp .lab { display: flex; gap: 8px; align-items: center; padding: 4px 0; cursor: pointer; } .bp .lab input { width: 18px; height: 18px; accent-color: var(--accent); }
+.bp .lab.done span { text-decoration: line-through; color: var(--hub-muted); }

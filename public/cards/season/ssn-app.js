@@ -3,6 +3,8 @@
  *   10 tiers: every 150 XP earned THIS month unlocks one tier; tier 10 = the season badge.
  *   3 monthly quests (study hours, focus sessions, daily challenges) – targets grow a little
  *   each month you play. Past seasons show the tier you reached. All worked out from XP events.
+ *   🏆 World quests: one small quest per world every day (assets/worlds.js), +15 XP each –
+ *   the same quests are shown on the main page's world map.
  */
 (function () {
   'use strict';
@@ -53,6 +55,18 @@
       row.append(el('span', '', `${have >= need ? '✅' : ic} ${txt}`), b, el('span', 'small muted', `${Math.floor(have * 10) / 10} / ${need}`)); qp.append(row);
     });
     root.append(qp);
+    // world quests of the day (assets/worlds.js)
+    if (HUB.quests) {
+      const paid = HUB.quests.claim(); if (paid) HUB.toast(`🏆 +${paid * 15} XP for world quests`);
+      const wq = el('div', 'panel'); wq.append(el('h2', '', '🏆 World quests today'), el('p', 'small muted', 'One per world, +15 XP each. New quests at midnight.'));
+      HUB.quests.today().forEach(q => {
+        const w = HUB.WORLDS.find(x => x.id === q.world), row = el('a', 'qrow wq' + (q.done ? ' done' : '')); row.href = '../../' + q.href;
+        const b = el('div', 'bar grow'); const ff = el('div'); ff.style.width = Math.min(100, q.have / q.need * 100) + '%'; b.append(ff);
+        const t = el('span', 'wqt'); t.append(el('b', '', `${q.done ? '✅' : q.icon} ${q.text}`), el('small', 'muted', `${w.icon} ${w.title}`));
+        row.append(t, b, el('span', 'small muted', `${q.have} / ${q.need}`)); wq.append(row);
+      });
+      root.append(wq);
+    }
     // past seasons
     const pp = el('div', 'panel'); pp.append(el('h2', '', 'Past seasons'));
     let any = false;

@@ -1,0 +1,7 @@
+/* diary.css – Language diary */
+body { --accent: #e67700; }
+.dprompt { font-size: 18px; font-weight: 700; margin: 10px 0; }
+.dtext { width: 100%; font-size: 17px; line-height: 1.6; }
+.dwords { margin-top: 12px; display: grid; gap: 6px; } .dwords b { min-width: 90px; }
+.dentry { border-top: 1px solid var(--hub-line); padding: 8px 0; } .dentry summary { cursor: pointer; font-weight: 600; } .dpast { white-space: pre-wrap; line-height: 1.6; }
+.phr { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--hub-line); } .phr .grow { display: grid; }
