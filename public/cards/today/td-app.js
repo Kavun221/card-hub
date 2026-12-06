@@ -130,4 +130,5 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) draw(); });
   setInterval(draw, 60000);
   draw();
+  if (window.RM) RM.soon();                      // keep the reminder helper's list fresh (flashcards due, exam countdown)
 })();

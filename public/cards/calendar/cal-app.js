@@ -1,0 +1,164 @@
+/*
+ * ============================================================================
+ *  cal-app.js – Calendar: everything with a date, in one month view (load last)
+ * ============================================================================
+ *  What is shown (collect() gathers it; nothing is copied – it is read live):
+ *    📅 your own events     synced: calendar/events.json
+ *                           { id, title, date 'YYYY-MM-DD', time 'HH:MM'|'', mins, note, repeat '', 'weekly', 'monthly', 'yearly' }
+ *    🎓 exams               from Exam Planner (exam date)
+ *    🗓 milestones          from Exam Planner study plans (milestone date)
+ *    ✅ checklist cards     from Checklists (due date, not done yet)
+ *    ⏱ study time          from Study Timer: minutes studied, shown small on each day
+ *
+ *  Screens: month grid (‹ › and Today) → tap a day → the day's list + "+ Event"
+ *  Export:  "⇩ Export to calendar" downloads one .ics with everything from today on;
+ *           "⇩" on one item downloads just that item (cal-ics.js).
+ *  occurs(ev, day) – does an event (with its repeat rule) happen on that day?
+ * ============================================================================
+ */
+(function () {
+  'use strict';
+  const { $, el } = HUB;
+  HUB.cardShell('calendar');
+  const store = HUB.records('calendar', 'calendar/events.json');
+  const exams = HUB.records('exams', 'exams/exams.json');
+  const root = $('#cal');
+  const today = () => HUB.data.dayKey();
+  let month = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })();
+  let picked = today();
+
+  const btn = (t, cls, fn, title) => { const b = el('button', 'btn ' + (cls || ''), t); b.type = 'button'; b.onclick = fn; if (title) { b.title = title; b.setAttribute('aria-label', title); } return b; };
+  const key = d => HUB.data.dayKey(d.getTime());
+  const nice = k => new Date(k + 'T12:00').toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' });
+
+  /** does event ev happen on day k? (start date + repeat rule) */
+  function occurs(ev, k) {
+    if (!ev.date || k < ev.date) return false;
+    if (k === ev.date) return true;
+    const a = new Date(ev.date + 'T12:00'), b = new Date(k + 'T12:00');
+    if (ev.repeat === 'weekly') return a.getDay() === b.getDay();
+    if (ev.repeat === 'monthly') return a.getDate() === b.getDate();
+    if (ev.repeat === 'yearly') return a.getDate() === b.getDate() && a.getMonth() === b.getMonth();
+    return false;
+  }
+
+  /** everything with a date. Returns items { kind, icon, title, date, time, sub, href, ev? } */
+  function collect() {
+    const out = [];
+    exams.all().forEach(e => {
+      if (e.date) out.push({ kind: 'exam', icon: '🎓', title: e.name, date: e.date, time: '', sub: 'Exam', href: '../exams/', uid: 'exam-' + e.id });
+      (e.plan || []).forEach(m => { if (m.date && !m.done) out.push({ kind: 'plan', icon: '🗓', title: m.text, date: m.date, time: '', sub: e.name, href: '../exams/', uid: 'plan-' + m.id }); });
+    });
+    const cl = HUB.data.checklists();
+    const lists = new Map(cl.filter(r => r.type === 'list').map(r => [r.id, r]));
+    const boards = new Map(cl.filter(r => r.type === 'board').map(r => [r.id, r]));
+    cl.filter(r => r.type === 'card' && r.due && !r.done).forEach(c => {
+      const l = lists.get(c.list), b = l && boards.get(l.board);
+      out.push({ kind: 'task', icon: '✅', title: c.title, date: c.due, time: '', sub: [b && b.title, l && l.title].filter(Boolean).join(' › '), href: '../checklist/', uid: 'task-' + c.id });
+    });
+    return out;
+  }
+  const itemsOn = (k, fixed) => fixed.filter(i => i.date === k)
+    .concat(store.all().filter(ev => occurs(ev, k)).map(ev => ({ kind: 'event', icon: '📅', title: ev.title, date: k, time: ev.time || '', sub: ev.note || (ev.repeat ? 'repeats ' + ev.repeat : ''), ev, uid: 'ev-' + ev.id })))
+    .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+
+  /* ---------------------------------- month ---------------------------------- */
+  function draw() {
+    root.textContent = '';
+    const fixed = collect();
+    const head = el('div', 'row cal-head');
+    head.append(btn('‹', '', () => { month = new Date(month.getFullYear(), month.getMonth() - 1, 1); draw(); }, 'Previous month'),
+      el('h2', 'grow', month.toLocaleDateString([], { month: 'long', year: 'numeric' })),
+      btn('Today', 'sm', () => { const d = new Date(); month = new Date(d.getFullYear(), d.getMonth(), 1); picked = today(); draw(); }),
+      btn('›', '', () => { month = new Date(month.getFullYear(), month.getMonth() + 1, 1); draw(); }, 'Next month'));
+    root.append(head);
+
+    const grid = el('div', 'cal-grid');
+    const first = new Date(month); const shift = (first.getDay() + 6) % 7;          // Monday first
+    const names = []; for (let i = 0; i < 7; i++) names.push(new Date(2024, 0, 1 + i).toLocaleDateString([], { weekday: 'short' }));
+    names.forEach(n => grid.append(el('div', 'wd', n)));
+    const start = new Date(first); start.setDate(1 - shift);
+    for (let i = 0; i < 42; i++) {
+      const d = new Date(start); d.setDate(start.getDate() + i);
+      if (i >= 35 && d.getMonth() !== month.getMonth()) break;
+      const k = key(d), items = itemsOn(k, fixed);
+      const cell = el('button', 'day' + (d.getMonth() !== month.getMonth() ? ' out' : '') + (k === today() ? ' today' : '') + (k === picked ? ' sel' : ''));
+      cell.type = 'button';
+      cell.setAttribute('aria-label', `${nice(k)}: ${items.length} item${items.length === 1 ? '' : 's'}`);
+      cell.append(el('span', 'dn', String(d.getDate())));
+      const dots = el('span', 'dots');
+      items.slice(0, 4).forEach(it => dots.append(el('span', 'ditem k-' + it.kind, it.icon + ' ' + it.title)));
+      if (items.length > 4) dots.append(el('span', 'more', `+${items.length - 4}`));
+      cell.append(dots);
+      const mins = Math.round(HUB.data.studySecs(d.setHours(0, 0, 0, 0), d.getTime() + 86400000) / 60);
+      if (mins > 0) cell.append(el('span', 'study', mins >= 60 ? (mins / 60).toFixed(1) + 'h' : mins + 'm'));
+      cell.onclick = () => { picked = k; draw(); $('#dayPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+      grid.append(cell);
+    }
+    root.append(grid);
+    root.append(el('p', 'muted small legend', '📅 your events · 🎓 exams · 🗓 study-plan milestones · ✅ checklist due dates · ⏱ the small number = time studied'));
+    dayPanel(fixed);
+    const ex = el('div', 'row');
+    ex.append(btn('⇩ Export to calendar (.ics)', '', exportAll), el('span', 'muted small grow', 'Opens “Add to calendar” on iPhone, Outlook and Google Calendar.'));
+    root.append(ex);
+  }
+
+  function dayPanel(fixed) {
+    const p = el('div', 'panel'); p.id = 'dayPanel';
+    const h = el('div', 'row'); h.append(el('h2', 'grow', nice(picked)), btn('+ Event', 'primary sm', () => edit(null, picked)));
+    p.append(h);
+    const items = itemsOn(picked, fixed);
+    if (!items.length) p.append(el('p', 'muted', 'Nothing on this day.'));
+    items.forEach(it => {
+      const row = el('div', 'irow k-' + it.kind);
+      const t = el('div', 'grow'); t.append(el('div', 'it', `${it.icon} ${it.time ? it.time + ' · ' : ''}${it.title}`)); if (it.sub) t.append(el('div', 'small muted', it.sub));
+      row.append(t);
+      row.append(btn('⇩', 'sm', () => CAL.download(slug(it.title) + '.ics', CAL.ics([toIcs(it)])), 'Add to my calendar'));
+      if (it.ev) row.append(btn('✎', 'sm', () => edit(it.ev), 'Edit'));
+      else if (it.href) { const a = el('a', 'btn sm', '↗'); a.href = it.href; a.title = 'Open the card'; a.setAttribute('aria-label', 'Open the card'); row.append(a); }
+      p.append(row);
+    });
+    root.append(p);
+  }
+
+  const slug = t => (String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'event');
+  const toIcs = it => ({ uid: it.uid + '@card-hub', title: (it.kind === 'event' ? '' : it.icon + ' ') + it.title, date: it.ev ? it.ev.date : it.date, time: it.time, mins: it.ev ? it.ev.mins : 60, note: it.sub, repeat: it.ev ? it.ev.repeat : '', alarm: it.kind === 'exam' ? 24 * 60 : it.time ? 15 : null });
+
+  function exportAll() {
+    const from = today(), fixed = collect().filter(i => i.date >= from);
+    const evs = store.all().filter(ev => ev.repeat || ev.date >= from).map(ev => ({ kind: 'event', icon: '📅', title: ev.title, date: ev.date, time: ev.time, sub: ev.note, ev, uid: 'ev-' + ev.id }));
+    const all = fixed.concat(evs);
+    if (!all.length) { HUB.toast('Nothing coming up to export'); return; }
+    CAL.download('card-hub.ics', CAL.ics(all.map(toIcs)));
+    HUB.toast(`${all.length} item${all.length === 1 ? '' : 's'} exported`);
+  }
+
+  /* ---------------------------------- form ----------------------------------- */
+  function edit(ev, date) {
+    const d = $('#dlg'); d.textContent = '';
+    const x = ev ? Object.assign({}, ev) : { title: '', date: date || today(), time: '', mins: 60, note: '', repeat: '' };
+    d.append(el('h2', '', ev ? 'Edit event' : 'New event'));
+    const f = (label, i) => { const w = el('label', 'fld'); w.append(el('span', '', label), i); d.append(w); return i; };
+    const title = f('Title', el('input')); title.value = x.title; title.maxLength = 120; title.placeholder = 'e.g. Study group, webinar';
+    const r1 = el('div', 'row'); d.append(r1);
+    const g = (label, i) => { const w = el('label', 'fld grow'); w.append(el('span', '', label), i); r1.append(w); return i; };
+    const date2 = g('Date', el('input')); date2.type = 'date'; date2.value = x.date;
+    const time = g('Time (empty = all day)', el('input')); time.type = 'time'; time.value = x.time || '';
+    const mins = g('Minutes', el('input')); mins.type = 'number'; mins.min = 5; mins.max = 1440; mins.value = x.mins || 60;
+    const rep = f('Repeat', el('select')); [['', 'Never'], ['weekly', 'Every week'], ['monthly', 'Every month'], ['yearly', 'Every year']].forEach(([v, t]) => rep.append(new Option(t, v))); rep.value = x.repeat || '';
+    const note = f('Note', el('textarea')); note.rows = 2; note.maxLength = 500; note.value = x.note || '';
+    const r = el('div', 'row');
+    r.append(btn('Save', 'primary', () => {
+      if (!title.value.trim() || !date2.value) { HUB.toast('Title and date please'); return; }
+      Object.assign(x, { title: title.value.trim(), date: date2.value, time: time.value, mins: HUB.clamp(Number(mins.value) || 60, 5, 1440), repeat: rep.value, note: note.value.trim() });
+      d.close(); picked = x.date; store.put(x);
+    }), btn('Cancel', '', () => d.close()));
+    if (ev) r.append(btn('🗑 Delete', 'danger', () => { if (confirm('Delete this event?')) { d.close(); store.remove(ev.id); } }));
+    d.append(r); d.showModal(); title.focus();
+  }
+
+  $('#syncSlot').append(store.badge());
+  [store, exams].forEach(s => { s.onChange(() => { if (!$('#dlg').open) draw(); }); s.syncNow(); });
+  draw();
+  window.CALAPP = { occurs, collect };
+})();

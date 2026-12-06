@@ -1,0 +1,16 @@
+/* glossary.css – Glossary. Shared parts: assets/cards-ui.css */
+body { --accent: #2f8fd8; }
+.tools { margin: 10px 0; }
+#gl .chips { margin: 8px 0; }
+.az { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; position: sticky; top: 44px; z-index: 4; background: var(--hub-bg); padding: 6px 0; }
+.azb { min-width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--hub-line); background: var(--hub-field); color: var(--hub-ink); font: 700 13px var(--hub-mono); cursor: pointer; }
+.azb:hover { border-color: var(--accent); }
+.lh { margin: 16px 0 6px; font: 800 18px var(--hub-display); color: var(--accent); scroll-margin-top: 100px; }
+.grow-row { display: flex; gap: 8px; align-items: flex-start; background: var(--hub-panel); border: 1px solid var(--hub-line); border-radius: 12px; padding: 10px 12px; margin: 6px 0; }
+.gterm { flex: 1; min-width: 0; }
+.gt { font-weight: 800; font-size: 16px; }
+.gd { color: var(--hub-ink); opacity: .9; margin-top: 2px; white-space: pre-wrap; }
+.gtags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+.sugg { max-height: 55vh; overflow: auto; margin-bottom: 10px; }
+.sg { align-items: flex-start; border-bottom: 1px solid var(--hub-line); padding: 6px 0; }
+.sg input { margin-top: 3px; flex: none; }

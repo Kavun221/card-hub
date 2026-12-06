@@ -47,6 +47,9 @@
       const cards = cl.filter(r => r.type === 'card' && lists.has(r.list));
       if (cards.length) { const done = cards.filter(c => c.done).length; parts.push({ key: 'tasks', icon: '✅', name: 'Tasks', pct: (done / cards.length) * 100, text: `${done} of ${cards.length} cards done` }); }
     }
+    // Mock exam: the average of your last 3 mock exams that used one of this exam's quizzes, vs the goal score
+    const mocks = (HUB.store.get('rec:mock', []) || []).filter(m => !m.deleted && (m.quizIds || []).some(id => (e.quizIds || []).includes(id))).sort((a, b) => b.at - a.at).slice(0, 3);
+    if (mocks.length) { const avg = mocks.reduce((s, m) => s + m.pct, 0) / mocks.length, target = e.targetScore || 80; parts.push({ key: 'mock', icon: '🎯', name: 'Mock exams', pct: Math.min(100, (avg / target) * 100), text: `${Math.round(avg)} % average of last ${mocks.length}` }); }
     if (e.plan && e.plan.length) { const d = e.plan.filter(p => p.done).length; parts.push({ key: 'plan', icon: '🗓', name: 'Plan', pct: (d / e.plan.length) * 100, text: `${d} of ${e.plan.length} milestones` }); }
     const total = parts.length ? parts.reduce((a, p) => a + p.pct, 0) / parts.length : null;
     return { total, parts };
@@ -166,4 +169,5 @@
   store.onChange(() => { if ($('#dlg').open) return; if (view.name === 'list') list(); else if (view.name === 'detail') detail(view.id); });
   list();
   store.syncNow();
+  if (window.RM) store.onChange(() => RM.soon());   // exam dates feed the exam-countdown reminders
 })();

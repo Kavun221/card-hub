@@ -81,4 +81,6 @@ window.LIB = window.LIB || {};
   };
 
   LIB.fmtSize = b => (b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' KB' : b < 1073741824 ? (b / 1048576).toFixed(1) + ' MB' : (b / 1073741824).toFixed(2) + ' GB');
+  /** PDF and comics know their real page count (EPUB "pages" are chapters) – used by the reading log */
+  LIB.pagedFormat = f => f === 'pdf' || f === 'cbz';
 })(window.LIB);

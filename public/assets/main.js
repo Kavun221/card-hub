@@ -6,55 +6,102 @@
  *    1. Page opens → the welcome screen ("Welcome Mr. Buell"), unless you already
  *       entered in this browser session (then straight to the cards).
  *    2. Click / tap / Enter → enterHub(): counts the visit, shows the card select.
- *    3. Card select = a game-style CAROUSEL, built like a character-select menu:
- *         roster   – the ordered list of cards (window.HUB_CARDS from cards-registry.js)
- *         current  – the index of the card in the middle (the "active" one)
- *         next() / prev() move current by +1 / −1 and WRAP AROUND at both ends,
- *         so after the last card comes the first again (and the other way round).
- *       layout() then places every card by its distance to the current one:
- *         0 = big in the middle, ±1 = smaller and angled at the sides, ±2 = further back,
- *         further away = hidden.
- *       openCard() is the "spawn / possess" step: it opens the chosen card's page.
+ *    3. Card select = a TOOLBAR plus one of two VIEWS:
+ *         toolbar   – search box, group chips (★ Favourites · All · Study · Productivity …),
+ *                     a "Recent" row (the last cards you opened) and the Carousel / Grid switch
+ *         carousel  – the game-style character select (one card in the middle)
+ *         grid      – every card as a small tile, under a heading per group (fast with many cards)
+ *       Both views show the same FILTERED list ("visible"): the cards of the chosen group
+ *       that match the search. Favourites come first in every list.
+ *
+ *  How the carousel works (like a character-select menu)
+ *    visible  – the ordered, filtered list of cards
+ *    current  – the index of the card in the middle (the "active" one)
+ *    next() / prev() move current by +1 / −1 and WRAP AROUND at both ends.
+ *    layout() places every card by its distance to the current one:
+ *      0 = big in the middle, ±1 = smaller and angled at the sides, ±2 = further back,
+ *      further away = hidden.
+ *    openCard() is the "spawn" step: it opens the chosen card's page.
+ *
+ *  Saved on this device (localStorage, via HUB.store – nothing private):
+ *    hub:homePrefs   { view: 'carousel'|'grid', group: 'all'|'fav'|<group id> }
+ *    hub:favCards    [card ids] – your ★ favourites
+ *    hub:recentCards [card ids] – last opened, newest first (max 5)
  *
  *  Functions
- *    init()            start-up: texts, build the carousel, choose which screen to show
- *    enterHub()        leave the welcome screen and count the visit
- *    showSelect()      show the card select and the visitor counter
- *    buildCards()      create one card element per roster entry (+ one dot each)
- *    offsetOf(i)       shortest distance from card i to the current card, with wrap-around
- *                      (with 9 cards: card 8 is at −1 when current is 0, not at +8)
- *    layout()          moves every card to its place (transform), marks the active one
+ *    init()              start-up: texts, toolbar, choose which screen to show
+ *    enterHub()          leave the welcome screen and count the visit
+ *    showSelect()        show the card select and the visitor counter
+ *    groupOf(card)       which group a card belongs to (from its "category")
+ *    filtered()          the cards to show: group + search, favourites first
+ *    refresh(keepId)     rebuild both views after a filter/search/favourite change
+ *    drawGroups()        the chips with counts · drawRecent() the "Recent" row
+ *    buildCards()        carousel: one card element (+ one dot) per visible card
+ *    offsetOf(i)         shortest distance from card i to the current card, with wrap-around
+ *    layout()            moves every card to its place (transform), marks the active one
  *    goTo(i) / next() / prev()   change the current card (wrapping), then layout()
- *    showDetail()      fills the panel under the carousel (name, stats, description, Play)
- *    openCard(card)    opens the card's page – or shakes + "coming soon" / "private"
- *    onKeys(e)         ← → move, Enter plays, Home/End jump to first/last
- *    enableSwipe()     swipe left/right on phones and trackpads
- *    sky(canvas)       the soft floating bubbles behind the welcome text
+ *    showDetail()        the panel under the carousel (name, stats, ☆, description, Play)
+ *    buildGrid()         grid view: tiles under group headings
+ *    toggleFav(card)     add/remove a favourite
+ *    setView(v)          switch Carousel / Grid
+ *    openCard(card)      opens the card's page – or shakes + "coming soon" / "private"
+ *    onKeys(e)           ← → move, Enter plays, Home/End, "/" search, Esc clears the search
+ *    enableSwipe()       swipe left/right on phones and trackpads
+ *    sky(canvas)         the soft floating bubbles behind the welcome text
  * ============================================================================
  */
 (function () {
   'use strict';
   const { $, el } = HUB;
   const cfg = window.SITE_CONFIG || {};
-  const roster = window.HUB_CARDS || [];       // the ordered list of cards ("character roster")
+  const roster = window.HUB_CARDS || [];       // all cards, in registry order
   const ENTERED = 'hub:entered';               // sessionStorage: welcome already passed this session
-  const LAST = 'hub:lastCard';                 // sessionStorage: which card was in the middle last time
-  let current = 0;                             // index of the active card in the roster
+  const LAST = 'hub:lastCardId';               // sessionStorage: which card was in the middle last time
+
+  // the groups shown as chips (a card's "category" in cards-registry.js picks its group)
+  const GROUPS = [
+    { id: 'study', name: 'Study', icon: '📚', cats: ['Study', 'Learning'] },
+    { id: 'plan', name: 'Productivity', icon: '✅', cats: ['Productivity'] },
+    { id: 'read', name: 'Reading', icon: '📖', cats: ['Reading'] },
+    { id: 'play', name: 'Brain training', icon: '🧠', cats: ['Brain training'] },
+    { id: 'tools', name: 'Tools', icon: '🛠️', cats: ['Tools'] },
+    { id: 'info', name: 'Info', icon: '👤', cats: ['Info'] }
+  ];
+  const groupOf = c => (GROUPS.find(g => g.cats.includes(c.category)) || GROUPS[GROUPS.length - 1]).id;
+
+  let prefs = Object.assign({ view: 'carousel', group: 'all' }, HUB.store.get('homePrefs', {}) || {});
+  let favs = new Set(HUB.store.get('favCards', []) || []);
+  let query = '';
+  let visible = [];                            // the filtered list both views show
+  let current = 0;                             // carousel: index in visible
   let stopSky = () => {};
-  const cardEls = [], dotEls = [];
+  let cardEls = [], dotEls = [];
 
   /* ------------------------------- start-up -------------------------------- */
   function init() {
     $('#welcomeName').textContent = cfg.ownerName || '';
     $('#siteName').textContent = cfg.siteName || 'Card Hub';
     document.title = cfg.siteName || 'Card Hub';
-    try { current = HUB.clamp(Number(sessionStorage.getItem(LAST)) || 0, 0, Math.max(0, roster.length - 1)); } catch { /* ignore */ }
-    buildCards();
+    if (prefs.group !== 'all' && prefs.group !== 'fav' && !GROUPS.some(g => g.id === prefs.group)) prefs.group = 'all';
+
+    // toolbar
+    const s = $('#search');
+    s.addEventListener('input', () => { query = s.value.trim().toLowerCase(); refresh(); });
+    $('#vCarousel').addEventListener('click', () => setView('carousel'));
+    $('#vGrid').addEventListener('click', () => setView('grid'));
+    themeButton();
+
+    // carousel controls – after an arrow the keyboard focus moves to the middle card, so Enter plays it
     enableSwipe($('#stage'));
-    // after an arrow or dot, the keyboard focus moves to the middle card, so Enter plays it
     $('#prev').addEventListener('click', () => { prev(); focusActive(); });
     $('#next').addEventListener('click', () => { next(); focusActive(); });
-    $('#dGo').addEventListener('click', () => openCard(roster[current]));
+    $('#dGo').addEventListener('click', () => visible[current] && openCard(visible[current]));
+    $('#dFav').addEventListener('click', () => visible[current] && toggleFav(visible[current]));
+
+    let lastId = null;
+    try { lastId = sessionStorage.getItem(LAST); } catch { /* ignore */ }
+    refresh(lastId);
+    setView(prefs.view, true);
 
     let entered = false;
     try { entered = sessionStorage.getItem(ENTERED) === '1'; } catch { /* ignore */ }
@@ -68,6 +115,20 @@
     }
     document.addEventListener('keydown', onKeys);
     window.addEventListener('resize', layout);
+  }
+
+  /** ☀/🌙 button: assets/theme.js keeps the choice; the same setting is used by every card. */
+  function themeButton() {
+    const b = $('#themeBtn');
+    const label = () => {
+      const light = window.HUB_THEME && HUB_THEME.get() === 'light';
+      b.textContent = light ? '🌙' : '☀️';
+      b.title = light ? 'Switch to dark mode' : 'Switch to light mode';
+      b.setAttribute('aria-label', b.title);
+    };
+    b.addEventListener('click', () => { if (window.HUB_THEME) HUB_THEME.toggle(); });
+    document.addEventListener('hub:theme', label);
+    label();
   }
 
   function enterHub() {
@@ -87,14 +148,98 @@
     $('#counterBar').hidden = false;
     if (location.hash !== '#cards') history.replaceState(null, '', '#cards');
     layout();
-    showDetail();
   }
 
+  /* --------------------------- filtering & toolbar -------------------------- */
+  const matches = c => !query || `${c.name} ${c.tagline || ''} ${c.category || ''} ${c.description || ''}`.toLowerCase().includes(query);
+
+  const nameHit = c => (query && `${c.name} ${c.tagline || ''}`.toLowerCase().includes(query)) ? 1 : 0;
+
+  function filtered() {
+    return roster
+      .map((c, i) => ({ c, i }))
+      .filter(({ c }) => (prefs.group === 'all' || (prefs.group === 'fav' ? favs.has(c.id) : groupOf(c) === prefs.group)) && matches(c))
+      .sort((a, b) => (nameHit(b.c) - nameHit(a.c)) || (favs.has(b.c.id) - favs.has(a.c.id)) || a.i - b.i)   // search: name matches first; then favourites, then registry order
+      .map(x => x.c);
+  }
+
+  /** Rebuild both views. keepId: the card that should stay in the middle (if still visible). */
+  function refresh(keepId) {
+    const keep = keepId !== undefined ? keepId : (visible[current] && visible[current].id);
+    visible = filtered();
+    const i = visible.findIndex(c => c.id === keep);
+    current = i >= 0 ? i : 0;
+    drawGroups();
+    drawRecent();
+    buildCards();
+    buildGrid();
+    $('#noMatch').hidden = visible.length > 0;
+    $('#noMatch').textContent = prefs.group === 'fav' && !query ? 'No favourites yet – tap ☆ on a card to add it here.' : 'No card matches your search.';
+    $('#carouselView').classList.toggle('empty', !visible.length);
+    layout();
+  }
+
+  function drawGroups() {
+    const box = $('#groups'); box.textContent = '';
+    const count = id => roster.filter(c => (id === 'all' || (id === 'fav' ? favs.has(c.id) : groupOf(c) === id)) && matches(c)).length;
+    const chip = (id, text) => {
+      const b = el('button', 'group-chip' + (prefs.group === id ? ' on' : ''));
+      b.type = 'button';
+      b.setAttribute('aria-pressed', prefs.group === id ? 'true' : 'false');
+      b.append(document.createTextNode(text + ' '), el('span', 'n', String(count(id))));
+      b.addEventListener('click', () => { prefs.group = id; savePrefs(); refresh(); });
+      box.append(b);
+    };
+    chip('all', 'All');
+    chip('fav', '★ Favourites');
+    GROUPS.filter(g => roster.some(c => groupOf(c) === g.id)).forEach(g => chip(g.id, `${g.icon} ${g.name}`));
+  }
+
+  /** "Recent:" the last cards you opened, one tap to open again (hidden while searching). */
+  function drawRecent() {
+    const box = $('#recent'); box.textContent = '';
+    const ids = (HUB.store.get('recentCards', []) || []).filter(id => roster.some(c => c.id === id && !HUB.isLocked(c))).slice(0, 5);
+    box.hidden = !ids.length || !!query;
+    if (box.hidden) return;
+    box.append(el('span', 'recent-label', 'Recent'));
+    ids.forEach(id => {
+      const c = roster.find(x => x.id === id);
+      const b = el('button', 'recent-chip');
+      b.type = 'button';
+      b.style.setProperty('--accent', c.accent || '#7c7ff7');
+      b.append(el('span', '', c.icon || '★'), document.createTextNode(' ' + c.name));
+      b.addEventListener('click', () => openCard(c));
+      box.append(b);
+    });
+  }
+
+  function toggleFav(card) {
+    if (favs.has(card.id)) favs.delete(card.id); else favs.add(card.id);
+    HUB.store.set('favCards', [...favs]);
+    HUB.toast(favs.has(card.id) ? `★ ${card.name} added to favourites` : `${card.name} removed from favourites`);
+    refresh(card.id);
+  }
+
+  function setView(v, first) {
+    prefs.view = v === 'grid' ? 'grid' : 'carousel';
+    if (!first) savePrefs();
+    const grid = prefs.view === 'grid';
+    $('#carouselView').hidden = grid;
+    $('#gridView').hidden = !grid;
+    $('#vCarousel').setAttribute('aria-pressed', String(!grid));
+    $('#vGrid').setAttribute('aria-pressed', String(grid));
+    if (!grid) layout();
+  }
+  const savePrefs = () => HUB.store.set('homePrefs', prefs);
+
   /* ------------------------------- carousel -------------------------------- */
+  const badgeText = (card, locked) => card.status !== 'ready' ? 'SOON' : card.private ? (locked ? '🔒 PRIVATE' : '🔑 PRIVATE') : favs.has(card.id) ? '★ FAVOURITE' : 'READY';
+
   function buildCards() {
     const stage = $('#stage'), dots = $('#dots');
     stage.textContent = ''; dots.textContent = '';
-    roster.forEach((card, i) => {
+    cardEls = []; dotEls = [];
+    visible.forEach((card, i) => {
       const locked = HUB.isLocked(card);
       const c = el('button', 'game-card' + (locked ? ' locked' : '') + (card.private ? ' private' : ''));
       c.type = 'button';
@@ -104,8 +249,7 @@
       art.append(el('div', 'card-shine'), el('div', 'card-icon', card.icon || '★'));
       const body = el('div', 'card-body');
       body.append(el('div', 'card-name', card.name), el('div', 'card-tag', card.tagline || ''));
-      const badge = el('div', 'card-badge', card.status !== 'ready' ? 'SOON' : card.private ? (locked ? '🔒 PRIVATE' : '🔑 PRIVATE') : 'READY');
-      c.append(badge, art, body);
+      c.append(el('div', 'card-badge', badgeText(card, locked)), art, body);
       // click on the middle card = play; click on a side card = bring it to the middle
       c.addEventListener('click', () => { if (i === current) openCard(card); else goTo(i); });
       stage.append(c); cardEls.push(c);
@@ -116,11 +260,13 @@
       d.addEventListener('click', () => { goTo(i); focusActive(); });
       dots.append(d); dotEls.push(d);
     });
+    const few = visible.length < 2;
+    $('#prev').disabled = few; $('#next').disabled = few;
   }
 
-  /** Shortest signed distance from card i to the current card, wrapping around the roster. */
+  /** Shortest signed distance from card i to the current card, wrapping around the list. */
   function offsetOf(i) {
-    const n = roster.length;
+    const n = visible.length;
     let o = (i - current) % n;
     if (o > n / 2) o -= n;
     if (o < -n / 2) o += n;
@@ -131,8 +277,11 @@
   function layout() {
     const stageW = $('#stage').clientWidth || window.innerWidth;
     const step = Math.min(240, stageW * 0.30);                   // horizontal gap between positions
+    const n = visible.length;
     cardEls.forEach((c, i) => {
-      const o = offsetOf(i), a = Math.abs(o);
+      let o = offsetOf(i);
+      if (n === 2 && o === -1 && i > current) o = 1;            // two cards: show the other one on the right
+      const a = Math.abs(o);
       const scale = a === 0 ? 1 : a === 1 ? 0.8 : 0.64;
       const rotate = o === 0 ? 0 : (o < 0 ? 28 : -28);           // side cards turn towards the middle
       const x = Math.sign(o) * (a === 0 ? 0 : a === 1 ? step : step * 1.7);
@@ -145,33 +294,42 @@
       c.setAttribute('aria-current', o === 0 ? 'true' : 'false');
     });
     dotEls.forEach((d, i) => d.classList.toggle('on', i === current));
+    showDetail();
   }
 
   function goTo(i) {
-    const n = roster.length;
+    const n = visible.length;
+    if (!n) return;
     current = ((i % n) + n) % n;                                 // wrap: −1 → last, n → 0
-    try { sessionStorage.setItem(LAST, String(current)); } catch { /* ignore */ }
+    try { sessionStorage.setItem(LAST, visible[current].id); } catch { /* ignore */ }
     layout();
-    showDetail();
   }
   const focusActive = () => { const c = cardEls[current]; if (c) c.focus({ preventScroll: true }); };
   const next = () => goTo(current + 1);
   const prev = () => goTo(current - 1);
 
   function showDetail() {
-    const card = roster[current];
+    const card = visible[current];
+    $('#detail').hidden = !card;
     if (!card) return;
     const locked = HUB.isLocked(card);
     $('#detail').style.setProperty('--accent', card.accent || '#7c7ff7');
     $('#dName').textContent = `${card.icon || ''} ${card.name}`.trim();
     $('#dTag').textContent = card.tagline || '';
-    $('#dPos').textContent = `${current + 1} / ${roster.length}`;
+    $('#dPos').textContent = `${current + 1} / ${visible.length}`;
     $('#dDesc').textContent = card.status !== 'ready' ? 'This card will come soon.'
       : locked ? 'Private card – it only runs on my own PC, behind a password.' : card.description;
+    const fav = $('#dFav'), isFav = favs.has(card.id);
+    fav.textContent = isFav ? '★' : '☆';
+    fav.classList.toggle('on', isFav);
+    fav.setAttribute('aria-pressed', String(isFav));
+    fav.title = isFav ? 'Remove from favourites' : 'Add to favourites';
+    fav.setAttribute('aria-label', fav.title);
     // game-style "stats" chips
     const stats = $('#dStats'); stats.textContent = '';
     const chip = (k, v) => { const s = el('span', 'stat-chip'); s.append(el('b', '', k), document.createTextNode(' ' + v)); stats.append(s); };
-    chip('Type', card.category || '–');
+    const g = GROUPS.find(x => x.id === groupOf(card));
+    chip('Group', g ? g.name : (card.category || '–'));
     if (card.version && card.version !== '–') chip('Level', 'v' + card.version);
     chip('Status', card.status !== 'ready' ? 'Coming soon' : card.private ? (locked ? 'Private · PC only' : 'Private') : 'Ready');
     const go = $('#dGo');
@@ -179,14 +337,60 @@
     go.textContent = locked ? 'Locked 🔒' : card.private ? 'Unlock 🔑' : 'Play ▶';
   }
 
+  /* --------------------------------- grid ---------------------------------- */
+  function buildGrid() {
+    const box = $('#gridView'); box.textContent = '';
+    const sections = [];
+    const favList = visible.filter(c => favs.has(c.id));
+    if (favList.length && prefs.group !== 'fav') sections.push({ title: '★ Favourites', cards: favList });
+    if (prefs.group === 'fav') sections.push({ title: '★ Favourites', cards: visible });
+    else GROUPS.forEach(g => {
+      const list = visible.filter(c => groupOf(c) === g.id && !favs.has(c.id));
+      if (list.length) sections.push({ title: `${g.icon} ${g.name}`, cards: list });
+    });
+    sections.forEach(sec => {
+      const s = el('section', 'grid-sec');
+      s.append(el('h3', 'grid-title', sec.title));
+      const wrap = el('div', 'tiles');
+      sec.cards.forEach(card => wrap.append(tile(card)));
+      s.append(wrap);
+      box.append(s);
+    });
+  }
+
+  function tile(card) {
+    const locked = HUB.isLocked(card);
+    const t = el('div', 'tile' + (locked ? ' locked' : ''));
+    t.style.setProperty('--accent', card.accent || '#7c7ff7');
+    const open = el('button', 'tile-open');
+    open.type = 'button';
+    open.setAttribute('aria-label', `Open ${card.name}${locked ? ' (locked)' : ''}`);
+    const txt = el('span', 'tile-text');
+    txt.append(el('span', 'tile-name', card.name), el('span', 'tile-tag', locked ? 'Private · PC only' : card.status !== 'ready' ? 'Coming soon' : card.tagline || ''));
+    open.append(el('span', 'tile-icon', card.icon || '★'), txt);
+    open.addEventListener('click', () => openCard(card, t));
+    const star = el('button', 'tile-star' + (favs.has(card.id) ? ' on' : ''), favs.has(card.id) ? '★' : '☆');
+    star.type = 'button';
+    star.title = favs.has(card.id) ? 'Remove from favourites' : 'Add to favourites';
+    star.setAttribute('aria-label', `${star.title}: ${card.name}`);
+    star.setAttribute('aria-pressed', String(favs.has(card.id)));
+    star.addEventListener('click', () => toggleFav(card));
+    t.append(open, star);
+    return t;
+  }
+
+  /* --------------------------------- open ---------------------------------- */
   /** The "spawn" step: open the chosen card – or explain why it can't open. */
-  function openCard(card) {
-    const cardEl = cardEls[roster.indexOf(card)];
+  function openCard(card, tileEl) {
+    const cardEl = tileEl || cardEls[visible.indexOf(card)];
     if (HUB.isLocked(card)) {
       if (cardEl) { cardEl.classList.remove('shake'); void cardEl.offsetWidth; cardEl.classList.add('shake'); }
       HUB.toast(card.status === 'ready' ? `${card.name} is private – only on my own PC` : `${card.name}: will come soon`);
       return;
     }
+    const recent = (HUB.store.get('recentCards', []) || []).filter(id => id !== card.id);
+    HUB.store.set('recentCards', [card.id].concat(recent).slice(0, 5));
+    try { sessionStorage.setItem(LAST, card.id); } catch { /* ignore */ }
     if (cardEl) cardEl.classList.add('chosen');
     document.body.classList.add('fade-out');
     setTimeout(() => { location.href = HUB.cardUrl(card); }, 420);
@@ -198,13 +402,22 @@
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); enterHub(); }
       return;
     }
+    const s = $('#search');
+    if (e.target === s) {
+      if (e.key === 'Escape') { s.value = ''; query = ''; refresh(); s.blur(); }
+      else if (e.key === 'Enter' && visible.length) { e.preventDefault(); openCard(visible[current]); }
+      else if (prefs.view === 'carousel' && (e.key === 'ArrowDown')) { e.preventDefault(); focusActive(); }
+      return;
+    }
     if (e.target.closest && e.target.closest('input, textarea, select')) return;
+    if (e.key === '/') { e.preventDefault(); s.focus(); return; }
+    if (prefs.view !== 'carousel') return;                     // the grid uses normal Tab / Enter
     if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
     else if (e.key === 'Home') { e.preventDefault(); goTo(0); }
-    else if (e.key === 'End') { e.preventDefault(); goTo(roster.length - 1); }
-    else if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement && !e.target.classList.contains('game-card'))) {
-      e.preventDefault(); openCard(roster[current]);
+    else if (e.key === 'End') { e.preventDefault(); goTo(visible.length - 1); }
+    else if (e.key === 'Enter' && visible.length && !(e.target instanceof HTMLButtonElement && !e.target.classList.contains('game-card'))) {
+      e.preventDefault(); openCard(visible[current]);
     }
   }
 
@@ -241,10 +454,11 @@
     };
     const frame = () => {
       ctx.clearRect(0, 0, w, h);
+      const dark = document.documentElement.dataset.theme !== 'light';
       for (const b of bubbles) {
         if (!reduce) { b.y -= b.v; b.drift += 0.01; b.x += Math.sin(b.drift) * 0.3 * dpr; }
         if (b.y < -b.r * 2) { b.y = h + b.r; b.x = Math.random() * w; }
-        ctx.globalAlpha = 0.35;
+        ctx.globalAlpha = dark ? 0.22 : 0.35;
         ctx.fillStyle = b.c;
         ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
       }

@@ -21,7 +21,7 @@
  */
 'use strict';
 
-const VERSION = 'card-hub-v14';
+const VERSION = 'card-hub-v15';
 
 // Files saved on install so the app works offline right away (paths relative to this file)
 const CORE = [
@@ -42,6 +42,7 @@ const CORE = [
   'cards/checklist/index.html', 'cards/checklist/checklist.css', 'cards/checklist/cl-data.js', 'cards/checklist/cl-sync.js', 'cards/checklist/cl-app.js',
   'cards/library/index.html', 'cards/library/library.css', 'cards/library/lib-store.js', 'cards/library/lib-formats.js',
   'cards/library/lib-reader.js', 'cards/library/lib-series.js', 'cards/library/lib-sources.js', 'cards/library/lib-sync.js', 'cards/library/lib-app.js',
+  'cards/mock-exam/index.html', 'cards/mock-exam/mx-app.js', 'cards/mock-exam/mock.css', 'cards/calendar/index.html', 'cards/calendar/cal-ics.js', 'cards/calendar/cal-app.js', 'cards/calendar/calendar.css', 'cards/glossary/index.html', 'cards/glossary/gl-seed.js', 'cards/glossary/gl-app.js', 'cards/glossary/glossary.css', 'cards/weekly/index.html', 'cards/weekly/wk-app.js', 'cards/weekly/weekly.css', 'cards/reminders/index.html', 'cards/reminders/rm-client.js', 'cards/reminders/rm-app.js', 'cards/reminders/reminders.css', 'cards/backup/index.html', 'cards/backup/bk-app.js', 'cards/backup/backup.css', 'cards/reading/index.html', 'cards/reading/rg-log.js', 'cards/reading/rg-app.js', 'cards/reading/reading.css',
   'cards/library/vendor/jszip.min.js', 'cards/library/vendor/pdf.min.mjs', 'cards/library/vendor/pdf.worker.min.mjs'
 ];
 
@@ -64,13 +65,27 @@ self.addEventListener('activate', event => {
   );
 });
 
-// Tapping a notification (e.g. "Focus done" from the Focus card) brings Card Hub to the front
+// A push message from your reminder helper (tools/reminder-helper) – shown even when Card Hub is closed
+self.addEventListener('push', event => {
+  let m = {};
+  try { m = event.data ? event.data.json() : {}; } catch { m = { body: event.data && event.data.text() }; }
+  event.waitUntil(self.registration.showNotification(String(m.title || 'Card Hub').slice(0, 80), {
+    body: String(m.body || '').slice(0, 200), tag: m.tag || 'card-hub', icon: 'assets/icons/icon-192.png', badge: 'assets/icons/icon-192.png',
+    data: { url: typeof m.url === 'string' && m.url.startsWith('./') ? m.url : './' }
+  }));
+});
+
+// Tapping a notification (Focus done, a reminder …) brings Card Hub to the front, on the right card
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  const url = (event.notification.data && event.notification.data.url) || './';
+  const raw = (event.notification.data && event.notification.data.url) || './';
+  const target = new URL(raw, self.registration.scope);
+  if (target.origin !== self.location.origin) return;                // only our own pages
   event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-    for (const c of list) if (c.url.includes('/cards/focus/') && 'focus' in c) return c.focus();
-    return self.clients.openWindow ? self.clients.openWindow(url) : null;
+    const path = target.pathname;
+    for (const c of list) if (new URL(c.url).pathname === path && 'focus' in c) return c.focus();
+    for (const c of list) if (c.url.includes('/cards/focus/') && path.includes('/cards/focus/') && 'focus' in c) return c.focus();
+    return self.clients.openWindow ? self.clients.openWindow(target.href) : null;
   }));
 });
 

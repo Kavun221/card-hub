@@ -41,7 +41,7 @@ window.HUB_CARDS = [
     ],
     status: 'ready',
     path: 'cards/quiz-trainer/index.html',
-    category: 'Learning',
+    category: 'Study',
     version: '2.0',
     added: '2026-11-13',
     accent: '#6d6ff5',
@@ -120,7 +120,7 @@ window.HUB_CARDS = [
     ],
     status: 'ready',
     path: 'cards/timer/index.html',
-    category: 'Learning',
+    category: 'Study',
     version: '1.0',
     added: '2026-12-05',
     accent: '#00a888',
@@ -340,5 +340,138 @@ window.HUB_CARDS = [
     added: '2026-12-06',
     accent: '#3d8bfd',
     files: ['cards/links/index.html', 'lk-app.js', 'links.css']
+  },
+  {
+    id: "mock-exam",
+    name: "Mock exam",
+    icon: "🎯",
+    tagline: "Timed exam simulation",
+    description: "Practise like the real certification: random questions from your quizzes, a countdown, a pass mark and no answers until you hand in. Then your score per category, a full review, and one tap to turn the wrong answers into flashcards.",
+    howTo: [
+      "Pick one or more quizzes, the number of questions, the time limit and the pass mark.",
+      "⚐ flags a question for later; the question map shows what is answered.",
+      "When the time is up the exam is handed in automatically."
+    ],
+    status: 'ready',
+    path: 'cards/mock-exam/index.html',
+    category: 'Study',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#8b5cf6',
+    files: ['cards/mock-exam/index.html', 'mx-app.js', 'mock.css']
+  },
+  {
+    id: "glossary",
+    name: "Glossary",
+    icon: "📘",
+    tagline: "ServiceNow terms, searchable",
+    description: "A searchable A–Z list of terms and definitions. Start with the ServiceNow starter pack, find terms in your quizzes and notes, write your own, and turn them into flashcards.",
+    howTo: [
+      "⭐ Starter pack adds common ServiceNow terms.",
+      "🔎 finds “Term :: definition” lines in Notes and “What is …?” questions in your quizzes.",
+      "🗂️ Make flashcards turns the terms you see into a Flashcards deck."
+    ],
+    status: 'ready',
+    path: 'cards/glossary/index.html',
+    category: 'Study',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#2f8fd8',
+    files: ['cards/glossary/index.html', 'gl-seed.js', 'gl-app.js', 'glossary.css']
+  },
+  {
+    id: "calendar",
+    name: "Calendar",
+    icon: "📅",
+    tagline: "Every date in one month view",
+    description: "Exams, study-plan milestones, checklist due dates and your own events in one month view, with the time you studied on each day. Export everything to your iPhone, Outlook or Google calendar.",
+    howTo: [
+      "Tap a day to see it and add an event (it can repeat every week, month or year).",
+      "⇩ on an item adds just that one to your phone calendar.",
+      "“Export to calendar” makes one .ics file with everything coming up."
+    ],
+    status: 'ready',
+    path: 'cards/calendar/index.html',
+    category: 'Productivity',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#f0803c',
+    files: ['cards/calendar/index.html', 'cal-ics.js', 'cal-app.js', 'calendar.css']
+  },
+  {
+    id: "weekly",
+    name: "Weekly report",
+    icon: "📊",
+    tagline: "Your week in numbers",
+    description: "One page per week: study hours, focus sessions, quizzes, mock exams, flashcards, habits, puzzles and reading – each compared with the week before – plus charts and highlights.",
+    howTo: [
+      "‹ › to look at earlier weeks.",
+      "▲ / ▼ shows the change from the week before.",
+      "Hover or tap a bar to see its value."
+    ],
+    status: 'ready',
+    path: 'cards/weekly/index.html',
+    category: 'Productivity',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#5b7cfa',
+    files: ['cards/weekly/index.html', 'wk-app.js', 'weekly.css']
+  },
+  {
+    id: "reminders",
+    name: "Reminders",
+    icon: "🔔",
+    tagline: "Notifications, even when closed",
+    description: "Reminders at set times – every day, on some weekdays or once – plus automatic ones for due flashcards and your exam countdown. With your own free Cloudflare helper they arrive even when Card Hub is closed.",
+    howTo: [
+      "Add reminders or pick an idea (study time, Daily puzzle, weekly report).",
+      "⚙ Setup: make keys, put them in your Cloudflare helper, paste its address here.",
+      "🔔 Turn on on this device – on iPhone from the Home Screen app."
+    ],
+    status: 'ready',
+    path: 'cards/reminders/index.html',
+    category: 'Productivity',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#e5a50a',
+    files: ['cards/reminders/index.html', 'rm-client.js', 'rm-app.js', 'reminders.css', 'tools/reminder-helper/worker.js']
+  },
+  {
+    id: "reading",
+    name: "Reading goals",
+    icon: "📈",
+    tagline: "Books per year, pages per day",
+    description: "Set a yearly book goal and a daily page goal. The Library logs your pages and reading time while you read; see your pace, streak, a 12-week calendar and the books you finished this year.",
+    howTo: [
+      "⚙ Goals: books per year and pages per day.",
+      "Just read in the Library – pages are counted automatically.",
+      "Finished books count when the Library marks them finished."
+    ],
+    status: 'ready',
+    path: 'cards/reading/index.html',
+    category: 'Reading',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#c9792b',
+    files: ['cards/reading/index.html', 'rg-log.js', 'rg-app.js', 'reading.css']
+  },
+  {
+    id: "backup",
+    name: "Backup",
+    icon: "💾",
+    tagline: "All your data in one file",
+    description: "Save everything Card Hub keeps on this device – settings, quizzes, card data, book records, covers and optionally the book files – in one file, and restore it later. Your GitHub token is never included.",
+    howTo: [
+      "⇩ Download backup (tick “Include the book files” for a full copy).",
+      "Keep the file in iCloud Drive, OneDrive or on a USB stick.",
+      "⇧ Restore: a safety copy of your current data is downloaded first."
+    ],
+    status: 'ready',
+    path: 'cards/backup/index.html',
+    category: 'Tools',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#22a39f',
+    files: ['cards/backup/index.html', 'bk-app.js', 'backup.css']
   },
 ];

@@ -140,7 +140,7 @@
     if (b.hasFile) btn(b.percent > 0 && !b.finished ? 'Continue reading ▶' : 'Read ▶', 'primary big', () => { d.close(); readBook(b); });
     else if (b.inRepo && HUB.sync.isOn()) btn('☁ Download from my sync', 'primary big', async e => { e.target.disabled = true; e.target.textContent = 'Downloading…'; try { await LIB.fetchFromSync(b); HUB.toast('Downloaded to this device'); showBook(b); refresh(); } catch (err) { HUB.toast(err.message); e.target.disabled = false; e.target.textContent = '☁ Download from my sync'; } });
     else { btn('Import the file on this device', 'primary big', () => { d.close(); $('#fileIn').click(); }); body.append(el('p', 'note', 'This book is in your library on another device. Import the same file here (for example from iCloud Drive or OneDrive) – your reading position is picked up automatically.')); }
-    btn(b.finished ? 'Mark as not finished' : 'Mark as finished ✓', '', async () => { b.finished = !b.finished; if (b.finished) b.percent = 100; b.updated = Date.now(); await LIB.putBook(b); LIB.syncSoon(); showBook(b); refresh(); });
+    btn(b.finished ? 'Mark as not finished' : 'Mark as finished ✓', '', async () => { b.finished = !b.finished; if (b.finished) { b.percent = 100; b.finishedAt = Date.now(); } else b.finishedAt = null; b.updated = Date.now(); await LIB.putBook(b); LIB.syncSoon(); showBook(b); refresh(); });
     body.append(acts);
 
     // keep a copy in the repository (small books only)
@@ -307,9 +307,11 @@
         const cur = (await LIB.getBook(sr.id)) || sr;
         const ch = cur.chapters.find(x => x.id === c.id); if (!ch) return;
         if (st.atEnd) ch.read = true;
+        if (window.RG) RG.track({ id: c.id, title: `${sr.title} · ${c.title}` }, st.percent, LIB.pagedFormat(c.format) ? c.pages : 0);   // reading log (Reading goals card)
         cur.pos = { ch: c.id, pos: st.pos };
         cur.percent = LIB.seriesProgress(cur, c.id, st.atEnd ? 100 : st.percent);
         cur.finished = cur.chapters.every(x => x.read);
+        if (cur.finished && !cur.finishedAt) cur.finishedAt = Date.now();
         cur.lastRead = Date.now(); cur.updated = Date.now();
         await LIB.putBook(cur); Object.assign(sr, cur);
         LIB.syncSoon();
@@ -326,8 +328,9 @@
     LIB.reader.open(b, blob, {
       onProgress: async s => {
         const cur = (await LIB.getBook(b.id)) || b;
+        if (window.RG) RG.track(cur, s.percent, LIB.pagedFormat(cur.format) ? cur.pages : 0);   // reading log (Reading goals card)
         cur.pos = s.pos; cur.percent = Math.round(s.percent * 10) / 10; cur.lastRead = Date.now(); cur.updated = Date.now();
-        if (s.atEnd && !cur.finished) { cur.finished = true; cur.percent = 100; }
+        if (s.atEnd && !cur.finished) { cur.finished = true; cur.percent = 100; cur.finishedAt = Date.now(); }
         await LIB.putBook(cur); Object.assign(b, cur);
         LIB.syncSoon();
       },
