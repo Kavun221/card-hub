@@ -291,7 +291,7 @@
     $('#selectView').hidden = V !== 'select';
     $('#storeView').hidden = V !== 'store';
     $('#groups').hidden = V === 'worlds' || V === 'select' || V === 'store';      // these views group by world themselves
-    $('#recent').classList.toggle('in-store', V === 'store');
+    $('#recent').classList.toggle('quiet', V === 'store' || V === 'select');      // Select has its own 🔥 Recent filter
     $('#vStore').setAttribute('aria-pressed', String(V === 'store'));
     $('#vCarousel').setAttribute('aria-pressed', String(V === 'carousel'));
     $('#vGrid').setAttribute('aria-pressed', String(V === 'grid'));
