@@ -13,7 +13,7 @@
   'use strict';
   const { $, el } = HUB;
   HUB.cardShell('sync');
-  const NAMES = { 'quiz-trainer': 'Quiz Trainer', timer: 'Study Timer', library: 'Library', checklist: 'Checklists', games: 'Mind Games' };
+  const NAMES = { 'quiz-trainer': 'Quiz Trainer', timer: 'Study Timer', library: 'Library', checklist: 'Checklists', games: 'Mind Games', focus: 'Focus', flashcards: 'Flashcards', exams: 'Exam Planner', notes: 'Notes', habits: 'Habits', links: 'Link vault' };
 
   function drawStatus() {
     const box = $('#statusBox'); box.textContent = '';

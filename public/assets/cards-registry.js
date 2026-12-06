@@ -131,7 +131,7 @@ window.HUB_CARDS = [
     name: 'GitHub Sync',
     icon: '☁️',
     tagline: 'Same data on PC and iPhone',
-    description: 'Connects this device to your PRIVATE GitHub repository (card-hub-data) with a token that can only touch that repository. Quiz Trainer, Study Timer, Library, Checklists and Mind Games then keep their data in sync between your PC and your iPhone app – also on mobile data. Public repositories are refused.',
+    description: 'Connects this device to your PRIVATE GitHub repository (card-hub-data) with a token that can only touch that repository. Quiz Trainer, Study Timer, Library, Checklists, Mind Games, Focus, Flashcards, Exam Planner, Notes, Habits and Link vault then keep their data in sync between your PC and your iPhone app – also on mobile data. Public repositories are refused.',
     howTo: [
       'Create a private repository card-hub-data on GitHub.',
       'Create a fine-grained token: only that repository, Contents: Read and write.',
@@ -207,5 +207,138 @@ window.HUB_CARDS = [
     added: '2026-12-06',
     accent: '#7c5cf0',
     files: ['cards/games/index.html', 'gm-core.js', 'gm-words.js', 'gm-sudoku.js', 'gm-crossword.js', 'gm-wordsearch.js', 'gm-memory.js', 'gm-math.js', 'gm-app.js', 'games.css']
+  },
+  {
+    id: 'today',
+    name: 'Today',
+    icon: '🌅',
+    tagline: 'Your day at a glance',
+    description: 'A start page for your day: study time, focus sessions, flashcards due, exams coming up, checklist cards due, the book you are reading, the Daily puzzle and your habits – with a button to jump into each card.',
+    howTo: [
+      'Open it first thing – everything for today is on one page.',
+      'Tap a box to go to that card.',
+      'Tick habits right here.'
+    ],
+    status: 'ready',
+    path: 'cards/today/index.html',
+    category: 'Productivity',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#f2a600',
+    files: ['cards/today/index.html', 'td-app.js', 'today.css', 'assets/hub-data.js']
+  },
+  {
+    id: 'focus',
+    name: 'Focus',
+    icon: '🍅',
+    tagline: 'Pomodoro timer with notifications',
+    description: 'Pomodoro focus timer: 25 minutes focus, 5 minutes break, a long break after every 4 rounds (all adjustable). A notification, sound and vibration when time is up. Finished focus time can be logged in Study Timer.',
+    howTo: [
+      'Write what you work on (optional) and press ▶ Start.',
+      'Turn on notifications once – you get a message when a focus or break ends.',
+      '⚙ Settings: lengths, automatic start, sound, and the Study Timer category to log to.'
+    ],
+    status: 'ready',
+    path: 'cards/focus/index.html',
+    category: 'Study',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#e5484d',
+    files: ['cards/focus/index.html', 'fc-app.js', 'focus.css', '../timer/timer-data.js']
+  },
+  {
+    id: 'flashcards',
+    name: 'Flashcards',
+    icon: '🗂️',
+    tagline: 'Spaced repetition – remember for good',
+    description: 'Flashcards that come back right before you would forget them (spaced repetition). Make cards yourself or turn the questions you got wrong in Quiz Trainer into cards with one tap.',
+    howTo: [
+      '“+ From Quiz Trainer” adds the questions you got wrong (or a whole quiz) as cards.',
+      'Press ▶ Review: think of the answer, tap Show answer, then rate how well you knew it.',
+      'Again / Hard / Good / Easy decides when the card comes back.'
+    ],
+    status: 'ready',
+    path: 'cards/flashcards/index.html',
+    category: 'Study',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#0e9aa7',
+    files: ['cards/flashcards/index.html', 'fl-srs.js', 'fl-app.js', 'flashcards.css']
+  },
+  {
+    id: 'exams',
+    name: 'Exam Planner',
+    icon: '🎓',
+    tagline: 'Countdown, plan and readiness',
+    description: 'Plan your certifications: exam date and countdown, a study plan with milestones, and a readiness score from your real numbers – study hours (Study Timer), quiz scores (Quiz Trainer) and open tasks (Checklists).',
+    howTo: [
+      '“+ New exam”: name, date, and link the quizzes, Study Timer categories and checklist board that belong to it.',
+      'Set your targets (hours, quiz score).',
+      'The readiness meter shows how close you are; add milestones to the plan.'
+    ],
+    status: 'ready',
+    path: 'cards/exams/index.html',
+    category: 'Study',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#6d5cf0',
+    files: ['cards/exams/index.html', 'ex-app.js', 'exams.css']
+  },
+  {
+    id: 'notes',
+    name: 'Notes',
+    icon: '📝',
+    tagline: 'Notes with tags and search',
+    description: 'Quick notes with headings, lists, checkboxes, links and code, tags and search – synced. Notes you write while reading in the Library land here too.',
+    howTo: [
+      '“+ New note” – write; it saves by itself.',
+      'Use # for headings, - for lists, [ ] for checkboxes, **bold**.',
+      'Add #tags in the tag field and filter by them; 📌 pins a note to the top.'
+    ],
+    status: 'ready',
+    path: 'cards/notes/index.html',
+    category: 'Productivity',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#d9822b',
+    files: ['cards/notes/index.html', 'nt-md.js', 'nt-app.js', 'notes.css']
+  },
+  {
+    id: 'habits',
+    name: 'Habits',
+    icon: '🔁',
+    tagline: 'Daily habits and streaks',
+    description: 'Track daily habits with streaks and a 12-week calendar. Some tick themselves: study 30 minutes (Study Timer), solve the Daily puzzle (Mind Games), read (Library), a focus session (Focus).',
+    howTo: [
+      '“+ New habit” – pick a name and icon, or an automatic one.',
+      'Tap today’s circle to tick it.',
+      'The calendar shows the last 12 weeks; the flame is your streak.'
+    ],
+    status: 'ready',
+    path: 'cards/habits/index.html',
+    category: 'Productivity',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#2fa36b',
+    files: ['cards/habits/index.html', 'hb-app.js', 'habits.css']
+  },
+  {
+    id: 'links',
+    name: 'Link vault',
+    icon: '🔗',
+    tagline: 'Save and find useful links',
+    description: 'Keep useful links – documentation, community posts, course pages – with tags, a note and search, synced to your phone.',
+    howTo: [
+      '“+ Add link”: paste the address, add a title, tags and a note.',
+      'Search or filter by tag; tap a link to open it.',
+      '📌 pins your most used links to the top.'
+    ],
+    status: 'ready',
+    path: 'cards/links/index.html',
+    category: 'Productivity',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#3d8bfd',
+    files: ['cards/links/index.html', 'lk-app.js', 'links.css']
   },
 ];

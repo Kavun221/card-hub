@@ -1,0 +1,74 @@
+/*
+ * ============================================================================
+ *  records.js – a synced list of records, shared by the newer cards
+ *  (Flashcards, Exam Planner, Notes, Habits, Links, Focus).
+ * ============================================================================
+ *  const store = HUB.records('notes', 'notes/notes.json')
+ *    store.all()            live records (not deleted)
+ *    store.get(id)          one record
+ *    store.put(rec)         add/change (sets id if missing, and "updated" = now) → the record
+ *    store.remove(id)       delete (keeps a small tombstone so other devices delete it too)
+ *    store.onChange(fn)     called after every change here or from a sync
+ *    store.syncNow() / store.syncSoon()
+ *    store.badge()          the "☁ Synced 12:05" button for the card's header
+ *
+ *  Saved on this device in localStorage "hub:rec:<name>"; synced (if GitHub Sync is set up)
+ *  to the file you give, in your PRIVATE repository card-hub-data. Merge rule: per record
+ *  the newest change wins (HUB.sync.mergeById). Tombstones older than 90 days are removed.
+ * ============================================================================
+ */
+(function () {
+  'use strict';
+  const stores = {};
+  HUB.newId = () => [...crypto.getRandomValues(new Uint8Array(10))].map(b => (b % 36).toString(36)).join('');
+
+  HUB.records = (name, file) => {
+    if (stores[name]) return stores[name];
+    const KEY = 'rec:' + name, KEEP = 90 * 86400000;
+    let data = HUB.store.get(KEY, []) || [];
+    const listeners = [];
+    const fire = () => listeners.forEach(fn => { try { fn(); } catch (e) { console.error(e); } });
+    const save = () => { HUB.store.set(KEY, data); fire(); s.syncSoon(); };
+    let busy = false, again = false, timer = null;
+
+    const s = {
+      name,
+      all: () => data.filter(r => !r.deleted),
+      raw: () => data,
+      get: id => data.find(r => r.id === id && !r.deleted) || null,
+      put: rec => {
+        rec.id = rec.id || HUB.newId();
+        rec.updated = Date.now();
+        if (!rec.created) rec.created = rec.updated;
+        const i = data.findIndex(r => r.id === rec.id);
+        if (i >= 0) data[i] = rec; else data.push(rec);
+        save(); return rec;
+      },
+      remove: id => { const i = data.findIndex(r => r.id === id); if (i < 0) return; data[i] = { id, deleted: true, updated: Date.now() }; save(); },
+      onChange: fn => listeners.push(fn),
+      reload: () => { data = HUB.store.get(KEY, []) || []; },
+      syncSoon: () => { if (!HUB.sync.isOn()) return; clearTimeout(timer); timer = setTimeout(s.syncNow, 2500); },
+      syncNow: async () => {
+        if (!HUB.sync.isOn()) return;
+        if (busy) { again = true; return; }
+        busy = true; HUB.sync.status(name, 'syncing');
+        try {
+          const merge = (remote, local) => ({ app: 'Card Hub · ' + name, records: HUB.sync.mergeById(remote && remote.records, local.records).filter(r => !(r.deleted && Date.now() - (r.updated || 0) > KEEP)) });
+          const merged = await HUB.sync.update(file, merge, { records: data }, 'Card Hub: ' + name);
+          const next = HUB.sync.mergeById(merged.records, data);      // keep changes made while syncing
+          const changed = JSON.stringify(next) !== JSON.stringify(data);
+          data = next; HUB.store.set(KEY, data);
+          HUB.sync.status(name, 'ok', `${s.all().length} items`);
+          if (changed) fire();
+        } catch (e) { HUB.sync.status(name, e.offline ? 'offline' : 'error', e.message); }
+        finally { busy = false; if (again) { again = false; s.syncSoon(); } }
+      },
+      badge: () => HUB.sync.badge(name, s.syncNow)
+    };
+    // sync when the page opens, comes back into view or gets internet again
+    addEventListener('online', () => s.syncNow());
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) s.syncNow(); });
+    stores[name] = s;
+    return s;
+  };
+})();

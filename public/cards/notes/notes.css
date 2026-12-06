@@ -1,0 +1,34 @@
+/* notes.css – Notes card. Shared parts: assets/cards-ui.css */
+body { --accent: #d9822b; }
+.nt { max-width: 1180px; }
+.nt-wrap { display: grid; grid-template-columns: 320px 1fr; gap: 14px; align-items: start; }
+.nt-side .row { margin-bottom: 10px; }
+.nlist { display: flex; flex-direction: column; gap: 6px; max-height: calc(100vh - 190px); overflow-y: auto; }
+.nlist .chips { margin-bottom: 6px; }
+.nitem { text-align: left; border: 1px solid var(--hub-line); background: var(--hub-panel); color: var(--hub-ink); border-radius: 12px; padding: 9px 12px; cursor: pointer; font: inherit; }
+.nitem.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--hub-panel)); }
+.ntl { font-weight: 700; }
+.nitem .ntl, .nitem .np { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nt-ed { min-height: 60vh; margin: 0; }
+.ntitle { width: 100%; font-size: 20px; font-weight: 800; border-color: transparent; background: transparent; padding: 8px 4px; margin-top: 6px; }
+.ntitle:focus, .ntags:focus { border-color: var(--hub-line); background: var(--hub-field); }
+.ntags { width: 100%; font-size: 14px; border-color: transparent; background: transparent; padding: 4px; color: var(--accent); }
+.nbody { min-height: 55vh; margin-top: 8px; font-family: var(--hub-mono); font-size: 15px; line-height: 1.55; }
+.src { margin: 4px; }
+.npreview { line-height: 1.6; overflow-wrap: anywhere; padding: 4px; }
+.npreview h2, .npreview h3, .npreview h4 { margin: 14px 0 6px; }
+.npreview code { background: var(--hub-field); border-radius: 5px; padding: 1px 5px; font-family: var(--hub-mono); font-size: .92em; }
+.npreview pre { background: var(--hub-field); border-radius: 10px; padding: 10px; overflow-x: auto; }
+.npreview pre code { background: none; padding: 0; }
+.npreview blockquote { border-left: 4px solid var(--accent); margin: 8px 0; padding: 2px 12px; color: var(--hub-muted); }
+.npreview a { color: var(--hub-link); }
+.npreview ul.todo { list-style: none; padding-left: 4px; }
+.npreview ul.todo li.done span { text-decoration: line-through; color: var(--hub-muted); }
+.npreview input[type=checkbox] { width: 17px; height: 17px; accent-color: var(--accent); vertical-align: -3px; }
+@media (max-width: 759px) {
+  .nt-wrap { grid-template-columns: 1fr; }
+  .nt-ed { display: none; }
+  body.nt-open .nt-ed { display: block; }
+  body.nt-open .nt-side { display: none; }
+  .nlist { max-height: none; }
+}

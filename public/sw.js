@@ -21,7 +21,7 @@
  */
 'use strict';
 
-const VERSION = 'card-hub-v13';
+const VERSION = 'card-hub-v14';
 
 // Files saved on install so the app works offline right away (paths relative to this file)
 const CORE = [
@@ -36,6 +36,7 @@ const CORE = [
   'cards/sync/index.html', 'cards/sync/sync-card.css', 'cards/sync/sync-card.js',
   'cards/tech-table/index.html', 'cards/tech-table/tech-table.css', 'cards/tech-table/tech-table.js',
   'cards/about-me/index.html', 'cards/about-me/about-me.css', 'cards/about-me/about-me.js', 'cards/about-me/about-content.js',
+  'assets/records.js', 'assets/hub-data.js', 'assets/cards-ui.css', 'cards/today/index.html', 'cards/today/td-app.js', 'cards/today/today.css', 'cards/focus/index.html', 'cards/focus/fc-app.js', 'cards/focus/focus.css', 'cards/flashcards/index.html', 'cards/flashcards/fl-srs.js', 'cards/flashcards/fl-app.js', 'cards/flashcards/flashcards.css', 'cards/exams/index.html', 'cards/exams/ex-app.js', 'cards/exams/exams.css', 'cards/notes/index.html', 'cards/notes/nt-md.js', 'cards/notes/nt-app.js', 'cards/notes/notes.css', 'cards/habits/index.html', 'cards/habits/hb-app.js', 'cards/habits/habits.css', 'cards/links/index.html', 'cards/links/lk-app.js', 'cards/links/links.css',
   'cards/games/index.html', 'cards/games/games.css', 'cards/games/gm-core.js', 'cards/games/gm-words.js', 'cards/games/gm-sudoku.js', 'cards/games/gm-crossword.js',
   'cards/games/gm-wordsearch.js', 'cards/games/gm-memory.js', 'cards/games/gm-math.js', 'cards/games/gm-app.js',
   'cards/checklist/index.html', 'cards/checklist/checklist.css', 'cards/checklist/cl-data.js', 'cards/checklist/cl-sync.js', 'cards/checklist/cl-app.js',
@@ -61,6 +62,16 @@ self.addEventListener('activate', event => {
       .then(keys => Promise.all(keys.filter(k => k.startsWith('card-hub-') && k !== VERSION).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
+});
+
+// Tapping a notification (e.g. "Focus done" from the Focus card) brings Card Hub to the front
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || './';
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const c of list) if (c.url.includes('/cards/focus/') && 'focus' in c) return c.focus();
+    return self.clients.openWindow ? self.clients.openWindow(url) : null;
+  }));
 });
 
 self.addEventListener('fetch', event => {

@@ -1,0 +1,22 @@
+/* flashcards.css – Flashcards card. Shared parts: assets/cards-ui.css */
+body { --accent: #0e9aa7; }
+.center { justify-content: center; text-align: center; }
+.fl-hero { text-align: center; }
+.fl-due { font-size: 54px; font-weight: 800; color: var(--accent); line-height: 1; }
+.fl-hero .row { margin-top: 14px; }
+.deck { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--hub-line); }
+.deck:first-of-type { border-top: 0; }
+.deck .bar { margin-top: 6px; max-width: 260px; }
+.tag.hot { background: var(--accent); color: #fff; border-color: var(--accent); }
+.fl-card { min-height: 220px; display: flex; flex-direction: column; justify-content: center; }
+.fl-text { white-space: pre-wrap; font-size: 18px; line-height: 1.5; overflow-wrap: anywhere; }
+.fl-text.back { color: var(--accent); font-weight: 600; }
+.fl-card hr { width: 100%; border: 0; border-top: 1px dashed var(--hub-line); margin: 16px 0; }
+.fl-acts { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.grade { display: flex; flex-direction: column; align-items: center; min-width: 76px; padding: 10px 12px; }
+.grade small { font-weight: 500; color: var(--hub-muted); font-size: 12px; }
+.grade.g0 b { color: var(--hub-bad); } .grade.g1 b { color: #d9822b; } .grade.g2 b { color: var(--hub-good); } .grade.g3 b { color: var(--hub-link); }
+.search { width: 100%; margin: 10px 0; }
+.clist { display: flex; flex-direction: column; gap: 6px; }
+.crow { display: flex; gap: 8px; align-items: center; background: var(--hub-panel); border: 1px solid var(--hub-line); border-radius: 12px; padding: 8px 10px; }
+.cf { font-weight: 600; overflow-wrap: anywhere; }
