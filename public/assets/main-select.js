@@ -153,6 +153,7 @@ window.HUB_SELECT = function (api) {
     [[o ? `${o.n}×` : '–', 'opened'], [o ? ago(o.last) : 'never', 'last used'], [locked ? '🔒' : c.status === 'ready' ? '✓' : '⏳', locked ? 'private' : c.status === 'ready' ? 'ready' : 'soon'], ['v' + (c.version || '1.0'), 'version']]
       .forEach(([v, k]) => { const s = el('div', 'sp-stat'); s.append(el('b', '', v), el('span', '', k)); stats.append(s); });
     const more = el('div', 'sp-more' + (details ? ' open' : ''));
+    if (c.tagline) more.append(el('p', 'sp-tagline-m', c.tagline));
     more.append(el('p', 'sp-desc', locked ? 'Private card – it only runs on my own PC, behind a password.' : c.description || ''));
     if (!locked && (c.howTo || []).length) {
       more.append(el('div', 'sp-abh', 'Abilities'));
