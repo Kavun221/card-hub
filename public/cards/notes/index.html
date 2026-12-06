@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<!--
+  Notes card – notes with simple formatting, tags and search, synced.
+    nt-md.js    safe formatting (headings, lists, todos, links)
+    nt-app.js   the screen (load last)
+-->
+<html lang="en" data-root="../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Notes</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Card Hub">
+  <meta name="theme-color" content="#080a18">
+  <script src="../../assets/theme.js"></script>
+  <link rel="stylesheet" href="../../assets/common.css">
+  <link rel="stylesheet" href="../../assets/cards-ui.css">
+  <link rel="stylesheet" href="notes.css">
+</head>
+<body class="dark">
+  <main class="cu nt">
+    <div class="cu-top"><h1>📝 Notes</h1><span id="syncSlot"></span></div>
+    <div class="nt-wrap">
+      <aside class="nt-side">
+        <div class="row"><input id="search" type="search" class="grow" placeholder="Search notes" aria-label="Search notes"><button id="new" type="button" class="btn primary">+ New note</button></div>
+        <div id="list" class="nlist"></div>
+      </aside>
+      <section id="editor" class="nt-ed panel"></section>
+    </div>
+  </main>
+  <script src="../../assets/site-config.js"></script>
+  <script src="../../assets/cards-registry.js"></script>
+  <script src="../../assets/common.js"></script>
+  <script src="../../assets/sync.js"></script>
+  <script src="../../assets/records.js"></script>
+  <script src="../../assets/hub-data.js"></script>
+  <script src="nt-md.js"></script>
+  <script src="nt-app.js"></script>
+</body>
+</html>

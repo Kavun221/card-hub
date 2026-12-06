@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!--
+  Focus card – Pomodoro timer: focus / short break / long break, with a notification,
+  sound and vibration when time is up. Finished focus time can be logged in Study Timer.
+    fc-app.js   everything (load last). Uses ../timer/timer-data.js to log sessions.
+-->
+<html lang="en" data-root="../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Focus</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Card Hub">
+  <meta name="theme-color" content="#080a18">
+  <script src="../../assets/theme.js"></script>
+  <link rel="stylesheet" href="../../assets/common.css">
+  <link rel="stylesheet" href="../../assets/cards-ui.css">
+  <link rel="stylesheet" href="focus.css">
+</head>
+<body class="dark">
+  <main class="cu fc">
+    <div class="cu-top"><h1>🍅 Focus</h1><span id="syncSlot"></span></div>
+    <div id="alarm" class="alarm" role="alert" hidden></div>
+    <div class="ph-tabs" role="tablist">
+      <button type="button" class="ph-tab" data-ph="focus">🍅 Focus</button>
+      <button type="button" class="ph-tab" data-ph="short">☕ Short break</button>
+      <button type="button" class="ph-tab" data-ph="long">🌴 Long break</button>
+    </div>
+    <div class="dial">
+      <svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="108" class="track"/><circle id="arc" cx="120" cy="120" r="108" class="arc"/></svg>
+      <div class="dial-in"><div id="phase" class="phase"></div><div id="time" class="time" aria-live="off">25:00</div><div id="round" class="muted small"></div></div>
+    </div>
+    <input id="task" class="task" placeholder="What are you working on? (optional)" maxlength="120" aria-label="What are you working on">
+    <div class="ctrls">
+      <button type="button" id="reset" class="btn" title="Back to the start of this phase">↺ Reset</button>
+      <button type="button" id="go" class="btn primary big">▶ Start</button>
+      <button type="button" id="skip" class="btn" title="Go to the next phase">⏭ Skip</button>
+    </div>
+    <div class="ctrls"><span id="notifyState" class="notify"></span><button type="button" id="gear" class="btn">⚙ Settings</button></div>
+    <section class="panel"><h2>Today</h2><div id="stats" class="stats"></div><div id="today" class="hlist"></div></section>
+    <p class="muted small">Notifications appear while Card Hub is open – also in the background. When the app is closed completely, browsers can’t show them. On iPhone: add Card Hub to the Home Screen (iOS 16.4+) and turn notifications on there.</p>
+  </main>
+  <dialog id="settings" class="cu-dlg"></dialog>
+  <script src="../../assets/site-config.js"></script>
+  <script src="../../assets/cards-registry.js"></script>
+  <script src="../../assets/common.js"></script>
+  <script src="../../assets/sync.js"></script>
+  <script src="../../assets/records.js"></script>
+  <script src="../../assets/hub-data.js"></script>
+  <script src="../timer/timer-data.js"></script>
+  <script src="fc-app.js"></script>
+</body>
+</html>

@@ -610,6 +610,15 @@ table{max-width:100%;font-size:.9em;}`;
   // wire the frame once
   document.addEventListener('DOMContentLoaded', () => {
     $('#rBack').onclick = close;
+    // 📝 a note about what you are reading → saved in the Notes card (tag "book", synced)
+    $('#rNote').onclick = () => {
+      if (!engine || !HUB.records) return;
+      const at = engine.state().label;
+      const text = prompt(`Note – ${book.title}\n(${at})`);
+      if (!text || !text.trim()) return;
+      HUB.records('notes', 'notes/notes.json').put({ title: `${book.title} – ${at}`.slice(0, 140), body: text.trim(), tags: ['book'], pinned: false, source: { book: book.title, at } });
+      HUB.toast('Saved in Notes 📝');
+    };
     $('#rSet').onclick = () => ($('#rPanel').hidden || !$('#rPanel').querySelector('.rp-label') ? showSettings() : ($('#rPanel').hidden = true));
     $('#rToc').onclick = () => ($('#rPanel').hidden ? showToc() : ($('#rPanel').hidden = true));
     $('#rSlider').oninput = () => engine && engine.goPercent(Number($('#rSlider').value) / 1000);
