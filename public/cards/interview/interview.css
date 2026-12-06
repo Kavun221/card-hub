@@ -1,0 +1,19 @@
+/* interview.css – Interview trainer */
+body { --accent: #364fc7; }
+.roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.rolec { text-align: left; border: 1px solid var(--hub-line); border-radius: 14px; background: var(--hub-panel); color: var(--hub-ink); padding: 12px; font: inherit; cursor: pointer; }
+.rolec.on { border: 2px solid var(--accent); } .ri { font-size: 26px; } .rn { font-weight: 800; }
+.qrow { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--hub-line); }
+.qt { font-weight: 700; } .center { text-align: center; justify-content: center; }
+.qbox { border-left: 5px solid var(--accent); } .qbig { font: 800 24px/1.35 var(--hub-display); margin-top: 4px; }
+.btn.live { background: var(--hub-bad); border-color: var(--hub-bad); animation: pulse 1.2s infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--hub-bad) 25%, transparent); } }
+.tmr { font: 800 22px var(--hub-mono); } .tmr.long { color: var(--hub-gold); }
+.panel textarea { margin-top: 10px; font-size: 16px; }
+.note { background: color-mix(in srgb, var(--hub-gold) 14%, var(--hub-panel)); border-radius: 10px; padding: 8px 12px; font-size: 13.5px; }
+.score { width: 96px; height: 96px; border-radius: 50%; margin: 0 auto 8px; display: grid; place-items: center; font: 900 28px var(--hub-display); color: #fff; }
+.score.ok { background: var(--hub-good); } .score.mid { background: #e2a000; } .score.bad { background: var(--hub-bad); }
+.kp { margin: 12px 0; } .kp h3 { margin: 0 0 6px; font-size: 15px; }
+.good { color: var(--hub-good); font-weight: 600; } .miss { color: var(--hub-muted); }
+.model summary { cursor: pointer; font-weight: 800; } .model p { background: var(--hub-field); border-radius: 10px; padding: 10px; }
+.star { color: var(--hub-muted); } .star.on { color: var(--hub-gold); }

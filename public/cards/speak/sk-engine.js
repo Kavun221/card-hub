@@ -14,6 +14,8 @@
  *           the words are lined up (like a "diff"): a word counts fully when it is the same, partly
  *           ("close") when it is at least 70 % alike (letter edit distance), and not at all when
  *           missing. Extra words cost a little. The best of the recognizer's alternatives is used.
+ *           Chinese and Japanese are compared character by character (they don't use spaces).
+ *           SK.best(variants, heard, lang, name) – the best score over several accepted spellings.
  *           SK.answered(heard, keys) – does a free answer contain one of the key words?
  *
  *  ADAPT    one synced record per language (speak/progress.json):
@@ -71,10 +73,13 @@ window.SK = window.SK || {};
   /* -------------------------------- scoring -------------------------------- */
   const NUM_NO = ['null', 'en', 'to', 'tre', 'fire', 'fem', 'seks', 'sju', 'åtte', 'ni', 'ti', 'elleve', 'tolv', 'tretten', 'fjorten', 'femten', 'seksten', 'sytten', 'atten', 'nitten', 'tjue'];
   SK.norm = (s, lang) => {
-    let t = String(s || '').toLowerCase().replace(/[.,!?¿¡«»"“”'’:;()\-–—]/g, ' ').replace(/\s+/g, ' ').trim();
+    let t = String(s || '').toLowerCase().replace(/[.,!?¿¡«»"“”'’:;()\-–—。、！？，「」・…]/g, ' ').replace(/\s+/g, ' ').trim();
     if (lang === 'no') t = t.replace(/\b(\d{1,2})\b/g, (m, n) => NUM_NO[Number(n)] || m).replace(/\bkl\b/g, 'klokka').replace(/\bklokken\b/g, 'klokka');
     return t;
   };
+  /** words – or single characters for Chinese and Japanese (no spaces between words) */
+  const CHARS = l => l === 'zh' || l === 'ja';
+  SK.tokens = (s, lang) => CHARS(lang) ? [...SK.norm(s, lang).replace(/\s+/g, '')].map(c => (c === '\u0001' ? c : c)) : SK.norm(s, lang).split(' ').filter(Boolean);
   const lev = (a, b) => {
     const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
     let prev = Array.from({ length: n + 1 }, (_, j) => j);
@@ -99,19 +104,21 @@ window.SK = window.SK || {};
 
   SK.compare = (target, heard, lang, name) => {
     const nameNorm = SK.norm(name || '', lang).split(' ').filter(Boolean);
-    const t = SK.norm(target.replace('{name}', '\u0001'), lang).split(' ').filter(Boolean);
+    const hasName = target.includes('{name}');
+    const t = SK.tokens(target.replace('{name}', '\u0001'), lang);
     const wild = new Set(t.map((w, i) => (w === '\u0001' || nameNorm.includes(w) ? i : -1)).filter(i => i >= 0));
     let best = { score: 0, words: t.map(w => ({ w, ok: 'miss', heard: '', s: 0 })), heard: '' };
     (heard.length ? heard : [{ text: '' }]).forEach(h => {
-      const hw = SK.norm(h.text, lang).split(' ').filter(Boolean);
+      const hw = SK.tokens(h.text, lang);
       const words = align(t, hw, wild);
-      const got = words.reduce((a, x) => a + x.s, 0), extra = Math.max(0, hw.length - t.length);
-      const score = Math.max(0, Math.round((got / Math.max(1, t.length)) * 100 - extra * 4));
+      const got = words.reduce((a, x) => a + x.s, 0), extra = hasName ? 0 : Math.max(0, hw.length - t.length);
+      const score = Math.max(0, Math.round((got / Math.max(1, t.length)) * 100 - extra * (CHARS(lang) ? 2 : 4)));
       if (score > best.score || !best.heard) best = { score, words, heard: h.text };
     });
     best.words.forEach(x => { if (x.w === '\u0001') x.w = name || '…'; });
     return best;
   };
+  SK.best = (variants, heard, lang, name) => variants.map(v => SK.compare(v, heard, lang, name)).sort((a, b) => b.score - a.score)[0];
   SK.answered = (heard, keys, lang) => {
     const texts = heard.map(h => ' ' + SK.norm(h.text, lang) + ' ');
     return keys.some(k => k.split('|').some(alt => texts.some(t => t.includes(' ' + SK.norm(alt, lang)) || t.includes(SK.norm(alt, lang)))));

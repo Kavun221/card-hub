@@ -554,8 +554,8 @@ window.HUB_CARDS = [
     id: 'languages',
     name: "Languages",
     icon: '🗣️',
-    tagline: "Norwegian & Tamil: words, reading, writing",
-    description: "Learn Norwegian and Tamil from beginner to fluent. Every level from A1 to B2 has word lessons (learn + practice), reading texts with questions, writing tasks (word order, fill in, translate, free writing with a model answer) and a link to Speaking practice. Phrase of the day, words to Flashcards.",
+    tagline: "6 languages, alphabet → fluent",
+    description: "Learn Norwegian, Tamil, German, French, Mandarin and Japanese from the very beginning – alphabet and sounds – to fluent: word lessons, grammar lessons (articles, prepositions, tenses, word order …), reading, writing and speaking. Pass the level test to unlock the next level and watch your learner grow from baby to wise master. Word of the day, words to Flashcards.",
     howTo: [
       "Pick a language, then a level and a lesson.",
       "Learn the words (🔊 uses your device’s voice), then practise – 70 % finishes it.",
@@ -815,5 +815,62 @@ window.HUB_CARDS = [
     added: '2026-12-06',
     accent: '#0ca678',
     files: ['cards/speak/index.html', 'sk-data.js', 'sk-engine.js', 'sk-app.js', 'speak.css']
+  },
+  {
+    id: 'fitness',
+    name: "Fitness",
+    icon: '🏋️',
+    tagline: "Gym, workouts, water & steps",
+    description: "Log gym visits and workouts (strength, cardio, yoga … with minutes and exercises), how much water you drink and your steps. Goals, weekly streaks and charts. Import from Garmin Connect (CSV) or let an iPhone Shortcut send your Garmin/Health steps automatically.",
+    howTo: [
+      "+ Workout: pick a category, minutes, gym yes/no, optional exercises (sets × reps @ kg).",
+      "Tap + for every glass of water; type or import your steps.",
+      "⇩ Garmin & phone: CSV import and the iPhone Shortcut link."
+    ],
+    status: 'ready',
+    path: 'cards/fitness/index.html',
+    category: 'Health',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#e8590c',
+    files: ['cards/fitness/index.html', 'fi-import.js', 'fi-app.js', 'fitness.css']
+  },
+  {
+    id: 'dates',
+    name: "Important dates",
+    icon: '🎂',
+    tagline: "Birthdays & days to remember",
+    description: "Birthdays, Mother’s Day, anniversaries … each with reminders days, weeks or hours before at the time you choose (e.g. 1 week and 3 days before at 13:00). Reminders come through the Reminders card – on the website and in the app, also when Card Hub is closed – or as alarms in your phone calendar.",
+    howTo: [
+      "+ Date or ⭐ Ready-made (Morsdag, Farsdag, 17. mai, Christmas …).",
+      "Add reminders: “1 week before at 13:00”, “3 days before”, “2 hours before”.",
+      "📅 Add to phone calendar: the reminders become calendar alarms."
+    ],
+    status: 'ready',
+    path: 'cards/dates/index.html',
+    category: 'Productivity',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#d6336c',
+    files: ['cards/dates/index.html', 'dt-rules.js', 'dt-app.js', 'dates.css']
+  },
+  {
+    id: 'interview',
+    name: "Interview trainer",
+    icon: '🎤',
+    tagline: "Practise job interviews",
+    description: "Practise interview questions out loud or in writing – general/STAR, ServiceNow, Azure, project management and a job interview in Norwegian. Feedback on key points, STAR structure, length, pace and filler words, with a model outline.",
+    howTo: [
+      "Pick a role, then practise one question or a mock interview.",
+      "Press 🎙️ and answer like in a real interview (or type).",
+      "Read the feedback and the model outline, then answer again."
+    ],
+    status: 'ready',
+    path: 'cards/interview/index.html',
+    category: 'Study',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#364fc7',
+    files: ['cards/interview/index.html', 'iv-data.js', 'iv-app.js', 'interview.css']
   },
 ];

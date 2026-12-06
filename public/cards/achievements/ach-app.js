@@ -59,7 +59,7 @@
     const ul = el('ul', 'small');
     ['⏱ Study: 1 XP per minute', '🍅 Focus session: 10', '🧠 Quiz run: 5 + 1 per right answer', '🎯 Mock exam: 30, passed +50', '🗂️ Flashcard review: 2', '🔁 Habit ticked: 5',
       '🧩 Puzzle solved: 15', '📖 Reading: 1 per 2 pages, book finished +50', '📝 Note: 3 · ✅ Task done: 5', '🐉 Boss fight: 10, win +60 · ⚡ Speed round: 1 per right answer',
-      '⚔️ Duel: 15 · 🗣️ Language lesson: 20, text read: 15, writing task: 5 · 🎙️ Spoken sentence (≥ 60 %): 3', '🌟 Daily challenge: 40 · 🏅 Certification passed: 200'].forEach(t => ul.append(el('li', '', t)));
+      '⚔️ Duel: 15 · 🗣️ Language lesson: 20, text read: 15, writing task: 5 · 🎙️ Spoken sentence (≥ 60 %): 3', '🎓 Language level test passed: 50 · 🎤 Interview answer: 10', '🏋️ Workout: 15 + 1 per 2 min, water/step goal: 5 each · 🌟 Daily challenge: 40 · 🏅 Certification passed: 200'].forEach(t => ul.append(el('li', '', t)));
     how.append(ul); root.append(how);
   }
   draw();

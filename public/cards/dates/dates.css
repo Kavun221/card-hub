@@ -1,0 +1,12 @@
+/* dates.css – Important dates */
+body { --accent: #d6336c; }
+.dcard { display: flex; align-items: center; gap: 12px; background: var(--hub-panel); border: 1px solid var(--hub-line); border-radius: 14px; padding: 12px; margin: 8px 0; }
+.cnt { width: 64px; flex: none; text-align: center; border-radius: 12px; background: var(--hub-field); padding: 6px 0; display: grid; }
+.cnt b { font: 900 24px var(--hub-display); } .cnt span { font-size: 11px; color: var(--hub-muted); }
+.cnt.soon { background: color-mix(in srgb, var(--accent) 22%, var(--hub-field)); }
+.dtl { font-weight: 800; font-size: 16px; }
+.rchips { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; } .tag.past { opacity: .5; text-decoration: line-through; }
+.icons { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 10px; }
+.ib { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--hub-line); background: var(--hub-field); font-size: 20px; cursor: pointer; } .ib.on { border: 2px solid var(--accent); }
+.rrow { display: flex; gap: 6px; align-items: center; margin: 6px 0; flex-wrap: wrap; } .rrow input[type=number] { width: 70px; }
+.pick { display: block; width: 100%; text-align: left; margin: 6px 0; }

@@ -70,6 +70,15 @@ window.RM = window.RM || {};
       const key = HUB.data ? HUB.data.dayKey(d.getTime()) : d.toISOString().slice(0, 10);
       if (key >= (HUB.data ? HUB.data.dayKey() : '')) out.push({ id: `auto-ce-${c.id}-${n}`.slice(0, 40), kind: 'once', date: key, time: a.exam.time, title: `🏅 ${c.name} expires in ${n} days`, body: 'Plan the renewal in Certifications.', url: './cards/certs/' });
     }));
+    // 🎂 important dates (Important dates card): every reminder of the next occurrence
+    if (window.DTR) (HUB.store.get('rec:dates', []) || []).filter(d => !d.deleted).forEach(d => {
+      const occ = DTR.next(d); if (!occ) return;
+      DTR.reminderTimes(d, occ).forEach((r, k) => {
+        if (r.date < (HUB.data ? HUB.data.dayKey() : '')) return;
+        const left = DTR.daysTo(occ, r.date);
+        out.push({ id: `dt-${String(d.id).slice(0, 12)}-${k}`.replace(/[^a-z0-9-]/gi, ''), kind: 'once', date: r.date, time: r.time, title: `${d.icon || '📅'} ${d.title}${left > 0 ? ` in ${left} day${left === 1 ? '' : 's'}` : r.unit === 'hours' ? ` in ${r.n} hours` : ' – today!'}`, body: d.notes ? d.notes.slice(0, 150) : 'Open Important dates in Card Hub', url: './cards/dates/' });
+      });
+    });
     return out;
   };
 
