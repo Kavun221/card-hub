@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!--
+  Speaking practice – talk with Card Hub in Norwegian or Tamil. It asks a question out loud, suggests
+  what you can say, listens to you and gives feedback per word. It adapts: harder or easier.
+    sk-data.js    the conversation prompts (difficulty 1–10, A1–B2)
+    sk-engine.js  listening (speech recognition), scoring, recording fallback, the adaptive coach
+    sk-app.js     the screens: Conversation, Tricky words, Read aloud (load last)
+  Uses the Languages card's texts (../languages/lg-*.js) for "Read aloud".
+-->
+<html lang="en" data-root="../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Speaking practice</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Card Hub">
+  <meta name="theme-color" content="#080a18">
+  <script src="../../assets/theme.js"></script>
+  <link rel="stylesheet" href="../../assets/common.css">
+  <link rel="stylesheet" href="../../assets/cards-ui.css">
+  <link rel="stylesheet" href="speak.css">
+</head>
+<body class="dark">
+  <main class="cu">
+    <div class="cu-top"><h1>🎙️ Speaking practice</h1><span id="syncSlot"></span></div>
+    <div id="sk"></div>
+  </main>
+  <dialog id="dlg" class="cu-dlg"></dialog>
+  <script src="../../assets/site-config.js"></script>
+  <script src="../../assets/cards-registry.js"></script>
+  <script src="../../assets/common.js"></script>
+  <script src="../../assets/sync.js"></script>
+  <script src="../../assets/records.js"></script>
+  <script src="../../assets/hub-data.js"></script>
+  <script src="../../assets/activity.js"></script>
+  <script src="../sounds/snd-engine.js"></script>
+  <script src="../languages/lg-no.js"></script>
+  <script src="../languages/lg-ta.js"></script>
+  <script src="../languages/lg-skills-no.js"></script>
+  <script src="../languages/lg-skills-ta.js"></script>
+  <script src="sk-data.js"></script>
+  <script src="sk-engine.js"></script>
+  <script src="sk-app.js"></script>
+</body>
+</html>

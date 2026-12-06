@@ -11,7 +11,8 @@
  *    🧩 puzzle     15 / puzzle solved                  📖 read      1 / 2 pages, +50 / book finished
  *    📝 note       3 / note                            ✅ task      5 / checklist card done
  *    🐉 boss       10 / fight, +60 / win               ⚡ speed     1 / right answer
- *    ⚔️ duel       15 / duel                           🗣️ lang      20 / language lesson
+ *    ⚔️ duel       15 / duel                           🗣️ lang      20 / lesson, 15 / text read, 5 / writing task
+ *    🎙️ speak      3 / spoken sentence with ≥ 60 %
  *    🌟 daily      40 / daily challenge completed      🏅 cert      200 / certification passed
  *  (activity-only things come from assets/activity.js)
  *
@@ -34,7 +35,7 @@ window.XP = window.XP || {};
     study: ['⏱', 'Study time'], focus: ['🍅', 'Focus sessions'], quiz: ['🧠', 'Quizzes'], mock: ['🎯', 'Mock exams'],
     flash: ['🗂️', 'Flashcards'], habit: ['🔁', 'Habits'], puzzle: ['🧩', 'Puzzles'], read: ['📖', 'Reading'],
     note: ['📝', 'Notes'], task: ['✅', 'Tasks'], boss: ['🐉', 'Boss battles'], speed: ['⚡', 'Speed rounds'],
-    duel: ['⚔️', 'Duels'], lang: ['🗣️', 'Languages'], daily: ['🌟', 'Daily challenges'], cert: ['🏅', 'Certifications']
+    duel: ['⚔️', 'Duels'], lang: ['🗣️', 'Languages'], speak: ['🎙️', 'Speaking'], daily: ['🌟', 'Daily challenges'], cert: ['🏅', 'Certifications']
   };
 
   let cacheQuiz = null;
@@ -60,8 +61,8 @@ window.XP = window.XP || {};
     HUB.data.checklists().forEach(c => { if (c.type === 'card' && c.done) push(c.updated, 'task', 5); });
     rec('certs').forEach(c => { if (c.status === 'passed' && c.passed) push(new Date(c.passed + 'T12:00').getTime(), 'cert', 200); });
     // things only the activity log knows (assets/activity.js)
-    const W = { flash: 2, boss: 10, bossWin: 60, speedRight: 1, duel: 15, lang: 20, daily: 40 };
-    const SRC = { flash: 'flash', boss: 'boss', bossWin: 'boss', speedRight: 'speed', duel: 'duel', lang: 'lang', daily: 'daily' };
+    const W = { flash: 2, boss: 10, bossWin: 60, speedRight: 1, duel: 15, lang: 20, langRead: 15, langWrite: 5, speakGood: 3, daily: 40 };
+    const SRC = { flash: 'flash', boss: 'boss', bossWin: 'boss', speedRight: 'speed', duel: 'duel', lang: 'lang', langRead: 'lang', langWrite: 'lang', speakGood: 'speak', daily: 'daily' };
     rec('activity').forEach(r => Object.entries(r.counts || {}).forEach(([k, n]) => { if (W[k]) push(new Date(r.day + 'T12:00').getTime(), SRC[k], W[k] * n); }));
     return ev.sort((a, b) => a.t - b.t);
   };
@@ -91,7 +92,7 @@ window.XP = window.XP || {};
       pages: Object.values(rec('reading').filter(r => r.kind === 'day')).reduce((a, r) => a + (r.pages || 0), 0),
       books: (await HUB.data.books()).filter(b => b.finished).length, notes: rec('notes').length, tasks: by('task').length,
       bossWins: act.bossWin || 0, bosses: act.boss || 0, speedBest: maxv.speedRight || 0, duels: act.duel || 0,
-      lang: act.lang || 0, daily: act.daily || 0, certs: rec('certs').filter(c => c.status === 'passed').length,
+      lang: act.lang || 0, speak: act.speak || 0, speakGood: act.speakGood || 0, daily: act.daily || 0, certs: rec('certs').filter(c => c.status === 'passed').length,
       streak: cur, bestStreak: best, activeDays: days.length
     };
   }
@@ -129,6 +130,8 @@ window.XP = window.XP || {};
     ['duel-1', '🤝', 'Challenger', 'Play a duel', 'common', s => s.duels >= 1],
     ['lang-1', '🗣️', 'Hello world', 'Finish a language lesson', 'common', s => s.lang >= 1],
     ['lang-20', '🌍', 'Polyglot path', 'Finish 20 language lessons', 'epic', s => s.lang >= 20],
+    ['speak-1', '🎙️', 'First words', 'Say a sentence in Speaking practice', 'common', s => s.speak >= 1],
+    ['speak-100', '🗨️', 'Chatterbox', '100 good spoken sentences', 'epic', s => s.speakGood >= 100],
     ['daily-1', '🌟', 'Daily doer', 'Complete a daily challenge', 'common', s => s.daily >= 1],
     ['daily-30', '💫', 'Unstoppable', 'Complete 30 daily challenges', 'legendary', s => s.daily >= 30],
     ['cert-1', '🏅', 'Certified', 'Pass a certification', 'epic', s => s.certs >= 1],

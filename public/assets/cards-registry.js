@@ -554,8 +554,8 @@ window.HUB_CARDS = [
     id: 'languages',
     name: "Languages",
     icon: '🗣️',
-    tagline: "Norwegian & Tamil, A1 → C2",
-    description: "Learn Norwegian and Tamil from beginner to fluent: words and phrases with pronunciation, then practice (meaning, word, typing, listening). Lessons finished, phrase of the day, words to Flashcards.",
+    tagline: "Norwegian & Tamil: words, reading, writing",
+    description: "Learn Norwegian and Tamil from beginner to fluent. Every level from A1 to B2 has word lessons (learn + practice), reading texts with questions, writing tasks (word order, fill in, translate, free writing with a model answer) and a link to Speaking practice. Phrase of the day, words to Flashcards.",
     howTo: [
       "Pick a language, then a level and a lesson.",
       "Learn the words (🔊 uses your device’s voice), then practise – 70 % finishes it.",
@@ -796,5 +796,24 @@ window.HUB_CARDS = [
     added: '2026-12-06',
     accent: '#15aabf',
     files: ['cards/sounds/index.html', 'snd-engine.js', 'snd-app.js', 'sounds.css']
+  },
+  {
+    id: 'speak',
+    name: 'Speaking practice',
+    icon: '🎙️',
+    tagline: 'Talk in Norwegian or Tamil',
+    description: 'Card Hub asks you a question out loud in Norwegian or Tamil and suggests what you can say. You answer with your voice and get feedback on every word and a score. It adapts to you: good answers bring harder questions, difficult ones easier – from A1 to B2. Also tricky-word drills and reading texts aloud.',
+    howTo: [
+      'Pick the language; listen to the question (🔊, 🐢 slowly).',
+      'Choose a suggested answer (or “answer in my own words”), tap 🎙️ and say it.',
+      'Green = right, yellow = almost, red = missing – tap a word to hear it. Your level moves with you.'
+    ],
+    status: 'ready',
+    path: 'cards/speak/index.html',
+    category: 'Study',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#0ca678',
+    files: ['cards/speak/index.html', 'sk-data.js', 'sk-engine.js', 'sk-app.js', 'speak.css']
   },
 ];

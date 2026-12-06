@@ -24,6 +24,7 @@
     ['puzzle1', '🧩', 'Solve a puzzle in Mind Games', '../games/', async () => [HUB.data.gameResults().filter(r => r.won && HUB.data.dayKey(r.at) === today()).length, 1]],
     ['read10', '📖', 'Read 10 pages', '../library/', async () => [Math.round((RG.days()[today()] || { pages: 0 }).pages), 10]],
     ['lang1', '🗣️', 'Do one language lesson', '../languages/', async () => [act('lang'), 1]],
+    ['speak5', '🎙️', 'Say 5 sentences in Speaking practice', '../speak/', async () => [act('speak'), 5]],
     ['speed1', '⚡', 'Play a speed round', '../speed/', async () => [act('speed'), 1]],
     ['boss1', '🐉', 'Fight a boss', '../boss/', async () => [act('boss'), 1]],
     ['note1', '📝', 'Write a note', '../notes/', async () => [rec('notes').filter(n => HUB.data.dayKey(n.created) === today()).length, 1]]
