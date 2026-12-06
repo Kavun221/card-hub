@@ -21,12 +21,12 @@
  */
 'use strict';
 
-const VERSION = 'card-hub-v20';
+const VERSION = 'card-hub-v21';
 
 // Files saved on install so the app works offline right away (paths relative to this file)
 const CORE = [
   './', 'index.html', 'manifest.webmanifest',
-  'assets/common.css', 'assets/main.css', 'assets/common.js', 'assets/main.js', 'assets/main-worlds.js', 'assets/site-config.js',
+  'assets/common.css', 'assets/main.css', 'assets/common.js', 'assets/main.js', 'assets/main-worlds.js', 'assets/voice.js', 'cards/voice/index.html', 'cards/voice/vp-app.js', 'cards/voice/voice.css', 'assets/site-config.js',
   'assets/cards-registry.js', 'assets/visitor-counter.js', 'assets/sync.js', 'assets/theme.js', 'assets/favicon.svg',
   'assets/icons/apple-touch-icon.png', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png',
   'cards/quiz-trainer/index.html', 'cards/quiz-trainer/quiz-trainer.css', 'cards/quiz-trainer/qt-storage.js',

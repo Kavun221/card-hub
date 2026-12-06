@@ -19,6 +19,8 @@
  *    POST /save             { id, sub, tz, name, reminders, flashDueAt }  add / update this device
  *    POST /delete           { id }            remove this device
  *    POST /test             { id }            send a test notification now
+ *    POST /tts              { text, voice, rate }  → audio/mpeg   Azure neural voice for the Voice pack
+ *                           (only if the secrets AZURE_SPEECH_KEY and AZURE_SPEECH_REGION are set)
  *
  *  A reminder: { id, title, body, kind: 'daily'|'weekly'|'once'|'flash', time: 'HH:MM',
  *                days: [0-6] (weekly; 0 = Sunday), date: 'YYYY-MM-DD' (once), url }
@@ -30,6 +32,8 @@
  *    VAPID_PRIVATE_KEY   from the card's "Make keys" button (keep it secret)
  *    VAPID_SUBJECT       optional, "mailto:you@example.com" (push services may contact you)
  *    ALLOWED_ORIGINS     optional, comma list (default: your GitHub Pages site and PC server)
+ *    AZURE_SPEECH_KEY    optional, for /tts: Key 1 of your Azure Speech resource
+ *    AZURE_SPEECH_REGION optional, for /tts: its region, e.g. westeurope
  *  Binding: a KV namespace named REMINDERS.   Trigger: a Cron Trigger every 5 minutes (exact line: private docs)
  *  Setup steps: private docs, card-hub-data/docs/reminder-helper.md
  *
@@ -55,6 +59,7 @@ export default {
     if (!ok) return json(403, { error: 'This site may not use the helper (ALLOWED_ORIGINS)' });
     if (!env.HELPER_KEY || String(env.HELPER_KEY).length < 24) return json(500, { error: 'Helper not set up: add the secret HELPER_KEY' });
     if (!sameText(request.headers.get('X-Helper-Key') || '', String(env.HELPER_KEY))) return json(403, { error: 'Wrong key' });
+    if (new URL(request.url).pathname.replace(/\/+$/, '').endsWith('/tts')) return tts(request, env, cors, json);
     if (!env.REMINDERS) return json(500, { error: 'Helper not set up: bind a KV namespace called REMINDERS' });
     if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) return json(500, { error: 'Helper not set up: add VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY' });
 
@@ -209,6 +214,22 @@ async function sendPush(env, sub, message) {
     });
     return { ok: res.ok, status: res.status };
   } catch (e) { return { ok: false, status: 0, error: String(e) }; }
+}
+
+/** Voice pack: turn text into speech with an Azure neural voice. The Azure key never leaves Cloudflare. */
+async function tts(request, env, cors, json) {
+  if (request.method !== 'POST') return json(405, { error: 'POST only' });
+  if (!env.AZURE_SPEECH_KEY || !/^[a-z0-9]{2,30}$/.test(String(env.AZURE_SPEECH_REGION || ''))) return json(500, { error: 'Add the secrets AZURE_SPEECH_KEY and AZURE_SPEECH_REGION' });
+  let b; try { b = await request.json(); } catch { return json(400, { error: 'Bad JSON' }); }
+  const text = String(b.text || '').slice(0, 1000), voice = String(b.voice || ''), rate = Math.min(1.6, Math.max(0.5, Number(b.rate) || 1));
+  if (!text.trim()) return json(400, { error: 'No text' });
+  if (!/^[a-z]{2,3}-[A-Z]{2}-[A-Za-z]+Neural$/.test(voice)) return json(400, { error: 'Bad voice' });
+  const esc = t => t.replace(/[<>&'"]/g, ch => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[ch]));
+  const pct = Math.round((rate - 1) * 100), loc = voice.split('-').slice(0, 2).join('-');
+  const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${loc}"><voice name="${voice}"><prosody rate="${pct >= 0 ? '+' : ''}${pct}%">${esc(text)}</prosody></voice></speak>`;
+  const r = await fetch(`https://${env.AZURE_SPEECH_REGION}.tts.speech.microsoft.com/cognitiveservices/v1`, { method: 'POST', headers: { 'Ocp-Apim-Subscription-Key': String(env.AZURE_SPEECH_KEY), 'Content-Type': 'application/ssml+xml', 'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3', 'User-Agent': 'card-hub-helper' }, body: ssml });
+  if (!r.ok) return json(r.status === 401 || r.status === 403 ? 502 : r.status, { error: 'Azure answered ' + r.status });
+  return new Response(r.body, { status: 200, headers: Object.assign({ 'Content-Type': 'audio/mpeg', 'Cache-Control': 'no-store' }, cors) });
 }
 
 function sameText(a, b) {

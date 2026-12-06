@@ -8,7 +8,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://api.github.com https://*.tts.speech.microsoft.com https://*.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>Interview trainer</title>
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
@@ -36,6 +36,7 @@
   <script src="../../assets/sync.js"></script>
   <script src="../../assets/records.js"></script>
   <script src="../../assets/hub-data.js"></script>
+  <script src="../../assets/voice.js"></script>
   <script src="../../assets/activity.js"></script>
   <script src="../sounds/snd-engine.js"></script>
   <script src="iv-data.js"></script>

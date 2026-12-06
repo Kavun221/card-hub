@@ -58,16 +58,12 @@
   };
 
   /* ------------------------------ speech ------------------------------ */
-  const voiceFor = code => (window.speechSynthesis ? speechSynthesis.getVoices() : []).find(v => v.lang && v.lang.toLowerCase().startsWith(code.toLowerCase().slice(0, 2)));
-  const canSpeak = () => !!(window.speechSynthesis && voiceFor(L().tts));
+  // read-aloud goes through the Voice pack (assets/voice.js): the smoothest voice for the language
+  const canSpeak = () => HUB.voice.can(L().tts);
   function speak(text, slow, langObj) {
     const lo = langObj || L();
-    if (!window.speechSynthesis) return HUB.toast('This browser cannot speak');
-    const v = voiceFor(lo.tts);
-    if (!v) return HUB.toast(`No ${lo.name} voice on this device – add one in the system language settings`);
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(String(text).replace(/…/g, '').replace(/\s[–]\s.*$/, ''));
-    u.voice = v; u.lang = v.lang; u.rate = slow ? 0.6 : 0.85; speechSynthesis.speak(u);
+    if (!HUB.voice.can(lo.tts)) return HUB.toast(`No ${lo.name} voice on this device – see the 🎙 Voice pack card`);
+    HUB.voice.speak(String(text).replace(/\s[–]\s.*$/, ''), lo.tts, { rate: 0.85, slow });
   }
   const stripTones = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '');
   const norm = s => String(s).toLowerCase().replace(/[.,!?¿¡'’"。、！？，]/g, '').replace(/\s+/g, ' ').trim();

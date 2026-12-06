@@ -130,7 +130,7 @@
     return { score: Math.round(HUB.clamp(raw * 112, 0, 100)), coverage: Math.round(coverage * 100), precision: Math.round(precision * 100) };
   }
 
-  function say(t) { try { const u = new SpeechSynthesisUtterance(t); u.lang = set.lang; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch { HUB.toast('Read-aloud is not available here'); } }
+  function say(t) { HUB.voice.speak(t, set.lang); }   // the Voice pack (assets/voice.js)
 
   $('#syncSlot').append(store.badge());
   store.onChange(() => { if (!set) home(); });

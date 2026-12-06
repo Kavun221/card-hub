@@ -7,7 +7,7 @@
  *           Chrome sends the audio to Google to turn it into text, Safari to Apple –
  *           Card Hub itself never receives or stores your voice.
  *  RECORD   SK.canRecord() · SK.record() → { stop() → Promise<Blob> }   (fallback: hear yourself)
- *  SPEAK    SK.say(text, langCode, slow)   the device's own voice (speechSynthesis)
+ *  SPEAK    SK.say(text, langCode, slow)   the Voice pack (assets/voice.js): best device voice or Azure neural
  *
  *  SCORE    SK.compare(target, heard[], name) → { score 0–100, words: [{ w, ok: 'ok'|'close'|'miss', heard }], heard }
  *           Both sentences are normalised (case, punctuation, digits → words for Norwegian), then
@@ -59,16 +59,8 @@ window.SK = window.SK || {};
     return { stop: () => new Promise(res => { mr.onstop = () => { stream.getTracks().forEach(t => t.stop()); res(new Blob(chunks, { type: mr.mimeType || 'audio/webm' })); }; mr.stop(); }) };
   };
 
-  const voice = code => (window.speechSynthesis ? speechSynthesis.getVoices() : []).find(v => v.lang && v.lang.toLowerCase().startsWith(code.slice(0, 2).toLowerCase()));
-  SK.canSay = code => !!voice(code);
-  SK.say = (text, code, slow) => new Promise(res => {
-    const v = voice(code);
-    if (!v || !window.speechSynthesis) return res(false);
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = slow ? 0.6 : 0.9;
-    u.onend = () => res(true); u.onerror = () => res(false);
-    speechSynthesis.speak(u);
-  });
+  SK.canSay = code => HUB.voice.can(code);
+  SK.say = (text, code, slow) => HUB.voice.speak(text, code, { rate: 0.9, slow });
 
   /* -------------------------------- scoring -------------------------------- */
   const NUM_NO = ['null', 'en', 'to', 'tre', 'fire', 'fem', 'seks', 'sju', 'åtte', 'ni', 'ti', 'elleve', 'tolv', 'tretten', 'fjorten', 'femten', 'seksten', 'sytten', 'atten', 'nitten', 'tjue'];

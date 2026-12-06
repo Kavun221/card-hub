@@ -27,7 +27,7 @@
   let role = HUB.store.get('ivRole', 'general'), queue = [], qi = 0;
   const btn = (t, cls, fn, title) => { const b = el('button', 'btn ' + (cls || ''), t); b.type = 'button'; b.onclick = fn; if (title) { b.title = title; b.setAttribute('aria-label', title); } return b; };
   const shuffle = a => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
-  const say = (text, lang) => { if (!window.speechSynthesis) return; const v = speechSynthesis.getVoices().find(x => x.lang && x.lang.toLowerCase().startsWith(lang)); speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = CODE[lang]; u.rate = 0.95; speechSynthesis.speak(u); };
+  const say = (text, lang) => HUB.voice.speak(text, CODE[lang] || lang, { rate: 0.95 });   // assets/voice.js – the Voice pack
   const FILLERS = { en: ['um', 'uh', 'erm', 'like', 'you know', 'basically', 'actually', 'kind of', 'sort of', 'i mean'], no: ['eh', 'ehm', 'øh', 'liksom', 'på en måte', 'egentlig', 'altså', 'sånn'] };
   const STAR = {
     en: { S: /\b(when|at my|in my|last year|once|previous|project|company|situation)\b/i, T: /\b(my task|my goal|responsible|i had to|i needed to|we needed|the goal|assignment)\b/i, A: /\bi (analy[sz]ed|built|created|decided|organi[sz]ed|talked|implemented|set up|led|fixed|wrote|started|changed|introduced|proposed|reached out)\b/i, R: /(\bresult|\bso that\b|improved|reduced|increased|saved|delivered|on time|\d+ ?%|percent)/i },
@@ -85,7 +85,7 @@
     const mic = btn('🎙️ Start answering', 'primary big', () => {
       if (!Rec) return HUB.toast('Speech recognition is not available here – type your answer');
       if (rec) { rec.stop(); return; }
-      if (window.speechSynthesis) speechSynthesis.cancel();
+      HUB.voice.stop();
       rec = new Rec(); rec.lang = CODE[lang]; rec.continuous = true; rec.interimResults = true;
       finalText = ta.value ? ta.value + ' ' : '';
       rec.onresult = e => { let interim = ''; for (let i = e.resultIndex; i < e.results.length; i++) { if (e.results[i].isFinal) finalText += e.results[i][0].transcript + ' '; else interim += e.results[i][0].transcript; } ta.value = (finalText + interim).trim(); };

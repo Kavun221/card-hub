@@ -1,0 +1,17 @@
+/* voice.css – Voice pack */
+body { --accent: #845ef7; }
+.lrow { border-bottom: 1px solid var(--hub-line); }
+.lrow.none .lmain .small { color: var(--hub-bad); }
+.lhead { display: flex; align-items: center; gap: 8px; }
+.lmain { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; border: 0; background: none; color: var(--hub-ink); font: inherit; text-align: left; cursor: pointer; padding: 10px 2px; }
+.lmain .grow { display: flex; flex-direction: column; min-width: 0; } .lmain .small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chev { color: var(--hub-muted); } .play { flex: none; }
+.ldetail { padding: 4px 0 14px; display: grid; gap: 8px; }
+.vopt { display: flex; align-items: center; gap: 8px; border: 1px solid var(--hub-line); border-radius: 10px; padding: 4px 6px 4px 10px; }
+.vopt.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--hub-field)); }
+.vname { display: flex; flex-direction: column; text-align: left; border: 0; background: none; color: var(--hub-ink); font: inherit; cursor: pointer; padding: 4px 0; min-width: 0; }
+.vname .small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.warn { color: var(--hub-bad); font-size: 14px; margin: 0; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.tip { margin: 10px 0; } .tip p { margin: 4px 0 0; }
+details.panel summary { cursor: pointer; font-weight: 700; }
