@@ -1,0 +1,10 @@
+/* certs.css – Certifications */
+body { --accent: #c99400; }
+.sh { margin: 18px 0 6px; font-size: 15px; }
+.crow { display: flex; align-items: center; gap: 10px; background: var(--hub-panel); border: 1px solid var(--hub-line); border-left: 4px solid var(--hub-muted); border-radius: 12px; padding: 10px 12px; margin: 6px 0; }
+.crow.s-passed { border-left-color: var(--hub-good); } .crow.s-scheduled { border-left-color: var(--accent); } .crow.s-studying { border-left-color: var(--hub-link); } .crow.s-expired { opacity: .6; }
+.cn { font-weight: 800; }
+.warn { border-left: 4px solid var(--hub-gold); }
+.tl { display: flex; gap: 0; overflow-x: auto; padding: 10px 0; }
+.tli { flex: none; min-width: 140px; border-top: 3px solid var(--accent); padding: 8px 10px 0; position: relative; display: grid; }
+.tli::before { content: ''; position: absolute; top: -8px; left: 8px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }

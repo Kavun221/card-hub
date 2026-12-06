@@ -98,6 +98,7 @@
     tile('📝', w.notes, 'notes written', w.notes, p.notes);
     tile('✅', w.tasks, 'tasks finished', w.tasks, p.tasks);
     root.append(tiles);
+    if (window.WKPHOTO) { const pr = el('div', 'row'); WKPHOTO.button(pr, w, start); root.append(pr); }   // 📸 photo mode (wk-photo.js)
 
     // ---- highlights ----
     const hl = highlights(w, p, start);

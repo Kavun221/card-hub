@@ -1,0 +1,18 @@
+/* capture.css – Quick capture (also loaded by the ➕ button on the main page, so it only uses
+   the shared --hub-* colours from common.css) */
+.qc-fab { position: fixed; right: calc(16px + env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 70; width: 56px; height: 56px; border-radius: 50%;
+  border: 0; background: var(--hub-accent); color: #fff; font-size: 24px; cursor: pointer; box-shadow: 0 8px 24px rgba(0, 0, 0, .3); transition: transform .15s; }
+.qc-fab:hover { transform: scale(1.08) rotate(90deg); }
+.qc-dlg { width: min(480px, calc(100vw - 20px)); border: 1px solid var(--hub-line); border-radius: 18px; background: var(--hub-panel); color: var(--hub-ink); padding: 0; font: 15px/1.5 var(--hub-font); }
+.qc-dlg::backdrop { background: var(--hub-backdrop); }
+.qc-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--hub-line); }
+.qc-x { border: 0; background: none; color: var(--hub-muted); font-size: 18px; cursor: pointer; }
+.qc-box { padding: 14px 16px 16px; }
+.qc-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.qc-tab { border: 1px solid var(--hub-line); background: transparent; color: var(--hub-ink); border-radius: 20px; padding: 6px 11px; font: inherit; font-size: 14px; cursor: pointer; }
+.qc-tab.on { background: var(--hub-accent); border-color: var(--hub-accent); color: #fff; }
+.qc-fld { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--hub-muted); margin-bottom: 10px; }
+.qc-fld input, .qc-fld textarea, .qc-fld select { font: inherit; font-size: 16px; color: var(--hub-ink); background: var(--hub-field); border: 1px solid var(--hub-line); border-radius: 10px; padding: 9px 11px; width: 100%; box-sizing: border-box; }
+.qc-save { width: 100%; padding: 12px; border: 0; border-radius: 12px; background: var(--hub-accent); color: #fff; font: 800 16px var(--hub-font); cursor: pointer; }
+.qc-note { font-size: 13px; color: var(--hub-gold); }
+.qc-page { max-width: 560px; }

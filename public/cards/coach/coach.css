@@ -1,0 +1,10 @@
+/* coach.css – Study coach */
+body { --accent: #1c7ed6; }
+.co-hi { font: 800 20px var(--hub-display); }
+.sug { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin: 8px 0; background: var(--hub-panel); border: 1px solid var(--hub-line); border-radius: 14px; }
+.sug.top { border: 2px solid var(--accent); }
+.st { font-weight: 800; }
+.week { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+.wday { background: var(--hub-field); border: 1px solid var(--hub-line); border-radius: 12px; padding: 10px; display: grid; gap: 4px; align-content: start; }
+.wday b { text-transform: capitalize; }
+.row input[type=number] { width: 70px; }

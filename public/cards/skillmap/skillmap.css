@@ -1,0 +1,15 @@
+/* skillmap.css – Skill map */
+body { --accent: #2b8a9e; }
+.map { width: 100%; height: auto; display: block; margin: 8px 0; }
+.sea { fill: color-mix(in srgb, #3b82c4 35%, var(--hub-field)); }
+.wave { stroke: color-mix(in srgb, #ffffff 30%, transparent); stroke-width: 2; fill: none; }
+.shore { fill: #f1d9a7; opacity: .9; }
+.isl { cursor: pointer; outline: none; }
+.isl:hover .land, .isl:focus .land, .isl.on .land { stroke: #fff; stroke-width: 3; }
+.mount { fill: #f8f9fa; opacity: .85; }
+.pole { stroke: #5c4033; stroke-width: 2; }
+.lbl { font: 700 13px var(--hub-font); fill: var(--hub-ink); paint-order: stroke; stroke: var(--hub-bg); stroke-width: 3px; }
+.lv { font: 800 12px var(--hub-mono); fill: #10301f; }
+.legend { text-align: center; }
+.prow { display: grid; grid-template-columns: 130px 1fr auto; gap: 10px; align-items: center; margin: 8px 0; }
+.picks { display: grid; gap: 2px; margin: 4px 0 10px; max-height: 160px; overflow: auto; }

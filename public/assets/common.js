@@ -124,4 +124,16 @@ window.HUB = window.HUB || {};
     });
   }
   if (HUB.isApp()) document.documentElement.classList.add('app-mode');
+
+  /**
+   * The companion (Mochi, cards/companion/) in the bottom-left corner of every page.
+   * Added after the page has loaded; the widget itself reads its settings (hub:pet) and
+   * stays away if you turned it off. A page can opt out with <html data-nopet>.
+   */
+  window.addEventListener('load', () => {
+    if (document.documentElement.hasAttribute('data-nopet')) return;
+    const s = document.createElement('script');
+    s.src = HUB.root() + 'cards/companion/pet-widget.js';
+    document.body.append(s);
+  });
 })(window.HUB);

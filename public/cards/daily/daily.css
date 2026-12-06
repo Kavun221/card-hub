@@ -1,0 +1,13 @@
+/* daily.css – Daily challenge */
+body { --accent: #f2b705; }
+.dc-hero { text-align: center; }
+.dc-date { font-weight: 700; color: var(--hub-muted); text-transform: capitalize; }
+.dc-big { font: 900 52px var(--hub-display); }
+.dc-task { display: flex; align-items: center; gap: 12px; padding: 14px; margin: 8px 0; border: 1px solid var(--hub-line); border-radius: 14px; background: var(--hub-panel); color: inherit; text-decoration: none; }
+.dc-task:hover { border-color: var(--accent); }
+.dc-task.ok { border-color: var(--hub-good); }
+.dt { font-weight: 700; margin-bottom: 6px; }
+.chk { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--hub-line); display: grid; place-items: center; font-weight: 900; flex: none; }
+.dc-task.ok .chk { background: var(--hub-good); border-color: var(--hub-good); color: #fff; }
+.center { justify-content: center; margin: 16px 0; }
+.claimed { font-weight: 800; color: var(--hub-good); text-align: center; }

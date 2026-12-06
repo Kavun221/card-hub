@@ -1,0 +1,14 @@
+/* speed.css – Speed round */
+body { --accent: #f59f00; }
+.sp-top { display: flex; align-items: center; gap: 16px; margin-bottom: 6px; }
+.sp-time { font: 900 44px var(--hub-mono); min-width: 70px; } .sp-time.low { color: var(--hub-bad); }
+.sp-score { font: 800 22px var(--hub-display); } .combo { font: 800 18px var(--hub-display); color: var(--accent); }
+#spbar { transition: width .1s linear; }
+.qtext { font-size: 18px; line-height: 1.45; }
+.opt { display: block; width: 100%; text-align: left; margin: 8px 0; padding: 14px; border-radius: 12px; border: 1px solid var(--hub-line); background: var(--hub-field); color: var(--hub-ink); font: inherit; font-size: 16px; cursor: pointer; }
+.opt:hover { border-color: var(--accent); }
+.opt.right { background: color-mix(in srgb, var(--hub-good) 30%, var(--hub-field)); border-color: var(--hub-good); }
+.opt.wrong { background: color-mix(in srgb, var(--hub-bad) 30%, var(--hub-field)); border-color: var(--hub-bad); }
+.hrow { display: flex; gap: 12px; align-items: center; padding: 7px 0; border-top: 1px solid var(--hub-line); }
+.rank { width: 28px; text-align: center; }
+.endp { text-align: center; } .big-t { font: 900 72px var(--hub-display); color: var(--accent); } .nb { font-weight: 800; margin: 8px 0; } .center { justify-content: center; }

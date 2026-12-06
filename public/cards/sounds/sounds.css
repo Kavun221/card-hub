@@ -1,0 +1,7 @@
+/* sounds.css – Sounds */
+body { --accent: #15aabf; }
+.amb { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.tile { padding: 22px 10px; border-radius: 16px; border: 1px solid var(--hub-line); background: var(--hub-field); color: var(--hub-ink); font: 700 16px var(--hub-font); cursor: pointer; }
+.tile.on { background: var(--accent); border-color: var(--accent); color: #fff; animation: breathe 3s ease-in-out infinite; }
+@keyframes breathe { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 25%, transparent); } }
+input[type=range] { width: 100%; padding: 0; accent-color: var(--accent); }

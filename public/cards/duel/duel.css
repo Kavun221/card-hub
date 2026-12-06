@@ -1,0 +1,11 @@
+/* duel.css – Duel a friend */
+body { --accent: #12b886; }
+.qtext { font-size: 17px; line-height: 1.45; white-space: pre-wrap; }
+.opt { display: block; width: 100%; text-align: left; margin: 8px 0; padding: 13px; border-radius: 12px; border: 1px solid var(--hub-line); background: var(--hub-field); color: var(--hub-ink); font: inherit; cursor: pointer; }
+.opt.right { background: color-mix(in srgb, var(--hub-good) 30%, var(--hub-field)); border-color: var(--hub-good); }
+.opt.wrong { background: color-mix(in srgb, var(--hub-bad) 30%, var(--hub-field)); border-color: var(--hub-bad); }
+.linkbox { width: 100%; font: 12px var(--hub-mono); margin-bottom: 10px; }
+.drow { padding: 9px 0; border-top: 1px solid var(--hub-line); }
+.tag.won { color: var(--hub-good); } .tag.lost { color: var(--hub-bad); }
+.center-t { text-align: center; } .big-t { font-size: 54px; }
+.center-t input { display: block; margin: 10px auto; }

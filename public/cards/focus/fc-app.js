@@ -27,7 +27,7 @@
   const { $, el } = HUB;
   HUB.cardShell('focus');
   const history = HUB.records('focus', 'focus/history.json');
-  const DEF = { focus: 25, short: 5, long: 15, every: 4, autoBreak: true, autoFocus: false, sound: true, vibrate: true, notify: true, cat: '' };
+  const DEF = { focus: 25, short: 5, long: 15, every: 4, autoBreak: true, autoFocus: false, sound: true, vibrate: true, notify: true, cat: '', ambient: '' };
   const cfg = Object.assign({}, DEF, HUB.store.get('focusSettings', {}) || {});
   const saveCfg = () => HUB.store.set('focusSettings', cfg);
   const PH = { focus: { name: 'Focus', icon: '🍅', color: '#e5484d' }, short: { name: 'Short break', icon: '☕', color: '#2fa36b' }, long: { name: 'Long break', icon: '🌴', color: '#3d8bfd' } };
@@ -158,6 +158,7 @@
     $('#arc').style.stroke = ph.color;
     const done = (st.round || 0) % cfg.every;                 // focus rounds finished in this cycle
     $('#round').textContent = st.phase === 'focus' ? `Round ${done + 1} of ${cfg.every}` : `After round ${done || cfg.every} of ${cfg.every}`;
+    ambient();
     $('#go').textContent = st.running ? '❚❚ Pause' : (st.left < total ? '▶ Resume' : '▶ Start');
     document.querySelectorAll('.ph-tab').forEach(b => b.classList.toggle('on', b.dataset.ph === st.phase));
     if (!blink) document.title = st.running ? `${time} · ${ph.name}` : 'Focus';
@@ -176,6 +177,13 @@
     if (!todays.length) list.append(el('p', 'muted small', 'No focus sessions today yet.'));
     todays.forEach(h => list.append(el('div', 'hrow', `${new Date(h.start).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · ${Math.round(h.secs / 60)} min${h.task ? ' · ' + h.task : ''}`)));
   }
+  /** plays the chosen ambient sound only while a focus phase is running (Sounds card engine) */
+  function ambient() {
+    if (!window.SND) return;
+    const want = st.running && st.phase === 'focus' && cfg.ambient ? cfg.ambient : '';
+    if (want && SND.ambient.kind() !== want) SND.ambient.start(want, HUB.store.get('ambientVol', 0.5));
+    else if (!want && SND.ambient.kind()) SND.ambient.stop();
+  }
   function settingsPanel() {
     const d = $('#settings'); d.textContent = '';
     d.append(el('h2', '', '⚙ Settings'));
@@ -188,6 +196,8 @@
     if (window.TM) { TM.load(); TM.categories().forEach(c => sel.append(new Option(c.name, c.id))); }
     sel.value = cfg.cat; sel.onchange = () => { cfg.cat = sel.value; saveCfg(); };
     l.append(el('span', '', 'Log finished focus time in Study Timer as'), sel); d.append(l);
+    // ambient sound while focusing (cards/sounds/snd-engine.js)
+    if (window.SND) { const la = el('label', 'fld'); const sa = el('select'); sa.append(new Option('No sound', '')); Object.entries(SND.ambient.KINDS).forEach(([k, n]) => sa.append(new Option(n, k))); sa.value = cfg.ambient || ''; sa.onchange = () => { cfg.ambient = sa.value; saveCfg(); ambient(); }; la.append(el('span', '', '🎧 Ambient sound during focus'), sa); d.append(la); }
     d.append(mk('Close', () => d.close(), 'primary'));
     d.showModal();
   }

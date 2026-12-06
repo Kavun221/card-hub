@@ -1,0 +1,9 @@
+/* year.css – Year in review */
+body { --accent: #c2255c; }
+.center { text-align: center; font-size: 20px; }
+.dots { display: flex; gap: 4px; margin: 10px 0; } .dots span { flex: 1; height: 4px; border-radius: 2px; background: var(--hub-line); } .dots span.on { background: var(--accent); }
+.slide { min-height: 380px; border-radius: 24px; padding: 30px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #fff; cursor: pointer; margin-bottom: 12px; animation: pop .45s cubic-bezier(.2, .8, .2, 1); }
+.s0 { background: linear-gradient(150deg, #3b1f7a, #c2255c); } .s1 { background: linear-gradient(150deg, #0b7285, #3bc9db); } .s2 { background: linear-gradient(150deg, #e8590c, #fab005); }
+.s3 { background: linear-gradient(150deg, #2b8a3e, #94d82d); } .s4 { background: linear-gradient(150deg, #5f3dc4, #f783ac); }
+.si { font-size: 70px; } .sb { font: 900 44px var(--hub-display); margin-top: 8px; } .ss { font-size: 20px; font-weight: 700; opacity: .9; } .sx { margin-top: 14px; max-width: 520px; opacity: .9; }
+@keyframes pop { from { transform: scale(.94); opacity: 0; } }

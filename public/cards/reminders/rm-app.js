@@ -90,7 +90,7 @@
       row.append(sw, t, tm); ap.append(row);
     };
     autoRow('flash', '🗂️ Flashcards due', 'Once a day at this time – only when cards are waiting.');
-    autoRow('exam', '🎓 Exam countdown', '7, 3 and 1 day before each exam in Exam Planner.');
+    autoRow('exam', '🎓 Exam countdown & renewals', '7, 3 and 1 day before each exam; 60, 30 and 7 days before a certification expires.');
     root.append(ap);
 
     // ---- setup ----

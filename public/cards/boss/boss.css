@@ -1,0 +1,29 @@
+/* boss.css – Boss battles */
+body { --accent: #e5484d; }
+.bgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.bcard { border: 1px solid var(--hub-line); border-radius: 16px; background: var(--hub-panel); color: var(--hub-ink); padding: 12px; cursor: pointer; font: inherit; text-align: center; }
+.bcard:hover { border-color: var(--accent); transform: translateY(-2px); }
+.bcard.dragon { border: 2px solid var(--hub-gold); box-shadow: 0 0 20px color-mix(in srgb, var(--hub-gold) 35%, transparent); }
+.bart svg { width: 100%; max-width: 170px; height: auto; display: block; margin: 0 auto; }
+.bart.big svg { max-width: 230px; animation: idle 2.4s ease-in-out infinite; }
+@keyframes idle { 50% { transform: translateY(-6px) scale(1.02); } }
+.bname { font-weight: 900; font-size: 16px; }
+.arena { text-align: center; padding: 10px; border-radius: 18px; background: radial-gradient(circle at 50% 70%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%); }
+.arena.dragon { background: radial-gradient(circle at 50% 70%, color-mix(in srgb, var(--hub-gold) 25%, transparent), transparent 70%); }
+.arena.ouch { animation: ouch .4s; }
+@keyframes ouch { 25% { transform: translateX(-8px); background-color: color-mix(in srgb, var(--hub-bad) 25%, transparent); } 75% { transform: translateX(8px); } }
+.hp { max-width: 420px; margin: 0 auto 6px; }
+.hpbar { height: 14px; border-radius: 7px; background: var(--hub-field); overflow: hidden; border: 1px solid var(--hub-line); }
+.hpbar > div { height: 100%; background: linear-gradient(90deg, #e5484d, #f59f00); transition: width .4s; }
+.hearts { font-size: 24px; letter-spacing: 4px; }
+.hit svg { animation: hit .35s; }
+@keyframes hit { 30% { transform: translateX(10px) rotate(4deg); filter: brightness(2); } }
+.gone svg { animation: gone 1s forwards; } @keyframes gone { to { transform: scale(.2) rotate(40deg); opacity: 0; } }
+.laugh svg { animation: idle .5s ease-in-out infinite; }
+.qtext { font-size: 16.5px; line-height: 1.5; white-space: pre-wrap; }
+.opt { display: block; width: 100%; text-align: left; margin: 8px 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--hub-line); background: var(--hub-field); color: var(--hub-ink); font: inherit; cursor: pointer; }
+.opt:hover, .opt.sel { border-color: var(--accent); }
+.opt.right { background: color-mix(in srgb, var(--hub-good) 25%, var(--hub-field)); border-color: var(--hub-good); }
+.opt.wrong { background: color-mix(in srgb, var(--hub-bad) 25%, var(--hub-field)); border-color: var(--hub-bad); }
+.dmg { font: 900 20px var(--hub-display); text-align: center; color: var(--hub-good); margin-top: 8px; } .dmg.bad { color: var(--hub-bad); }
+.endp { text-align: center; } .big-t { font: 900 34px var(--hub-display); } .center { justify-content: center; }
