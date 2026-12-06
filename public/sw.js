@@ -21,7 +21,7 @@
  */
 'use strict';
 
-const VERSION = 'card-hub-v16';
+const VERSION = 'card-hub-v17';
 
 // Files saved on install so the app works offline right away (paths relative to this file)
 const CORE = [
@@ -44,6 +44,7 @@ const CORE = [
   'cards/library/lib-reader.js', 'cards/library/lib-series.js', 'cards/library/lib-sources.js', 'cards/library/lib-sync.js', 'cards/library/lib-app.js',
   'cards/mock-exam/index.html', 'cards/mock-exam/mx-app.js', 'cards/mock-exam/mock.css', 'cards/calendar/index.html', 'cards/calendar/cal-ics.js', 'cards/calendar/cal-app.js', 'cards/calendar/calendar.css', 'cards/glossary/index.html', 'cards/glossary/gl-seed.js', 'cards/glossary/gl-app.js', 'cards/glossary/glossary.css', 'cards/weekly/index.html', 'cards/weekly/wk-app.js', 'cards/weekly/weekly.css', 'cards/reminders/index.html', 'cards/reminders/rm-client.js', 'cards/reminders/rm-app.js', 'cards/reminders/reminders.css', 'cards/backup/index.html', 'cards/backup/bk-app.js', 'cards/backup/backup.css', 'cards/reading/index.html', 'cards/reading/rg-log.js', 'cards/reading/rg-app.js', 'cards/reading/reading.css',
   'assets/activity.js', 'cards/coach/co-app.js', 'cards/coach/coach.css', 'cards/coach/index.html', 'cards/certs/ce-app.js', 'cards/certs/certs.css', 'cards/certs/index.html', 'cards/mistakes/index.html', 'cards/mistakes/mistakes.css', 'cards/mistakes/mk-app.js', 'cards/mistakes/mk-data.js', 'cards/skillmap/index.html', 'cards/skillmap/skillmap.css', 'cards/skillmap/sm-app.js', 'cards/languages/index.html', 'cards/languages/languages.css', 'cards/languages/lg-app.js', 'cards/languages/lg-no.js', 'cards/languages/lg-ta.js', 'cards/achievements/ach-app.js', 'cards/achievements/achievements.css', 'cards/achievements/index.html', 'cards/achievements/xp-core.js', 'cards/collection/col-app.js', 'cards/collection/collection.css', 'cards/collection/index.html', 'cards/season/index.html', 'cards/season/season.css', 'cards/season/ssn-app.js', 'cards/daily/daily.css', 'cards/daily/dc-app.js', 'cards/daily/index.html', 'cards/boss/boss.css', 'cards/boss/bs-app.js', 'cards/boss/bs-monsters.js', 'cards/boss/index.html', 'cards/speed/index.html', 'cards/speed/sp-app.js', 'cards/speed/speed.css', 'cards/duel/du-app.js', 'cards/duel/duel.css', 'cards/duel/index.html', 'cards/fortune/fo-app.js', 'cards/fortune/fo-data.js', 'cards/fortune/fortune.css', 'cards/fortune/index.html', 'cards/companion/companion.css', 'cards/companion/cp-app.js', 'cards/companion/index.html', 'cards/companion/pet-art.js', 'cards/companion/pet-widget.css', 'cards/companion/pet-widget.js', 'cards/year/index.html', 'cards/year/year.css', 'cards/year/yr-app.js', 'cards/capture/capture.css', 'cards/capture/index.html', 'cards/capture/qc-app.js', 'cards/capture/qc-core.js', 'cards/sounds/index.html', 'cards/sounds/snd-app.js', 'cards/sounds/snd-engine.js', 'cards/sounds/sounds.css', 'cards/weekly/wk-photo.js',
+  'cards/languages/lg-skills-no.js', 'cards/languages/lg-skills-ta.js', 'cards/languages/lg-skills.js', 'cards/speak/index.html', 'cards/speak/sk-data.js', 'cards/speak/sk-engine.js', 'cards/speak/sk-app.js', 'cards/speak/speak.css',
   'cards/library/vendor/jszip.min.js', 'cards/library/vendor/pdf.min.mjs', 'cards/library/vendor/pdf.worker.min.mjs'
 ];
 

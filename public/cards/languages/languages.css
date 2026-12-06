@@ -24,3 +24,18 @@ body { --accent: #0ca678; }
 .tinput { width: 100%; font-size: 20px; margin: 8px 0; }
 .fb { font-weight: 800; margin: 10px 0; } .fb.ok { color: var(--hub-good); } .fb.bad { color: var(--hub-bad); }
 .endp { text-align: center; } .big-t { font-size: 54px; } .center { justify-content: center; }
+/* reading & writing (lg-skills.js) */
+.skills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.unit.wide { display: block; width: 100%; text-align: left; margin: 8px 0; }
+.rtext { font-size: 18px; line-height: 1.7; white-space: pre-wrap; }
+.rtext.tr { font-size: 15px; color: var(--accent); font-style: italic; }
+.words summary { cursor: pointer; font-weight: 700; margin-top: 8px; } .wrow { padding: 3px 0; }
+.rq { font-weight: 700; margin: 12px 0 6px; }
+.chip.right { background: var(--hub-good); border-color: var(--hub-good); color: #fff; } .chip.wrong { background: var(--hub-bad); border-color: var(--hub-bad); color: #fff; }
+.built { min-height: 52px; display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; border: 2px dashed var(--hub-line); border-radius: 12px; margin: 10px 0; color: var(--hub-muted); }
+.bank { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.wchip { border: 1px solid var(--hub-line); background: var(--hub-field); color: var(--hub-ink); border-radius: 10px; padding: 8px 12px; font: inherit; font-size: 16px; cursor: pointer; }
+.wchip.on { background: color-mix(in srgb, var(--accent) 20%, var(--hub-field)); border-color: var(--accent); }
+.wchip:disabled { opacity: .3; }
+.model { background: var(--hub-field); border-radius: 10px; padding: 10px; white-space: pre-wrap; }
+.good { color: var(--hub-good); } .wrong { color: var(--hub-bad); }

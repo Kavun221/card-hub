@@ -16,6 +16,7 @@
  *  lesson in Flashcards (deck "Norwegian A1" …) for spaced repetition.
  *  hub:langPct { no: %, ta: % } = lessons done, read by the Skill map.
  *
+ *  Each level also has 📖 Reading and ✍️ Writing (lg-skills.js) and 🎙️ Speaking (the Speaking card).
  *  ADD A LANGUAGE: copy lg-no.js, change id/name/tts and the words, load it in index.html.
  * ============================================================================
  */
@@ -31,6 +32,7 @@
   const L = () => LANGS[view.lang];
   const pid = (lang, lv, u) => `${lang}-${lv}-${u}`;
   const units = lang => LANGS[lang].levels.flatMap(lv => (lv.units || []).map(u => ({ lv, u })));
+  // (reading/writing progress is in the same list, with ids like no-B1-read-<text> / no-B1-write)
   const doneOf = (lang, lv, u) => store.get(pid(lang, lv, u));
   const pct = lang => { const all = units(lang); return all.length ? Math.round(all.filter(x => (doneOf(lang, x.lv.id, x.u.id) || {}).done).length / all.length * 100) : 0; };
   const savePct = () => { const o = {}; Object.keys(LANGS).forEach(k => { o[k] = pct(k); }); HUB.store.set('langPct', o); };
@@ -38,13 +40,13 @@
   /* ------------------------------ speech ------------------------------ */
   const voiceFor = code => (window.speechSynthesis ? speechSynthesis.getVoices() : []).find(v => v.lang && v.lang.toLowerCase().startsWith(code.toLowerCase().slice(0, 2)));
   const canSpeak = () => !!(window.speechSynthesis && voiceFor(L().tts));
-  function speak(text) {
+  function speak(text, slow) {
     if (!window.speechSynthesis) return HUB.toast('This browser cannot speak');
     const v = voiceFor(L().tts);
     if (!v) return HUB.toast(`No ${L().name} voice on this device – add one in the system language settings`);
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text.replace(/…/g, '').replace(/\s[–/]\s.*$/, ''));
-    u.voice = v; u.lang = v.lang; u.rate = 0.85; speechSynthesis.speak(u);
+    u.voice = v; u.lang = v.lang; u.rate = slow ? 0.6 : 0.85; speechSynthesis.speak(u);
   }
   if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { if (view.lesson) return; };
 
@@ -84,6 +86,14 @@
       const h = el('div', 'row'); h.append(el('span', 'lvtag', lv.id), el('h3', 'grow', lv.name), el('span', 'small muted', us.length ? `${done}/${us.length} lessons` : 'coming soon'));
       sec.append(h);
       if (us.length) {
+        // skills for this level: reading, writing (lg-skills.js) and speaking (the Speaking card)
+        const sk = el('div', 'skills');
+        const ctx = { root, store, speak: (t, slow) => speak(t, slow), back: levels, btn, norm };
+        const rd = ((l.read || {})[lv.id] || []), rdDone = rd.filter(t => (store.get(`${l.id}-${lv.id}-read-${t.id}`) || {}).done).length;
+        const wr = store.get(`${l.id}-${lv.id}-write`) || {};
+        sk.append(btn(`📖 Reading ${rd.length ? rdDone + '/' + rd.length : ''}`, 'sm', () => LGS.reading(l.id, lv.id, ctx)), btn(`✍️ Writing ${wr.done ? '✓' : ''}`, 'sm', () => LGS.writing(l.id, lv.id, ctx)));
+        const spk = el('a', 'btn sm', '🎙️ Speaking'); spk.href = `../speak/?lang=${l.id}&level=${lv.id}`; sk.append(spk);
+        sec.append(sk);
         const g = el('div', 'units');
         us.forEach(u => {
           const r = doneOf(l.id, lv.id, u.id) || {};
