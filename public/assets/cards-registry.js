@@ -342,7 +342,7 @@ window.HUB_CARDS = [
     files: ['cards/links/index.html', 'lk-app.js', 'links.css']
   },
   {
-    id: "mock-exam",
+    id: 'mock-exam',
     name: "Mock exam",
     icon: "🎯",
     tagline: "Timed exam simulation",
@@ -361,7 +361,7 @@ window.HUB_CARDS = [
     files: ['cards/mock-exam/index.html', 'mx-app.js', 'mock.css']
   },
   {
-    id: "glossary",
+    id: 'glossary',
     name: "Glossary",
     icon: "📘",
     tagline: "Terms for every topic",
@@ -380,11 +380,11 @@ window.HUB_CARDS = [
     files: ['cards/glossary/index.html', 'gl-seed.js', 'gl-app.js', 'glossary.css']
   },
   {
-    id: "calendar",
+    id: 'calendar',
     name: "Calendar",
     icon: "📅",
     tagline: "Every date in one month view",
-    description: "Exams, study-plan milestones, checklist due dates and your own events in one month view, with the time you studied on each day. Export everything to your iPhone, Outlook or Google calendar.",
+    description: "Exams, study-plan milestones, checklist due dates and your own events in one month view, with the time you studied on each day. New: 📡 Deadlines radar – one timeline of everything with a date in the next 90 days from every card (exams, trips, goals, milestones, documents, car checks, renewals, interviews). Export to your phone's calendar (.ics).",
     howTo: [
       "Tap a day to see it and add an event (it can repeat every week, month or year).",
       "⇩ on an item adds just that one to your phone calendar.",
@@ -393,13 +393,13 @@ window.HUB_CARDS = [
     status: 'ready',
     path: 'cards/calendar/index.html',
     category: 'Productivity',
-    version: '1.0',
+    version: '1.1',
     added: '2026-12-06',
     accent: '#f0803c',
     files: ['cards/calendar/index.html', 'cal-ics.js', 'cal-app.js', 'calendar.css']
   },
   {
-    id: "weekly",
+    id: 'weekly',
     name: "Weekly report",
     icon: "📊",
     tagline: "Your week in numbers",
@@ -418,11 +418,11 @@ window.HUB_CARDS = [
     files: ['cards/weekly/index.html', 'wk-app.js', 'weekly.css']
   },
   {
-    id: "reminders",
+    id: 'reminders',
     name: "Reminders",
     icon: "🔔",
     tagline: "Notifications, even when closed",
-    description: "Reminders at set times – every day, on some weekdays or once – plus automatic ones for due flashcards and your exam countdown. With your own free Cloudflare helper they arrive even when Card Hub is closed.",
+    description: "Reminders at set times – every day, on some weekdays or once – plus automatic ones for flashcards, exams, certifications, important dates, medicine times, expiring documents and warranties, car checks and subscription renewals. With your own free Cloudflare helper they reach your phone even when Card Hub is closed.",
     howTo: [
       "Add reminders or pick an idea (study time, Daily puzzle, weekly report).",
       "⚙ Setup: make keys, put them in your Cloudflare helper, paste its address here.",
@@ -431,13 +431,13 @@ window.HUB_CARDS = [
     status: 'ready',
     path: 'cards/reminders/index.html',
     category: 'Productivity',
-    version: '1.0',
+    version: '1.1',
     added: '2026-12-06',
     accent: '#e5a50a',
     files: ['cards/reminders/index.html', 'rm-client.js', 'rm-app.js', 'reminders.css', 'tools/reminder-helper/worker.js']
   },
   {
-    id: "reading",
+    id: 'reading',
     name: "Reading goals",
     icon: "📈",
     tagline: "Books per year, pages per day",
@@ -456,7 +456,7 @@ window.HUB_CARDS = [
     files: ['cards/reading/index.html', 'rg-log.js', 'rg-app.js', 'reading.css']
   },
   {
-    id: "backup",
+    id: 'backup',
     name: "Backup",
     icon: "💾",
     tagline: "All your data in one file",
@@ -764,7 +764,7 @@ window.HUB_CARDS = [
     name: "Quick capture",
     icon: '➕',
     tagline: "Note, task, link in two taps",
-    description: "Add a note, a checklist task, a link, a glossary term or a calendar event in two taps. Also the ➕ button on the main page.",
+    description: "Add a note, a checklist task, a link, a glossary term or a calendar event in two taps – or drop anything into the 📥 Inbox and sort it later into a note, task, gift idea, flashcard or event. Also the ➕ button on the main page.",
     howTo: [
       "Pick the type, type, Save.",
       "Tasks go to the board you choose.",
@@ -773,7 +773,7 @@ window.HUB_CARDS = [
     status: 'ready',
     path: 'cards/capture/index.html',
     category: 'Productivity',
-    version: '1.0',
+    version: '1.1',
     added: '2026-12-06',
     accent: '#3b5bdb',
     files: ['cards/capture/index.html', 'qc-core.js', 'qc-app.js', 'capture.css']
@@ -821,7 +821,7 @@ window.HUB_CARDS = [
     name: "Fitness",
     icon: '🏋️',
     tagline: "Gym, workouts, water & steps",
-    description: "Log gym visits and workouts (strength, cardio, yoga … with minutes and exercises), how much water you drink and your steps. Goals, weekly streaks and charts. Import from Garmin Connect (CSV) or let an iPhone Shortcut send your Garmin/Health steps automatically.",
+    description: "Log gym visits and workouts, water and steps. Goals, weekly streaks, Garmin CSV import and an iPhone Shortcut link. New: 🚶 weekly step challenge with weeks in a row and badges.",
     howTo: [
       "+ Workout: pick a category, minutes, gym yes/no, optional exercises (sets × reps @ kg).",
       "Tap + for every glass of water; type or import your steps.",
@@ -830,7 +830,7 @@ window.HUB_CARDS = [
     status: 'ready',
     path: 'cards/fitness/index.html',
     category: 'Health',
-    version: '1.0',
+    version: '1.1',
     added: '2026-12-06',
     accent: '#e8590c',
     files: ['cards/fitness/index.html', 'fi-import.js', 'fi-app.js', 'fitness.css']
@@ -916,7 +916,7 @@ window.HUB_CARDS = [
     name: "Budget & savings",
     icon: '💰',
     tagline: "Spending, budgets & savings goals",
-    description: "Log income and expenses by category, set monthly budgets per category (bars turn orange and red), see the month and the year, and save towards goals with deposits and a “put aside X a month” plan. Export a month as CSV. Your choice of currency.",
+    description: "Log income and expenses by category, set monthly budgets per category, see the month and the year, and save towards goals with deposits. New: 🔁 subscriptions (cost per month/year, renewal reminders), 📈 net worth (one snapshot a month) and 🧮 “Can I afford it?”. CSV export, your own currency.",
     howTo: [
       "− Expense / + Income: amount, category, date.",
       "Tap a category to give it a monthly budget.",
@@ -925,7 +925,7 @@ window.HUB_CARDS = [
     status: 'ready',
     path: 'cards/budget/index.html',
     category: 'Life',
-    version: '1.0',
+    version: '1.1',
     added: '2026-12-06',
     accent: '#2b8a3e',
     files: ['cards/budget/index.html', 'bu-app.js', 'budget.css']
@@ -954,7 +954,7 @@ window.HUB_CARDS = [
     name: "Travel planner",
     icon: '✈️',
     tagline: "Trips, packing, plans & phrases",
-    description: "Plan trips with a countdown, ready-made packing and document checklists, a day-by-day plan, a travel budget and useful phrases with read-aloud from your Languages courses.",
+    description: "Plan trips with a countdown, ready-made packing and document checklists, a day-by-day plan, a travel budget and phrases with read-aloud from your language courses. New: 📸 a journal per trip day with highlights and stars, and 🌍 the places you have been.",
     howTo: [
       "+ New trip: name, place, dates, budget.",
       "Tick off 🎒 packing and 📄 documents.",
@@ -963,7 +963,7 @@ window.HUB_CARDS = [
     status: 'ready',
     path: 'cards/travel/index.html',
     category: 'Life',
-    version: '1.0',
+    version: '1.1',
     added: '2026-12-06',
     accent: '#0b7285',
     files: ['cards/travel/index.html', 'tr-app.js', 'travel.css']
@@ -973,7 +973,7 @@ window.HUB_CARDS = [
     name: "Gift ideas",
     icon: '🎁',
     tagline: "Never forget a good gift idea",
-    description: "Write down gift ideas per person and link them to Important dates. “Coming up” shows the next birthdays and days with their ideas (and warns when there are none). Mark ideas bought and given – the history stops you from giving the same thing twice. Important dates and the reminders mention your ideas.",
+    description: "Write down gift ideas per person and link them to Important dates. “Coming up” shows the next birthdays and days with their ideas. Mark ideas bought and given. New: 💌 ready-to-send greetings (warm, short, funny, Norwegian, Tamil) to copy for each day.",
     howTo: [
       "+ Gift idea: who, what, price, link, which day.",
       "🗓 Coming up: the next dates with their ideas.",
@@ -982,7 +982,7 @@ window.HUB_CARDS = [
     status: 'ready',
     path: 'cards/gifts/index.html',
     category: 'Life',
-    version: '1.0',
+    version: '1.1',
     added: '2026-12-06',
     accent: '#c2255c',
     files: ['cards/gifts/index.html', 'gf-app.js', 'gifts.css']
@@ -1100,5 +1100,176 @@ window.HUB_CARDS = [
     added: '2026-12-06',
     accent: '#7048e8',
     files: ['cards/conceptmap/index.html', 'cm-app.js', 'conceptmap.css']
+  },
+  {
+    id: 'projects',
+    name: "Project board",
+    icon: '🧭',
+    tagline: "Scope, tasks, risks & RACI",
+    description: "Run a project with real project-management tools: goal and scope (in/out), a task board, milestones, a risk register with a probability × impact matrix, a RACI matrix and an automatic health check (🟢🟡🔴, SPI). Templates for a ServiceNow implementation, an Azure migration and a study project.",
+    howTo: [
+      "+ New project – start from a template or blank.",
+      "🗂 move tasks To do → Doing → Done; ⚠️ add risks with a response.",
+      "👥 fill the RACI matrix – each task needs exactly one A."
+    ],
+    status: 'ready',
+    path: 'cards/projects/index.html',
+    category: 'Productivity',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#0b7285',
+    files: ['cards/projects/index.html', 'pj-app.js', 'projects.css']
+  },
+  {
+    id: 'career',
+    name: "Jobs & CV",
+    icon: '💼',
+    tagline: "Applications and a printable CV",
+    description: "Track job applications from saved to offer, with contacts, interview dates and follow-ups that are due. Keep your CV in one place – your passed certifications are added from the Certifications card – and print it or save it as a PDF.",
+    howTo: [
+      "+ Application: role, company, status, next step.",
+      "⏰ follow-ups that are due float to the top; 🎤 practise in Interview trainer.",
+      "📄 CV: fill it once, then 🖨 Print / save as PDF."
+    ],
+    status: 'ready',
+    path: 'cards/career/index.html',
+    category: 'Productivity',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#364fc7',
+    files: ['cards/career/index.html', 'cv-app.js', 'career.css']
+  },
+  {
+    id: 'meals',
+    name: "Meals & shopping",
+    icon: '🍽️',
+    tagline: "Week menu and a shared shopping list",
+    description: "Plan lunch and dinner for the week from your recipes, turn the week into a shopping list with one tap, and tick items off in the shop – synced to your phone. Starter recipes included.",
+    howTo: [
+      "🗓 pick meals for each day.",
+      "🛒 “Add the week’s ingredients” fills the shopping list.",
+      "Tick items off in the shop; 🧹 clear ticked."
+    ],
+    status: 'ready',
+    path: 'cards/meals/index.html',
+    category: 'Life',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#e8590c',
+    files: ['cards/meals/index.html', 'ml-app.js', 'meals.css']
+  },
+  {
+    id: 'meds',
+    name: "Medicine & supplements",
+    icon: '💊',
+    tagline: "Doses, streaks and refills",
+    description: "What you take, how much and when: tick off each dose, see a streak and the last 14 days, a refill warning when about a week is left, and optional reminders at each time. A tracker only – no medical advice.",
+    howTo: [
+      "+ Add: name, dose, times and days.",
+      "Tap a dose to tick it off.",
+      "🔔 turn on reminders (Reminders card helper)."
+    ],
+    status: 'ready',
+    path: 'cards/meds/index.html',
+    category: 'Health',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#12b886',
+    files: ['cards/meds/index.html', 'md-app.js', 'meds.css']
+  },
+  {
+    id: 'breathe',
+    name: "Breathe & stress",
+    icon: '🫁',
+    tagline: "Guided breathing, calmer mind",
+    description: "Guided breathing with an animated circle – box breathing, 4-7-8, calm 4-6 or energise – for 1, 3 or 5 minutes, with a stress check before and after so you see what helps.",
+    howTo: [
+      "Choose an exercise and the length.",
+      "Rate your stress, press ▶ and follow the circle.",
+      "Rate again afterwards – the history shows the effect."
+    ],
+    status: 'ready',
+    path: 'cards/breathe/index.html',
+    category: 'Health',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#15aabf',
+    files: ['cards/breathe/index.html', 'br-app.js', 'breathe.css']
+  },
+  {
+    id: 'home',
+    name: "Home & documents",
+    icon: '🏠',
+    tagline: "Warranties and expiry dates",
+    description: "Things you own with purchase date, price and warranty, and documents with an expiry date (passport, driving licence, insurance, cards). Reminders 30 and 7 days before. Only names and dates – never document numbers. CSV export for insurance.",
+    howTo: [
+      "+ Thing or + Document.",
+      "⏳ Expiring shows the next 12 months.",
+      "🔔 reminders through the Reminders card."
+    ],
+    status: 'ready',
+    path: 'cards/home/index.html',
+    category: 'Life',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#5c7cfa',
+    files: ['cards/home/index.html', 'hm-app.js', 'home.css']
+  },
+  {
+    id: 'car',
+    name: "Vehicle log",
+    icon: '🚗',
+    tagline: "Service, EU-kontroll, fuel and costs",
+    description: "Log services, EU-kontroll (PKK), tyre changes, fuel and repairs per vehicle. Coming up shows the next checks with reminders, costs per year and kind, and fuel use in l/100 km.",
+    howTo: [
+      "+ Vehicle, then + Log entry.",
+      "After a service or PKK, add the next one to Coming up.",
+      "💰 see costs and fuel use."
+    ],
+    status: 'ready',
+    path: 'cards/car/index.html',
+    category: 'Life',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#1971c2',
+    files: ['cards/car/index.html', 'car-app.js', 'car.css']
+  },
+  {
+    id: 'chores',
+    name: "Chores & plants",
+    icon: '🧹',
+    tagline: "What needs doing at home",
+    description: "Recurring home tasks and plant watering, sorted by what is due. Tick off to reschedule, snooze a day, starter chores included.",
+    howTo: [
+      "Add chores (or the common ones) with how often.",
+      "✓ / 💧 when done – it comes back after the interval.",
+      "🌱 Plants have their own tab."
+    ],
+    status: 'ready',
+    path: 'cards/chores/index.html',
+    category: 'Life',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#2f9e44',
+    files: ['cards/chores/index.html', 'ch-app.js', 'chores.css']
+  },
+  {
+    id: 'routines',
+    name: "Routines",
+    icon: '☀️',
+    tagline: "Morning, evening & phone-free",
+    description: "Morning, evening and study-start checklists you run step by step with a timer per step, with streaks. 📵 Phone-free pact: choose a daily block and check in honestly each day.",
+    howTo: [
+      "Add the starter routines or make your own.",
+      "▶ Start – ✓ each step, the timer helps.",
+      "📵 set your phone-free time and answer once a day."
+    ],
+    status: 'ready',
+    path: 'cards/routines/index.html',
+    category: 'Productivity',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#f59f00',
+    files: ['cards/routines/index.html', 'rt-app.js', 'routines.css']
   },
 ];

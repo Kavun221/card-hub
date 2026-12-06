@@ -29,3 +29,6 @@ body { --accent: #f0803c; }
   .study { position: static; font-size: 9px; }
 }
 .ditem.k-date { background: color-mix(in srgb, #d6336c 25%, var(--hub-field)); }
+.rwk { font: 700 12px var(--hub-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--hub-muted); margin: 14px 0 6px; }
+.rrow { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--hub-line); color: var(--hub-ink); text-decoration: none; }
+.rchip { font: 700 11px var(--hub-mono); padding: 2px 8px; border-radius: 8px; background: var(--hub-field); min-width: 48px; text-align: center; } .rchip.red { background: var(--hub-bad); color: #fff; } .rchip.orange { background: #f08c00; color: #fff; } .ricon { font-size: 18px; }

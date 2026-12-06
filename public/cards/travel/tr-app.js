@@ -8,6 +8,9 @@
  *      budget: number, costs: [{ text, amount }], currency, notes }
  *  Trip list → countdown (“✈️ 23 days”), progress of packing & documents.
  *  Open a trip: tabs 🎒 Packing · 📄 Documents · 🗓 Plan (one block per day) · 💰 Budget · 🗣 Phrases.
+ *  📸 Journal: a short diary per day of the trip (text + a ★ rating + a highlight), and on the
+ *  trip list 🌍 the countries you have been to (from finished trips' flags + ones you add yourself,
+ *  synced as the record { id: 'visited', countries: ['🇯🇵 Japan', …] }).
  *  Phrases come from the Languages card's courses (window.LANGS – loaded on the page) and are read
  *  aloud with the device's voice. New trips get ready-made packing and document lists.
  * ============================================================================
@@ -35,11 +38,12 @@
     if (openId && store.get(openId)) return trip(store.get(openId));
     openId = null;
     root.append(btn('+ New trip', 'primary', () => form(null)));
-    const all = store.all().sort((a, b) => (a.from || '').localeCompare(b.from || ''));
+    const all = store.all().filter(x => x.id !== 'visited').sort((a, b) => (a.from || '').localeCompare(b.from || ''));
     const up = all.filter(t => daysTo(t.to || t.from) >= 0), past = all.filter(t => daysTo(t.to || t.from) < 0).reverse();
     if (!all.length) { root.append(el('div', 'empty', '✈️ Plan your next trip: countdown, packing list, documents, a day plan, budget and phrases.')); return; }
     const card = t => { const c = el('button', 'trip'); c.type = 'button'; c.onclick = () => { openId = t.id; tab = 'pack'; draw(); }; c.append(el('span', 'tflag', t.flag || '✈️'), (() => { const m = el('span', 'grow'); m.append(el('b', '', t.name), el('span', 'small muted', `${t.place ? t.place + ' · ' : ''}${nice(t.from)} – ${nice(t.to)}`), el('span', 'small', `🎒 ${pct(t.pack)} % · 📄 ${pct(t.docs)} %`)); return m; })(), el('span', 'tcount', status(t))); return c; };
     up.forEach(t => root.append(card(t)));
+    visited();
     if (past.length) { const d = el('details', 'panel'); d.append(el('summary', '', `📸 Past trips (${past.length})`)); past.forEach(t => d.append(card(t))); root.append(d); }
   }
 
@@ -49,13 +53,14 @@
     const h = el('div', 'panel thead'); h.append(el('div', 'bigflag', t.flag || '✈️'), (() => { const m = el('div', 'grow'); m.append(el('h2', '', t.name), el('div', 'muted', `${t.place || ''} · ${nice(t.from)} – ${nice(t.to)}`), el('div', 'tcount big', status(t))); return m; })());
     root.append(h);
     const tabs = el('div', 'chips');
-    [['pack', '🎒 Packing'], ['docs', '📄 Documents'], ['plan', '🗓 Plan'], ['budget', '💰 Budget'], ['phrases', '🗣 Phrases']].forEach(([k, n]) => { const c = el('button', 'chip' + (tab === k ? ' on' : ''), n); c.type = 'button'; c.onclick = () => { tab = k; draw(); }; tabs.append(c); });
+    [['pack', '🎒 Packing'], ['docs', '📄 Documents'], ['plan', '🗓 Plan'], ['budget', '💰 Budget'], ['phrases', '🗣 Phrases'], ['journal', '📸 Journal']].forEach(([k, n]) => { const c = el('button', 'chip' + (tab === k ? ' on' : ''), n); c.type = 'button'; c.onclick = () => { tab = k; draw(); }; tabs.append(c); });
     root.append(tabs);
     const p = el('div', 'panel'); root.append(p);
     if (tab === 'pack' || tab === 'docs') checklist(t, tab, p);
     if (tab === 'plan') plan(t, p);
     if (tab === 'budget') budget(t, p);
     if (tab === 'phrases') phrases(t, p);
+    if (tab === 'journal') journal(t, p);
   }
   const save = t => store.put(t);
 
@@ -112,6 +117,36 @@
       p.append(d);
     });
     p.append(el('p', 'small muted', `From the ${c.name} course in the Languages card.`));
+  }
+
+  /** 📸 one entry per day of the trip: what happened, a highlight and 1–5 ★ */
+  function journal(t, p) {
+    if (!t.from) { p.append(el('p', 'muted', 'Add the dates of the trip first (✎).')); return; }
+    const n = Math.min(60, Math.max(1, daysTo(t.to || t.from) - daysTo(t.from) + 1)), J = t.journal || {};
+    p.append(el('p', 'small muted', 'A few lines each evening – in a year you will be glad you did.'));
+    for (let i = 0; i < n; i++) {
+      const d = new Date(t.from + 'T12:00'); d.setDate(d.getDate() + i); const k = HUB.data.dayKey(d.getTime()), e = J[k] || {};
+      if (k > today() && !e.text) continue;
+      const box = el('div', 'jday'); box.append(el('b', '', `Day ${i + 1} · ${nice(k)}`));
+      const stars = el('div', 'jstars'); [1, 2, 3, 4, 5].forEach(sN => { const b = btn('★', 'sm jstar' + ((e.stars || 0) >= sN ? ' on' : ''), () => { t.journal = Object.assign({}, t.journal, { [k]: Object.assign({}, e, { stars: sN }) }); save(t); }, `${sN} stars`); stars.append(b); });
+      const hl = el('input'); hl.placeholder = '✨ Highlight of the day'; hl.maxLength = 100; hl.value = e.hl || '';
+      const tx = el('textarea'); tx.rows = 3; tx.maxLength = 2000; tx.placeholder = 'What did you do, eat, see?'; tx.value = e.text || '';
+      const sv = () => { t.journal = Object.assign({}, t.journal, { [k]: Object.assign({}, e, { hl: hl.value.trim(), text: tx.value.trim() }) }); save(t); };
+      hl.onchange = sv; tx.onchange = sv;
+      box.append(stars, hl, tx); p.append(box);
+    }
+    if (n && today() < t.from) p.append(el('p', 'muted', 'The journal opens on the first day of the trip.'));
+  }
+  /** 🌍 countries visited */
+  function visited() {
+    const rec = store.get('visited') || { id: 'visited', countries: [] };
+    const fromTrips = store.all().filter(x => x.name && daysTo(x.from || '9999-01-01') <= 0).map(x => `${x.flag || '✈️'} ${x.place || x.name}`);
+    const all = [...new Set(rec.countries.concat(fromTrips))];
+    const p = el('details', 'panel'); p.append(el('summary', '', `🌍 Places I have been (${all.length})`));
+    const g = el('div', 'chips'); all.forEach(c => { const ch = el('span', 'chip', c); g.append(ch); }); p.append(g);
+    const r = el('div', 'row'); const i = el('input', 'grow'); i.placeholder = 'Add a place, e.g. 🇱🇰 Sri Lanka'; i.maxLength = 40;
+    r.append(i, btn('+', 'sm', () => { if (i.value.trim()) store.put(Object.assign({}, rec, { countries: [...new Set(rec.countries.concat(i.value.trim()))] })); }, 'Add place'));
+    p.append(r); root.append(p);
   }
 
   function form(t) {

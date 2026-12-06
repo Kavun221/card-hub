@@ -1,0 +1,9 @@
+/* meds.css – Medicine & supplements */
+body { --accent: #12b886; }
+.dose { display: flex; align-items: center; gap: 10px; width: 100%; margin: 6px 0; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--hub-line); background: var(--hub-field); color: var(--hub-ink); font: inherit; text-align: left; cursor: pointer; }
+.dose .grow { display: grid; } .dt { font: 700 13px var(--hub-mono); width: 64px; color: var(--hub-muted); } .di { font-size: 22px; }
+.dc { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--hub-muted); display: grid; place-items: center; font-weight: 800; }
+.dose.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--hub-field)); } .dose.on .dc { background: var(--accent); border-color: var(--accent); color: #fff; }
+.dose.late { border-color: #f08c00; } .warnp { border-color: #f08c00; }
+.mrow { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--hub-line); } .mrow.paused { opacity: .6; }
+.hist { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; } .hd { aspect-ratio: 1; border-radius: 6px; display: grid; place-items: center; font-size: 11px; background: color-mix(in srgb, var(--accent) calc(var(--p) * 100%), var(--hub-field)); } .hd.none { opacity: .3; }

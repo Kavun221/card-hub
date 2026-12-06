@@ -14,3 +14,5 @@ body { --accent: #0b7285; }
 .ptime { font: 700 13px var(--hub-mono); color: var(--accent); width: 46px; }
 .punit { border-bottom: 1px solid var(--hub-line); padding: 6px 0; } .punit summary { cursor: pointer; font-weight: 700; }
 .phr { display: flex; gap: 8px; align-items: center; padding: 4px 0; } .phr .grow { display: flex; flex-direction: column; }
+.jday { display: grid; gap: 6px; border-left: 3px solid var(--accent); padding: 6px 0 12px 12px; margin-bottom: 10px; }
+.jstars { display: flex; gap: 2px; } .jstar { border: 0; background: none; font-size: 20px; color: var(--hub-line); padding: 0 2px; } .jstar.on { color: var(--hub-gold); }

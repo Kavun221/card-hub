@@ -1,0 +1,8 @@
+/* routines.css – Routines */
+body { --accent: #f59f00; }
+.ricon { font-size: 30px; } .rcard.fin { border-color: var(--hub-good); } .rcard .bar { margin: 8px 0; }
+.runp { text-align: center; } .step { font: 800 26px var(--hub-display); margin: 18px 0 8px; } .clock { font: 800 44px var(--hub-mono); color: var(--accent); min-height: 54px; } .clock.up { color: var(--hub-good); }
+.dots { display: flex; justify-content: center; gap: 6px; margin: 12px 0; } .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--hub-line); } .dot.on { background: var(--hub-good); } .dot.cur { background: var(--accent); }
+.center { justify-content: center; } .big { min-width: 140px; font-size: 18px; }
+.pact .row { flex-wrap: wrap; align-items: center; } .inblock { font-weight: 800; color: var(--accent); }
+.pdays { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; margin: 10px 0; } .pd { aspect-ratio: 1; border-radius: 6px; display: grid; place-items: center; font-size: 11px; background: var(--hub-field); } .pd.y { background: var(--hub-good); color: #fff; } .pd.n { background: color-mix(in srgb, var(--hub-bad) 40%, var(--hub-field)); }

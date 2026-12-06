@@ -16,3 +16,7 @@
 .qc-save { width: 100%; padding: 12px; border: 0; border-radius: 12px; background: var(--hub-accent); color: #fff; font: 800 16px var(--hub-font); cursor: pointer; }
 .qc-note { font-size: 13px; color: var(--hub-gold); }
 .qc-page { max-width: 560px; }
+.qc-inbox { margin-top: 16px; } .qc-h { font-size: 18px; margin: 0 0 8px; }
+.qc-item { border: 1px solid var(--hub-line); border-radius: 12px; padding: 10px; margin-bottom: 8px; background: var(--hub-panel); }
+.qc-itext { white-space: pre-wrap; margin-bottom: 8px; } .qc-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.qc-to { border: 1px solid var(--hub-line); background: var(--hub-field); color: var(--hub-ink); border-radius: 10px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; } .qc-to.del { margin-left: auto; }

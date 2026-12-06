@@ -21,3 +21,4 @@ body { --accent: #e8590c; }
 .mono { width: 100%; font: 12px var(--hub-mono); }
 #fiCsv { width: 100%; }
 @media (max-width: 520px) { .exrow { grid-template-columns: 1fr 52px 52px 60px auto; } }
+.wks { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin: 8px 0; } .wk { text-align: center; padding: 6px 0; border-radius: 8px; background: var(--hub-field); font: 700 11px var(--hub-mono); } .wk.ok { background: var(--hub-good); color: #fff; }
