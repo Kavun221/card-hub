@@ -7,7 +7,7 @@
  *       entered in this browser session (then straight to the cards).
  *    2. Click / tap / Enter → enterHub(): counts the visit, shows the card select.
  *    3. Card select = a TOOLBAR plus one of two VIEWS:
- *         toolbar   – search box, group chips (★ Favourites · All · Study · Productivity …),
+ *         toolbar   – search box, group chips (★ Favourites · All · Study · Productivity · Fun …),
  *                     a "Recent" row (the last cards you opened) and the Carousel / Grid switch
  *         carousel  – the game-style character select (one card in the middle)
  *         grid      – every card as a small tile, under a heading per group (fast with many cards)
@@ -48,6 +48,9 @@
  *    onKeys(e)           ← → move, Enter plays, Home/End, "/" search, Esc clears the search
  *    enableSwipe()       swipe left/right on phones and trackpads
  *    sky(canvas)         the soft floating bubbles behind the welcome text
+ *  Also on this page: the ➕ quick-capture button (cards/capture/qc-core.js) and the companion
+ *  Mochi in the bottom-left corner (cards/companion, added by common.js) – XP.refresh() updates
+ *  the summary it shows and announces level-ups.
  * ============================================================================
  */
 (function () {
@@ -63,6 +66,7 @@
     { id: 'study', name: 'Study', icon: '📚', cats: ['Study', 'Learning'] },
     { id: 'plan', name: 'Productivity', icon: '✅', cats: ['Productivity'] },
     { id: 'read', name: 'Reading', icon: '📖', cats: ['Reading'] },
+    { id: 'fun', name: 'Fun & rewards', icon: '🎮', cats: ['Fun'] },
     { id: 'play', name: 'Brain training', icon: '🧠', cats: ['Brain training'] },
     { id: 'tools', name: 'Tools', icon: '🛠️', cats: ['Tools'] },
     { id: 'info', name: 'Info', icon: '👤', cats: ['Info'] }
@@ -115,6 +119,9 @@
     }
     document.addEventListener('keydown', onKeys);
     window.addEventListener('resize', layout);
+    // ➕ quick capture (cards/capture) and a fresh XP summary for Mochi + level-up messages (cards/achievements)
+    if (window.QC) QC.button();
+    if (window.XP) setTimeout(() => XP.refresh().then(() => { if (window.PETW) PETW.paint(); }).catch(() => {}), 400);
   }
 
   /** ☀/🌙 button: assets/theme.js keeps the choice; the same setting is used by every card. */
@@ -258,7 +265,7 @@
       d.setAttribute('aria-label', `Card ${i + 1}: ${card.name}`);
       d.style.setProperty('--accent', card.accent || '#7c7ff7');
       d.addEventListener('click', () => { goTo(i); focusActive(); });
-      dots.append(d); dotEls.push(d);
+      if (visible.length <= 15) { dots.append(d); dotEls.push(d); }   // with many cards the “3 / 40” counter is clearer than dots
     });
     const few = visible.length < 2;
     $('#prev').disabled = few; $('#next').disabled = few;

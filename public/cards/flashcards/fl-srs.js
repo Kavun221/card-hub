@@ -51,7 +51,7 @@ window.FL = window.FL || {};
     n.due = Date.now() + n.ivl * DAY;
     return n;
   }
-  FL.rate = (card, grade) => FL.store.put(Object.assign(card, schedule(card, grade), { last: Date.now() }));
+  FL.rate = (card, grade) => { if (HUB.activity) HUB.activity.add('flash'); return FL.store.put(Object.assign(card, schedule(card, grade), { last: Date.now() })); };   // each review = 2 XP (Achievements)
   FL.preview = (card, grade) => { const n = schedule(card, grade); if (grade === 0) return '10 min'; const d = n.ivl; return d < 30 ? Math.round(d) + ' d' : d < 365 ? Math.round(d / 30) + ' mo' : (d / 365).toFixed(1) + ' y'; };
 
   /** A Quiz Trainer question → front + back text */

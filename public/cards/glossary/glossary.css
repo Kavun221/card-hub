@@ -14,3 +14,4 @@ body { --accent: #2f8fd8; }
 .sugg { max-height: 55vh; overflow: auto; margin-bottom: 10px; }
 .sg { align-items: flex-start; border-bottom: 1px solid var(--hub-line); padding: 6px 0; }
 .sg input { margin-top: 3px; flex: none; }
+.pack { display: block; width: 100%; text-align: left; margin: 8px 0; }

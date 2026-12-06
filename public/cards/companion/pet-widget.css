@@ -1,0 +1,19 @@
+/* pet-widget.css – the companion in the bottom-left corner (only --hub-* colours, works in light/dark) */
+.pet-w { position: fixed; left: calc(10px + env(safe-area-inset-left)); bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 45; width: 76px; height: 76px; pointer-events: none; }
+.pet-body { pointer-events: auto; width: 76px; height: 76px; padding: 0; border: 0; background: none; cursor: pointer; animation: pet-breathe 3.2s ease-in-out infinite; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .18)); }
+.pet-body svg { width: 100%; height: 100%; display: block; }
+.pet-body .eyes { animation: pet-blink 5s infinite; transform-origin: 60px 64px; }
+.pet-body.hop { animation: pet-hop .55s cubic-bezier(.3, 1.6, .5, 1); }
+.pet-x { pointer-events: auto; position: absolute; top: -4px; right: -6px; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--hub-line); background: var(--hub-panel); color: var(--hub-muted); font-size: 10px; line-height: 1; cursor: pointer; opacity: 0; transition: opacity .2s; padding: 0; }
+.pet-w:hover .pet-x, .pet-w:focus-within .pet-x { opacity: 1; }
+@media (hover: none) { .pet-x { opacity: .7; } }
+.pet-bubble { pointer-events: auto; position: absolute; left: 62px; bottom: 58px; width: max-content; max-width: min(240px, calc(100vw - 90px)); background: var(--hub-panel); color: var(--hub-ink); border: 1px solid var(--hub-line);
+  border-radius: 14px 14px 14px 4px; padding: 8px 11px; font: 600 13px/1.35 var(--hub-font); box-shadow: 0 6px 18px var(--hub-shadow); animation: pet-pop .25s ease-out; }
+@keyframes pet-breathe { 50% { transform: translateY(-3px) scale(1.03, .98); } }
+@keyframes pet-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes pet-hop { 40% { transform: translateY(-22px) rotate(-6deg); } 70% { transform: translateY(0) scale(1.08, .92); } }
+@keyframes pet-pop { from { transform: scale(.8); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pet-body, .pet-body .eyes, .pet-body.hop { animation: none; } }
+@media print { .pet-w { display: none; } }
+body.has-pet { padding-bottom: 86px; }
+@media (max-width: 600px) { .pet-w, .pet-body { width: 62px; height: 62px; } .pet-bubble { left: 52px; bottom: 50px; } }

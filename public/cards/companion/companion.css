@@ -1,0 +1,21 @@
+/* companion.css – Companion card */
+body { --accent: #ef8ab4; }
+.cp-hero { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+.cp-pic { position: relative; }
+.cp-big { width: 170px; height: 170px; border: 0; background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%); border-radius: 50%; cursor: pointer; padding: 6px; animation: breathe 3.2s ease-in-out infinite; }
+.cp-big svg { width: 100%; height: 100%; }
+.cp-big.hop { animation: hop .55s cubic-bezier(.3, 1.6, .5, 1); }
+.cp-hearts { position: absolute; inset: 0; pointer-events: none; }
+.heart { position: absolute; top: 20%; animation: up 1.2s ease-out forwards; font-size: 22px; }
+.cp-name { font: 900 28px var(--hub-display); } .cp-mood { margin: 6px 0; font-weight: 700; }
+.cols { display: flex; gap: 10px; margin: 6px 0 12px; }
+.col { width: 38px; height: 38px; border-radius: 50%; border: 3px solid; cursor: pointer; }
+.col.on { outline: 3px solid var(--hub-ink); outline-offset: 2px; }
+.path { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.stage { text-align: center; display: grid; justify-items: center; opacity: .4; filter: grayscale(1); }
+.stage.got { opacity: 1; filter: none; }
+.sp { width: 100%; max-width: 72px; aspect-ratio: 1; } .sp svg { width: 100%; height: 100%; }
+.stage b { font-size: 12px; overflow-wrap: anywhere; }
+@keyframes breathe { 50% { transform: translateY(-4px) scale(1.03, .98); } }
+@keyframes hop { 40% { transform: translateY(-26px) rotate(-6deg); } 70% { transform: translateY(0) scale(1.08, .92); } }
+@keyframes up { to { transform: translateY(-80px); opacity: 0; } }

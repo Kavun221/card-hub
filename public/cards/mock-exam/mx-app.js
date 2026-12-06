@@ -203,7 +203,7 @@
     const cats = {};
     let right = 0;
     run.qs.forEach((q, i) => {
-      const ok = isRight(q, run.answers[i]); if (ok) right++;
+      const ok = isRight(q, run.answers[i]); if (ok) right++; else if (window.MK) MK.add(q.quiz, q.qid, 'mock');   // → Mistake notebook
       const c = q.category || 'Other'; cats[c] = cats[c] || [0, 0]; cats[c][1]++; if (ok) cats[c][0]++;
     });
     const total = run.qs.length, pct = total ? right / total * 100 : 0;

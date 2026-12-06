@@ -1,0 +1,10 @@
+/* mistakes.css – Mistake notebook */
+body { --accent: #d6336c; }
+.tools { margin: 12px 0; }
+.gh { margin: 18px 0 6px; font-size: 14px; color: var(--hub-muted); }
+.mcard { background: var(--hub-panel); border: 1px solid var(--hub-line); border-left: 4px solid var(--hub-bad); border-radius: 12px; padding: 12px; margin: 8px 0; }
+.mcard.ok { border-left-color: var(--hub-good); opacity: .75; }
+.mq { font-weight: 700; white-space: pre-wrap; margin-bottom: 6px; }
+.ra { color: var(--hub-good); font-size: 14px; }
+.expl { margin: 6px 0; white-space: pre-wrap; }
+.mcard textarea { margin-top: 8px; }

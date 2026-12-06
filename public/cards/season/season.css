@@ -1,0 +1,11 @@
+/* season.css – Season pass (the accent follows the month's theme) */
+body { --accent: #6c7fd8; }
+.s-hero { display: flex; gap: 16px; align-items: center; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 25%, var(--hub-panel)), var(--hub-panel)); }
+.s-icon { font-size: 64px; } .s-name { margin: 2px 0 6px !important; font: 900 26px var(--hub-display) !important; }
+.track { display: grid; grid-template-columns: repeat(10, minmax(64px, 1fr)); gap: 8px; overflow-x: auto; padding: 4px 2px 10px; }
+.tier { border: 1px solid var(--hub-line); border-radius: 12px; padding: 8px 4px; text-align: center; background: var(--hub-field); opacity: .55; }
+.tier.got { opacity: 1; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--hub-field)); }
+.tier.final { border-width: 2px; }
+.tn { font: 700 11px var(--hub-mono); color: var(--hub-muted); } .tr { font-size: 26px; } .tx { font-size: 10.5px; color: var(--hub-muted); }
+.qrow { display: grid; grid-template-columns: minmax(150px, 40%) 1fr auto; gap: 10px; align-items: center; margin: 8px 0; }
+.champ { font-weight: 800; color: var(--hub-gold); }

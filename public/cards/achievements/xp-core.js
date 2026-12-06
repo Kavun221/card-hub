@@ -1,0 +1,166 @@
+/*
+ * ============================================================================
+ *  xp-core.js – XP, levels, streaks and achievements (used by many cards)
+ * ============================================================================
+ *  XP is NOT stored – it is worked out from what you did in every card, so it is the same
+ *  on all synced devices and can never be counted twice. XP.events() builds a list of
+ *  { t (time), src, xp } from:
+ *    ⏱ study      1 XP / minute (Study Timer)        🍅 focus     10 / focus session
+ *    🧠 quiz       5 / run + 1 / right answer          🎯 mock      30 / mock exam, +50 if passed
+ *    🗂️ flash      2 / flashcard review                🔁 habit     5 / habit ticked on a day
+ *    🧩 puzzle     15 / puzzle solved                  📖 read      1 / 2 pages, +50 / book finished
+ *    📝 note       3 / note                            ✅ task      5 / checklist card done
+ *    🐉 boss       10 / fight, +60 / win               ⚡ speed     1 / right answer
+ *    ⚔️ duel       15 / duel                           🗣️ lang      20 / language lesson
+ *    🌟 daily      40 / daily challenge completed      🏅 cert      200 / certification passed
+ *  (activity-only things come from assets/activity.js)
+ *
+ *  ADD A NEW XP SOURCE (future cards): push to XP.SOURCES and add a few lines in events().
+ *
+ *  Levels: level L needs 50·L·(L+1) XP in total (100, 300, 600, 1000 …).
+ *  XP.refresh() works everything out, saves a small summary for the pet and the main page
+ *  (localStorage hub:xpCache) and returns { events, total, level, stats, unlocked, newly, streak }.
+ *  Level-ups and new achievements are announced once (toast + sound if the sound card is loaded).
+ * ============================================================================
+ */
+window.XP = window.XP || {};
+(function (XP) {
+  'use strict';
+  const DAY = 86400000;
+  const rec = name => (HUB.store.get('rec:' + name, []) || []).filter(r => !r.deleted);
+  const dk = t => HUB.data.dayKey(t);
+
+  XP.SOURCES = {
+    study: ['⏱', 'Study time'], focus: ['🍅', 'Focus sessions'], quiz: ['🧠', 'Quizzes'], mock: ['🎯', 'Mock exams'],
+    flash: ['🗂️', 'Flashcards'], habit: ['🔁', 'Habits'], puzzle: ['🧩', 'Puzzles'], read: ['📖', 'Reading'],
+    note: ['📝', 'Notes'], task: ['✅', 'Tasks'], boss: ['🐉', 'Boss battles'], speed: ['⚡', 'Speed rounds'],
+    duel: ['⚔️', 'Duels'], lang: ['🗣️', 'Languages'], daily: ['🌟', 'Daily challenges'], cert: ['🏅', 'Certifications']
+  };
+
+  let cacheQuiz = null;
+  async function quizAttempts() {
+    if (cacheQuiz) return cacheQuiz;
+    const out = [];
+    try { for (const q of await HUB.data.quizzes()) (await HUB.data.attempts(q.id)).forEach(a => out.push(Object.assign({ quiz: q.id, title: q.title }, a))); } catch { /* no quiz data here */ }
+    return (cacheQuiz = out);
+  }
+
+  XP.events = async () => {
+    const ev = [], push = (t, src, xp) => { if (t && xp > 0) ev.push({ t, src, xp }); };
+    (HUB.data.timer().sessions || []).forEach(s => { if (!s.deleted && s.end > s.start) push(s.start, 'study', Math.floor((s.end - s.start) / 60000)); });
+    rec('focus').forEach(f => push(f.start, 'focus', 10));
+    (await quizAttempts()).forEach(a => push(a.at, 'quiz', 5 + (a.right || 0)));
+    rec('mock').forEach(m => push(m.at, 'mock', 30 + (m.passed ? 50 : 0)));
+    rec('habits').forEach(h => Object.keys(h.days || {}).forEach(d => { if (h.days[d]) push(new Date(d + 'T12:00').getTime(), 'habit', 5); }));
+    HUB.data.gameResults().forEach(r => { if (r.won) push(r.at, 'puzzle', 15); });
+    const rd = {}; rec('reading').filter(r => r.kind === 'day').forEach(r => { rd[r.day] = (rd[r.day] || 0) + (r.pages || 0); });
+    Object.entries(rd).forEach(([d, p]) => push(new Date(d + 'T12:00').getTime(), 'read', Math.floor(p / 2)));
+    (await HUB.data.books()).forEach(b => { if (b.finished) push(b.finishedAt || b.lastRead || b.updated, 'read', 50); });
+    rec('notes').forEach(n => push(n.created, 'note', 3));
+    HUB.data.checklists().forEach(c => { if (c.type === 'card' && c.done) push(c.updated, 'task', 5); });
+    rec('certs').forEach(c => { if (c.status === 'passed' && c.passed) push(new Date(c.passed + 'T12:00').getTime(), 'cert', 200); });
+    // things only the activity log knows (assets/activity.js)
+    const W = { flash: 2, boss: 10, bossWin: 60, speedRight: 1, duel: 15, lang: 20, daily: 40 };
+    const SRC = { flash: 'flash', boss: 'boss', bossWin: 'boss', speedRight: 'speed', duel: 'duel', lang: 'lang', daily: 'daily' };
+    rec('activity').forEach(r => Object.entries(r.counts || {}).forEach(([k, n]) => { if (W[k]) push(new Date(r.day + 'T12:00').getTime(), SRC[k], W[k] * n); }));
+    return ev.sort((a, b) => a.t - b.t);
+  };
+
+  XP.need = L => 50 * L * (L + 1);
+  XP.levelOf = total => {
+    let L = 0; while (XP.need(L + 1) <= total) L++;
+    const from = XP.need(L), to = XP.need(L + 1);
+    return { level: L + 1, into: total - from, span: to - from, pct: (total - from) / (to - from) * 100 };
+  };
+  XP.title = lv => ['Rookie', 'Apprentice', 'Explorer', 'Scholar', 'Adept', 'Expert', 'Master', 'Grandmaster', 'Legend', 'Mythic'][Math.min(9, Math.floor((lv - 1) / 5))];
+
+  /** counts used by achievements */
+  async function stats(events) {
+    const act = {}, maxv = {};
+    rec('activity').forEach(r => { Object.entries(r.counts || {}).forEach(([k, v]) => { act[k] = (act[k] || 0) + v; }); Object.entries(r.max || {}).forEach(([k, v]) => { maxv[k] = Math.max(maxv[k] || 0, v); }); });
+    const att = await quizAttempts();
+    const days = [...new Set(events.map(e => dk(e.t)))].sort();
+    let best = 0, run = 0, prev = null;
+    days.forEach(d => { const t = new Date(d + 'T12:00').getTime(); run = prev && Math.round((t - prev) / DAY) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = t; });
+    let cur = 0; for (let i = 0; i < 2000; i++) { const d = dk(Date.now() - i * DAY); if (days.includes(d)) cur++; else if (i > 0) break; }
+    const by = s => events.filter(e => e.src === s);
+    return {
+      studyHours: by('study').reduce((a, e) => a + e.xp, 0) / 60, focus: by('focus').length, quizRuns: att.length,
+      perfect: att.filter(a => a.pct === 100).length, mocks: rec('mock').length, mockPassed: rec('mock').filter(m => m.passed).length,
+      flash: act.flash || 0, habitDays: by('habit').length, puzzles: by('puzzle').length,
+      pages: Object.values(rec('reading').filter(r => r.kind === 'day')).reduce((a, r) => a + (r.pages || 0), 0),
+      books: (await HUB.data.books()).filter(b => b.finished).length, notes: rec('notes').length, tasks: by('task').length,
+      bossWins: act.bossWin || 0, bosses: act.boss || 0, speedBest: maxv.speedRight || 0, duels: act.duel || 0,
+      lang: act.lang || 0, daily: act.daily || 0, certs: rec('certs').filter(c => c.status === 'passed').length,
+      streak: cur, bestStreak: best, activeDays: days.length
+    };
+  }
+
+  // [id, icon, name, how, rarity, test(stats, level)]
+  XP.ACH = [
+    ['first-steps', '👣', 'First steps', 'Earn your first XP', 'common', (s, l, t) => t > 0],
+    ['study-1', '⏱', 'Warming up', 'Study 1 hour', 'common', s => s.studyHours >= 1],
+    ['study-10', '📚', 'Bookworm', 'Study 10 hours', 'rare', s => s.studyHours >= 10],
+    ['study-50', '🎓', 'Dedicated', 'Study 50 hours', 'epic', s => s.studyHours >= 50],
+    ['study-200', '🏛️', 'Scholar of the realm', 'Study 200 hours', 'legendary', s => s.studyHours >= 200],
+    ['focus-1', '🍅', 'Tomato timer', 'Finish a focus session', 'common', s => s.focus >= 1],
+    ['focus-50', '🔥', 'Deep focus', '50 focus sessions', 'epic', s => s.focus >= 50],
+    ['quiz-1', '🧠', 'Curious mind', 'Finish a quiz run', 'common', s => s.quizRuns >= 1],
+    ['quiz-25', '🧩', 'Quiz regular', '25 quiz runs', 'rare', s => s.quizRuns >= 25],
+    ['perfect', '💯', 'Flawless', 'A quiz run with 100 %', 'epic', s => s.perfect >= 1],
+    ['mock-1', '🎯', 'Dress rehearsal', 'Take a mock exam', 'common', s => s.mocks >= 1],
+    ['mock-pass', '🏆', 'Exam ready', 'Pass a mock exam', 'rare', s => s.mockPassed >= 1],
+    ['mock-5', '👑', 'Unshakeable', 'Pass 5 mock exams', 'legendary', s => s.mockPassed >= 5],
+    ['flash-50', '🗂️', 'Card shark', 'Review 50 flashcards', 'common', s => s.flash >= 50],
+    ['flash-500', '🃏', 'Memory palace', 'Review 500 flashcards', 'epic', s => s.flash >= 500],
+    ['habit-7', '🔁', 'Habit forming', 'Tick 7 habit days', 'common', s => s.habitDays >= 7],
+    ['habit-100', '🌳', 'Rooted', 'Tick 100 habit days', 'epic', s => s.habitDays >= 100],
+    ['puzzle-1', '🧩', 'Puzzler', 'Solve a puzzle', 'common', s => s.puzzles >= 1],
+    ['puzzle-30', '🦉', 'Wise owl', 'Solve 30 puzzles', 'rare', s => s.puzzles >= 30],
+    ['pages-100', '📖', 'Page turner', 'Read 100 pages', 'common', s => s.pages >= 100],
+    ['book-1', '📕', 'The end', 'Finish a book', 'rare', s => s.books >= 1],
+    ['book-12', '📚', 'Library card', 'Finish 12 books', 'legendary', s => s.books >= 12],
+    ['notes-10', '📝', 'Note taker', 'Write 10 notes', 'common', s => s.notes >= 10],
+    ['tasks-25', '✅', 'Getting things done', 'Finish 25 tasks', 'rare', s => s.tasks >= 25],
+    ['boss-1', '🐉', 'Dragon slayer', 'Win a boss battle', 'rare', s => s.bossWins >= 1],
+    ['boss-10', '⚔️', 'Monster hunter', 'Win 10 boss battles', 'epic', s => s.bossWins >= 10],
+    ['speed-10', '⚡', 'Quick thinker', '10 right in one speed round', 'rare', s => s.speedBest >= 10],
+    ['speed-20', '🌩️', 'Lightning', '20 right in one speed round', 'epic', s => s.speedBest >= 20],
+    ['duel-1', '🤝', 'Challenger', 'Play a duel', 'common', s => s.duels >= 1],
+    ['lang-1', '🗣️', 'Hello world', 'Finish a language lesson', 'common', s => s.lang >= 1],
+    ['lang-20', '🌍', 'Polyglot path', 'Finish 20 language lessons', 'epic', s => s.lang >= 20],
+    ['daily-1', '🌟', 'Daily doer', 'Complete a daily challenge', 'common', s => s.daily >= 1],
+    ['daily-30', '💫', 'Unstoppable', 'Complete 30 daily challenges', 'legendary', s => s.daily >= 30],
+    ['cert-1', '🏅', 'Certified', 'Pass a certification', 'epic', s => s.certs >= 1],
+    ['cert-3', '🎖️', 'Triple crown', 'Pass 3 certifications', 'legendary', s => s.certs >= 3],
+    ['streak-3', '🔥', 'On a roll', '3-day streak', 'common', s => s.bestStreak >= 3],
+    ['streak-7', '🔥', 'Week warrior', '7-day streak', 'rare', s => s.bestStreak >= 7],
+    ['streak-30', '☄️', 'Unbreakable', '30-day streak', 'legendary', s => s.bestStreak >= 30],
+    ['level-5', '⭐', 'Rising star', 'Reach level 5', 'common', (s, l) => l >= 5],
+    ['level-10', '🌠', 'Shooting star', 'Reach level 10', 'rare', (s, l) => l >= 10],
+    ['level-25', '🌌', 'Galaxy brain', 'Reach level 25', 'legendary', (s, l) => l >= 25]
+  ].map(([id, icon, name, how, rarity, test]) => ({ id, icon, name, how, rarity, test }));
+  XP.RARITY = { common: ['Common', '#8a94a6'], rare: ['Rare', '#3d8bfd'], epic: ['Epic', '#a259ff'], legendary: ['Legendary', '#f0a500'] };
+
+  XP.refresh = async (announce = true) => {
+    cacheQuiz = null;
+    const events = await XP.events();
+    const total = events.reduce((a, e) => a + e.xp, 0);
+    const lv = XP.levelOf(total);
+    const st = await stats(events);
+    const unlocked = XP.ACH.filter(a => { try { return a.test(st, lv.level, total); } catch { return false; } }).map(a => a.id);
+    const today = dk(Date.now());
+    const todayXp = events.filter(e => dk(e.t) === today).reduce((a, e) => a + e.xp, 0);
+    const last = events.length ? events[events.length - 1].t : 0;
+    const old = HUB.store.get('xpCache', null);
+    const seen = new Set(HUB.store.get('achSeen', null) || unlocked);       // first run: nothing is "new"
+    const newly = unlocked.filter(id => !seen.has(id));
+    HUB.store.set('achSeen', [...new Set([...seen, ...unlocked])]);
+    HUB.store.set('xpCache', { total, level: lv.level, pct: lv.pct, today: todayXp, last, streak: st.streak, ach: unlocked.length, at: Date.now() });
+    if (announce) {
+      if (old && lv.level > old.level) { HUB.toast(`⭐ Level up! You are now level ${lv.level}`); if (window.SND) SND.play('level'); }
+      else if (newly.length) { const a = XP.ACH.find(x => x.id === newly[0]); HUB.toast(`${a.icon} Achievement: ${a.name}${newly.length > 1 ? ` (+${newly.length - 1} more)` : ''}`); if (window.SND) SND.play('win'); }
+    }
+    return { events, total, level: lv, stats: st, unlocked, newly, streak: st.streak };
+  };
+})(window.XP);

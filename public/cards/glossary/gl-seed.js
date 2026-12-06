@@ -60,3 +60,56 @@ window.GL_SEED = [
   ['Account', 'In CSM: a customer company. Contacts belong to accounts.', 'csm'],
   ['Entitlement', 'In CSM: what support a customer is entitled to (channels, number of cases, SLAs).', 'csm']
 ];
+
+/* More starter packs – Card Hub is for every topic, not only ServiceNow. Format: [term, definition, tags] */
+window.GL_PACKS = {
+  servicenow: ['ServiceNow', '🟢', window.GL_SEED],
+  azure: ['Microsoft Azure', '☁️', [
+    ['Subscription', 'The billing and access boundary in Azure. Resources live in a subscription; costs are billed per subscription.', 'azure'],
+    ['Resource group', 'A folder for related Azure resources that share a lifecycle – deploy, manage and delete them together.', 'azure'],
+    ['Region', 'A set of datacenters in one geographic area, e.g. Norway East. You choose a region for each resource.', 'azure'],
+    ['Availability zone', 'Physically separate datacenters inside one region, used to keep apps running if one datacenter fails.', 'azure'],
+    ['Microsoft Entra ID', 'Azure’s identity service (formerly Azure Active Directory): users, groups, sign-in and single sign-on.', 'azure security'],
+    ['RBAC', 'Role-based access control: give users or apps roles (Reader, Contributor, Owner …) on a scope like a resource group.', 'azure security'],
+    ['Management group', 'A level above subscriptions to apply policies and access to many subscriptions at once.', 'azure governance'],
+    ['Azure Policy', 'Rules that enforce standards on resources, e.g. “only these regions” or “tags are required”.', 'azure governance'],
+    ['Virtual machine', 'A computer in the cloud (IaaS): you choose size and operating system and manage the OS yourself.', 'azure compute'],
+    ['App Service', 'A managed platform (PaaS) to host web apps and APIs without managing servers.', 'azure compute'],
+    ['Azure Functions', 'Serverless code that runs on events (HTTP, timers, queues) – you pay per execution.', 'azure compute'],
+    ['AKS', 'Azure Kubernetes Service: managed Kubernetes for running containers.', 'azure compute'],
+    ['Storage account', 'Holds blobs, files, queues and tables; has a redundancy option such as LRS, ZRS or GRS.', 'azure storage'],
+    ['Blob storage', 'Object storage for unstructured data like images, backups and logs, with hot, cool and archive tiers.', 'azure storage'],
+    ['VNet', 'Virtual network: a private network in Azure for your resources, split into subnets.', 'azure networking'],
+    ['NSG', 'Network security group: allow/deny rules for traffic to subnets or network interfaces.', 'azure networking'],
+    ['IaaS / PaaS / SaaS', 'Cloud models: you manage the OS (IaaS), only your app (PaaS), or just use the software (SaaS).', 'azure cloud'],
+    ['Shared responsibility', 'The split of security duties between the cloud provider and you – it depends on IaaS, PaaS or SaaS.', 'azure cloud security'],
+    ['Azure Monitor', 'Collects metrics and logs from resources and apps; alerts, dashboards and Log Analytics.', 'azure'],
+    ['Cost Management', 'Tools to see, budget and optimise Azure spending.', 'azure governance'],
+    ['SLA', 'Service Level Agreement: the uptime Microsoft promises for a service, e.g. 99.9 %.', 'azure cloud'],
+    ['ARM / Bicep', 'Azure Resource Manager is the deployment layer; Bicep is its language for infrastructure as code.', 'azure devops']
+  ]],
+  pm: ['Project management', '📋', [
+    ['Project', 'A temporary effort with a start and end, to create a unique product, service or result.', 'pm'],
+    ['Scope', 'The work that must be done – and what is NOT included.', 'pm'],
+    ['Scope creep', 'Uncontrolled growth of scope without matching changes to time, cost or resources.', 'pm'],
+    ['Triple constraint', 'Scope, time and cost are linked: changing one affects the others (and quality).', 'pm'],
+    ['Stakeholder', 'Anyone affected by or able to affect the project.', 'pm'],
+    ['WBS', 'Work Breakdown Structure: the project split into smaller deliverables and work packages.', 'pm planning'],
+    ['Milestone', 'An important point in the schedule with no duration, e.g. “design approved”.', 'pm planning'],
+    ['Critical path', 'The longest chain of dependent tasks – it decides the earliest finish date. Any delay on it delays the project.', 'pm planning'],
+    ['Gantt chart', 'A bar chart of tasks over time with their dependencies.', 'pm planning'],
+    ['Risk register', 'A list of risks with probability, impact, owner and response.', 'pm risk'],
+    ['Issue', 'A problem that is happening now (a risk is something that might happen).', 'pm risk'],
+    ['RACI', 'Who is Responsible, Accountable, Consulted and Informed for each task.', 'pm'],
+    ['Agile', 'Delivering in small increments with frequent feedback and adapting to change.', 'pm agile'],
+    ['Scrum', 'An agile framework with sprints, a Product Owner, a Scrum Master and Developers.', 'pm agile'],
+    ['Sprint', 'A fixed time-box (often 2 weeks) in which the team delivers a usable increment.', 'pm agile'],
+    ['Product backlog', 'The ordered list of everything that might be needed in the product.', 'pm agile'],
+    ['Kanban', 'Visualising work on a board and limiting work in progress to improve flow.', 'pm agile'],
+    ['Waterfall', 'A predictive approach: phases follow each other (requirements, design, build, test).', 'pm'],
+    ['Change control', 'The process to request, review and approve changes to the baseline.', 'pm'],
+    ['Baseline', 'The approved version of scope, schedule and cost to measure progress against.', 'pm'],
+    ['Earned value', 'A way to measure progress and cost performance by comparing planned value, earned value and actual cost.', 'pm'],
+    ['Lessons learned', 'What went well and what to improve – collected during and at the end of a project.', 'pm']
+  ]]
+};

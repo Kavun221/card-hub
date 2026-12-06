@@ -1,0 +1,11 @@
+/* fortune.css – Daily fortune */
+body { --accent: #7950f2; }
+.fcard { display: block; width: min(420px, 100%); aspect-ratio: 4 / 3; margin: 6px auto 14px; border: 0; padding: 0; background: none; perspective: 1000px; cursor: pointer; position: relative; transform-style: preserve-3d; transition: transform .6s; font: inherit; color: #fff; }
+.fcard.flipped { transform: rotateY(180deg); cursor: default; }
+.face { position: absolute; inset: 0; border-radius: 22px; backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 22px; text-align: center; }
+.front { background: radial-gradient(circle at 30% 20%, #9775fa, #3b1f7a 70%); box-shadow: 0 12px 30px rgba(59, 31, 122, .4); }
+.back { transform: rotateY(180deg); background: linear-gradient(150deg, #5f3dc4, #e64980); }
+.stars { letter-spacing: 10px; opacity: .8; } .fi { font-size: 64px; } .ft { font: 800 20px var(--hub-display); }
+.quote { font: 700 22px/1.35 Georgia, serif; } .up { text-transform: uppercase; letter-spacing: .2em; opacity: .85; }
+.meters { display: flex; gap: 14px; flex-wrap: wrap; margin: 6px 0; } .meter { font-weight: 700; color: var(--hub-gold); }
+.lucky { color: var(--hub-muted); font-size: 14px; } .center { text-align: center; }

@@ -6,7 +6,7 @@
  *
  *  Ways to fill it
  *    + Term                 write your own
- *    Starter pack           ~50 common ServiceNow terms (gl-seed.js), only the ones you don't have
+ *    Starter packs          ServiceNow, Microsoft Azure, Project management (gl-seed.js), only new terms
  *    Find in quizzes/notes  suggestions you tick before they are added:
  *       • notes: lines like  "Term :: definition"  or  "**Term** – definition"  or  "Term: definition"
  *         in notes tagged #glossary (the first two forms in any note)
@@ -44,14 +44,14 @@
     bar.append(s, btn('+ Term', 'primary', () => edit(null)));
     root.append(bar);
     const tools = el('div', 'row tools');
-    tools.append(btn('⭐ Starter pack', 'sm', addSeed, 'Common ServiceNow terms'), btn('🔎 Find in my quizzes & notes', 'sm', findSuggestions), btn('🗂️ Make flashcards', 'sm', toFlashcards));
+    tools.append(btn('⭐ Starter packs', 'sm', addSeed, 'ServiceNow, Azure, project management'), btn('🔎 Find in my quizzes & notes', 'sm', findSuggestions), btn('🗂️ Make flashcards', 'sm', toFlashcards));
     root.append(tools);
     const tags = [...new Set(all.flatMap(x => x.tags || []))].sort();
     if (tags.length) { const c = el('div', 'chips'); [''].concat(tags).forEach(t => { const b = el('button', 'chip' + (tag === t ? ' on' : ''), t ? '#' + t : 'All'); b.type = 'button'; b.onclick = () => { tag = t; draw(); }; c.append(b); }); root.append(c); }
     const az = el('div', 'az'); az.id = 'az'; root.append(az);
     const list = el('div', 'glist'); list.id = 'glist'; root.append(list);
     drawList();
-    if (!all.length) { const e = el('div', 'empty'); e.append(el('div', 'big', '📘'), el('p', '', 'No terms yet. Add the ServiceNow starter pack, find terms in your quizzes and notes, or write your own.')); list.append(e); }
+    if (!all.length) { const e = el('div', 'empty'); e.append(el('div', 'big', '📘'), el('p', '', 'No terms yet. Add a starter pack (ServiceNow, Azure, project management), find terms in your quizzes and notes, or write your own.')); list.append(e); }
   }
 
   function drawList() {
@@ -93,13 +93,22 @@
     d.append(r); d.showModal(); term.focus();
   }
 
+  /** starter packs (gl-seed.js): ServiceNow, Microsoft Azure, Project management – pick one */
   function addSeed() {
+    const d = $('#dlg'); d.textContent = '';
+    d.append(el('h2', '', '⭐ Starter packs'), el('p', 'muted small', 'Common terms with short definitions. Terms you already have are skipped.'));
     const have = new Set(store.all().map(x => norm(x.term)));
-    const add = (window.GL_SEED || []).filter(([t]) => !have.has(norm(t)));
-    if (!add.length) { HUB.toast('You have all starter terms already'); return; }
-    if (!confirm(`Add ${add.length} common ServiceNow terms?`)) return;
-    add.forEach(([term, def, tags]) => store.put({ term, def, tags: ['servicenow'].concat(tagsOf(tags)), source: 'starter' }));
-    HUB.toast(`${add.length} terms added`);
+    Object.entries(window.GL_PACKS || { servicenow: ['ServiceNow', '🟢', window.GL_SEED || []] }).forEach(([id, [name, icon, list]]) => {
+      const add = list.filter(([t]) => !have.has(norm(t)));
+      d.append(btn(`${icon} ${name} – ${add.length ? add.length + ' new terms' : 'all added'}`, 'pack', () => {
+        if (!add.length) return;
+        d.close();
+        add.forEach(([term, def, tags]) => store.put({ term, def, tags: [id].concat(tagsOf(tags)).filter((t, i, a) => a.indexOf(t) === i), source: 'starter' }));
+        HUB.toast(`${add.length} ${name} terms added`);
+      }));
+    });
+    d.append(btn('Close', '', () => d.close()));
+    d.showModal();
   }
 
   /* ----------------------------- suggestions ------------------------------ */

@@ -64,6 +64,12 @@ window.RM = window.RM || {};
         if (key >= today) out.push({ id: `auto-ex-${e.id}-${n}`.slice(0, 40), kind: 'once', date: key, time: a.exam.time, title: `🎓 ${e.name}: ${n === 1 ? 'tomorrow!' : n + ' days left'}`, body: n === 1 ? 'Get some sleep – you are prepared.' : 'Check your plan and readiness in Exam Planner.', url: './cards/exams/' });
       }));
     }
+    // 🏅 certifications: one-time reminders 60, 30 and 7 days before they expire (Certifications card)
+    if (a.exam.on) (HUB.store.get('rec:certs', []) || []).filter(c => !c.deleted && c.expires).forEach(c => [60, 30, 7].forEach(n => {
+      const d = new Date(c.expires + 'T12:00'); d.setDate(d.getDate() - n);
+      const key = HUB.data ? HUB.data.dayKey(d.getTime()) : d.toISOString().slice(0, 10);
+      if (key >= (HUB.data ? HUB.data.dayKey() : '')) out.push({ id: `auto-ce-${c.id}-${n}`.slice(0, 40), kind: 'once', date: key, time: a.exam.time, title: `🏅 ${c.name} expires in ${n} days`, body: 'Plan the renewal in Certifications.', url: './cards/certs/' });
+    }));
     return out;
   };
 

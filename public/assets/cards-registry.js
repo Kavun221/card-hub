@@ -364,8 +364,8 @@ window.HUB_CARDS = [
     id: "glossary",
     name: "Glossary",
     icon: "📘",
-    tagline: "ServiceNow terms, searchable",
-    description: "A searchable A–Z list of terms and definitions. Start with the ServiceNow starter pack, find terms in your quizzes and notes, write your own, and turn them into flashcards.",
+    tagline: "Terms for every topic",
+    description: "A searchable A–Z list of terms and definitions. Start with a starter pack (ServiceNow, Azure, project management), find terms in your quizzes and notes, write your own, and turn them into flashcards.",
     howTo: [
       "⭐ Starter pack adds common ServiceNow terms.",
       "🔎 finds “Term :: definition” lines in Notes and “What is …?” questions in your quizzes.",
@@ -473,5 +473,328 @@ window.HUB_CARDS = [
     added: '2026-12-06',
     accent: '#22a39f',
     files: ['cards/backup/index.html', 'bk-app.js', 'backup.css']
+  },
+  {
+    id: 'coach',
+    name: "Study coach",
+    icon: '🧭',
+    tagline: "What to study next",
+    description: "Looks at all your cards – exams, quizzes, mock exams, flashcards, mistakes, languages, reading – and tells you what to do next, with a week plan. Works for every topic: ServiceNow, Azure, project management and more.",
+    howTo: [
+      "Open it when you don’t know where to start – the top suggestion matters most.",
+      "Set your weekly study goal (hours).",
+      "Add exams in Exam Planner and the plan follows."
+    ],
+    status: 'ready',
+    path: 'cards/coach/index.html',
+    category: 'Study',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#1c7ed6',
+    files: ['cards/coach/index.html', 'co-app.js', 'coach.css']
+  },
+  {
+    id: 'certs',
+    name: "Certifications",
+    icon: '🏅',
+    tagline: "Track every certification",
+    description: "All your certifications from any provider – planned, studying, booked, passed – with exam dates, validity, renewal warnings and a timeline. Plan an exam in Exam Planner in one tap.",
+    howTo: [
+      "+ Certification: name, provider, status and dates.",
+      "“Valid until” gives renewal reminders (Reminders card).",
+      "A passed certification gives 200 XP."
+    ],
+    status: 'ready',
+    path: 'cards/certs/index.html',
+    category: 'Study',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#c99400',
+    files: ['cards/certs/index.html', 'ce-app.js', 'certs.css']
+  },
+  {
+    id: 'mistakes',
+    name: "Mistake notebook",
+    icon: '📕',
+    tagline: "Learn from wrong answers",
+    description: "Every question you got wrong in Quiz Trainer, Mock exam, Boss battles and Speed round, grouped by quiz and topic, with the right answer, your own note and an “understood” tick.",
+    howTo: [
+      "Write one line about why you got it wrong.",
+      "Tick ✓ Understood when you know it.",
+      "Practise the open ones as flashcards."
+    ],
+    status: 'ready',
+    path: 'cards/mistakes/index.html',
+    category: 'Study',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#d6336c',
+    files: ['cards/mistakes/index.html', 'mk-data.js', 'mk-app.js', 'mistakes.css']
+  },
+  {
+    id: 'skillmap',
+    name: "Skill map",
+    icon: '🗺️',
+    tagline: "Your topics as islands",
+    description: "Each topic you study is an island – ServiceNow, Azure, project management, Norwegian, Tamil … It grows from Unexplored to Master with your quiz scores, study hours and lessons.",
+    howTo: [
+      "+ Topic or tap a suggestion.",
+      "✎ Edit: link quizzes, Study Timer categories or a language.",
+      "Tap an island to see what makes up its level."
+    ],
+    status: 'ready',
+    path: 'cards/skillmap/index.html',
+    category: 'Study',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#2b8a9e',
+    files: ['cards/skillmap/index.html', 'sm-app.js', 'skillmap.css']
+  },
+  {
+    id: 'languages',
+    name: "Languages",
+    icon: '🗣️',
+    tagline: "Norwegian & Tamil, A1 → C2",
+    description: "Learn Norwegian and Tamil from beginner to fluent: words and phrases with pronunciation, then practice (meaning, word, typing, listening). Lessons finished, phrase of the day, words to Flashcards.",
+    howTo: [
+      "Pick a language, then a level and a lesson.",
+      "Learn the words (🔊 uses your device’s voice), then practise – 70 % finishes it.",
+      "B1–C2 show what comes next; we build them together."
+    ],
+    status: 'ready',
+    path: 'cards/languages/index.html',
+    category: 'Study',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#0ca678',
+    files: ['cards/languages/index.html', 'lg-no.js', 'lg-ta.js', 'lg-app.js', 'languages.css']
+  },
+  {
+    id: 'achievements',
+    name: "Achievements",
+    icon: '🏆',
+    tagline: "XP, levels and badges",
+    description: "Every card gives XP: study time, focus, quizzes, flashcards, reading, puzzles, lessons and more. Level up, keep your streak and unlock 40+ achievements.",
+    howTo: [
+      "XP is worked out from your data – the same on all devices.",
+      "See where your XP comes from.",
+      "Locked badges show how to get them."
+    ],
+    status: 'ready',
+    path: 'cards/achievements/index.html',
+    category: 'Fun',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#f0a500',
+    files: ['cards/achievements/index.html', 'xp-core.js', 'ach-app.js', 'achievements.css']
+  },
+  {
+    id: 'collection',
+    name: "Card collection",
+    icon: '🃏',
+    tagline: "Collect rare cards",
+    description: "Every achievement is a collectible card – common, rare, epic or legendary. Flip them, fill the album.",
+    howTo: [
+      "Tap a card to flip it.",
+      "Filter by rarity.",
+      "Locked cards show a hint."
+    ],
+    status: 'ready',
+    path: 'cards/collection/index.html',
+    category: 'Fun',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#a259ff',
+    files: ['cards/collection/index.html', 'col-app.js', 'collection.css']
+  },
+  {
+    id: 'season',
+    name: "Season pass",
+    icon: '🗓️',
+    tagline: "A new season every month",
+    description: "Each month is a themed season with 10 tiers earned with XP, three season quests and a champion badge.",
+    howTo: [
+      "150 XP this month = one tier.",
+      "Quests grow a little each season.",
+      "Past seasons show your tier."
+    ],
+    status: 'ready',
+    path: 'cards/season/index.html',
+    category: 'Fun',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#6c7fd8',
+    files: ['cards/season/index.html', 'ssn-app.js', 'season.css']
+  },
+  {
+    id: 'daily',
+    name: "Daily challenge",
+    icon: '🌟',
+    tagline: "3 small tasks a day",
+    description: "Three small tasks every day – the same on all your devices – ticked automatically from your other cards. Claim 40 XP and keep the streak.",
+    howTo: [
+      "Tap a task to go to its card.",
+      "All three done → Claim.",
+      "New tasks at midnight."
+    ],
+    status: 'ready',
+    path: 'cards/daily/index.html',
+    category: 'Fun',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#f2b705',
+    files: ['cards/daily/index.html', 'dc-app.js', 'daily.css']
+  },
+  {
+    id: 'boss',
+    name: "Boss battles",
+    icon: '🐉',
+    tagline: "Defeat monsters with answers",
+    description: "Every quiz has its own (cute) monster. Right answers hit it, wrong answers cost a heart. A rare Exam Dragon appears in the week of an exam.",
+    howTo: [
+      "Pick a boss (a quiz).",
+      "Answer fast for critical hits.",
+      "Wrong answers go to the Mistake notebook."
+    ],
+    status: 'ready',
+    path: 'cards/boss/index.html',
+    category: 'Fun',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#e5484d',
+    files: ['cards/boss/index.html', 'bs-monsters.js', 'bs-app.js', 'boss.css']
+  },
+  {
+    id: 'speed',
+    name: "Speed round",
+    icon: '⚡',
+    tagline: "60 seconds, go!",
+    description: "As many right answers as you can in 60 seconds, from any quiz. Combos and a high-score board.",
+    howTo: [
+      "Pick quizzes, press Start.",
+      "Tap fast – wrong answers show the right one.",
+      "Beat your high score."
+    ],
+    status: 'ready',
+    path: 'cards/speed/index.html',
+    category: 'Fun',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#f59f00',
+    files: ['cards/speed/index.html', 'sp-app.js', 'speed.css']
+  },
+  {
+    id: 'duel',
+    name: "Duel a friend",
+    icon: '⚔️',
+    tagline: "Challenge someone with a link",
+    description: "Play 10 questions, then send a link – your friend plays the same questions on their phone and you compare scores. No server, no account.",
+    howTo: [
+      "Play first, then Share / Copy the link.",
+      "Your friend sends a reply link back.",
+      "Opening it saves the result."
+    ],
+    status: 'ready',
+    path: 'cards/duel/index.html',
+    category: 'Fun',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#12b886',
+    files: ['cards/duel/index.html', 'du-app.js', 'duel.css']
+  },
+  {
+    id: 'fortune',
+    name: "Daily fortune",
+    icon: '🔮',
+    tagline: "A motivating card each day",
+    description: "Flip one card a day: a motivational line, plus a just-for-fun reading for your sign (Gemini by default) for the day and the month.",
+    howTo: [
+      "Tap the card to reveal today.",
+      "Change your sign under the reading.",
+      "Made by Card Hub for fun – not real astrology."
+    ],
+    status: 'ready',
+    path: 'cards/fortune/index.html',
+    category: 'Fun',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#7950f2',
+    files: ['cards/fortune/index.html', 'fo-data.js', 'fo-app.js', 'fortune.css']
+  },
+  {
+    id: 'companion',
+    name: "Companion",
+    icon: '🐾',
+    tagline: "Mochi, your study buddy",
+    description: "A cute companion in the bottom-left corner of every page. It hatches, grows with your level and gets sleepy when you stay away. Name it and pick its colour.",
+    howTo: [
+      "Tap it in the corner to hear what it thinks.",
+      "Learn something every day to keep it happy.",
+      "Choose where it lives: every page, main page or hidden."
+    ],
+    status: 'ready',
+    path: 'cards/companion/index.html',
+    category: 'Fun',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#ef8ab4',
+    files: ['cards/companion/index.html', 'pet-art.js', 'pet-widget.js', 'pet-widget.css', 'cp-app.js', 'companion.css']
+  },
+  {
+    id: 'year',
+    name: "Year in review",
+    icon: '🎆',
+    tagline: "Your year, Wrapped-style",
+    description: "A story of your year: hours studied, best month, streaks, quizzes, mock exams, certifications, books, bosses and XP – and a picture to save.",
+    howTo: [
+      "Tap or → for the next slide.",
+      "‹ › for another year.",
+      "Save the summary as a picture."
+    ],
+    status: 'ready',
+    path: 'cards/year/index.html',
+    category: 'Fun',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#c2255c',
+    files: ['cards/year/index.html', 'yr-app.js', 'year.css']
+  },
+  {
+    id: 'capture',
+    name: "Quick capture",
+    icon: '➕',
+    tagline: "Note, task, link in two taps",
+    description: "Add a note, a checklist task, a link, a glossary term or a calendar event in two taps. Also the ➕ button on the main page.",
+    howTo: [
+      "Pick the type, type, Save.",
+      "Tasks go to the board you choose.",
+      "Good as a Home Screen shortcut."
+    ],
+    status: 'ready',
+    path: 'cards/capture/index.html',
+    category: 'Productivity',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#3b5bdb',
+    files: ['cards/capture/index.html', 'qc-core.js', 'qc-app.js', 'capture.css']
+  },
+  {
+    id: 'sounds',
+    name: "Sounds",
+    icon: '🎧',
+    tagline: "Ambient sounds & effects",
+    description: "Rain, waves, café, wind and noise made live in the browser for studying, with a sleep timer. Turn game sounds and vibration on or off.",
+    howTo: [
+      "Tap a sound to play it.",
+      "Focus can play one during focus time (Focus → ⚙ Settings).",
+      "Effects & vibration settings for the game cards."
+    ],
+    status: 'ready',
+    path: 'cards/sounds/index.html',
+    category: 'Tools',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#15aabf',
+    files: ['cards/sounds/index.html', 'snd-engine.js', 'snd-app.js', 'sounds.css']
   },
 ];
