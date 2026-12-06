@@ -9,6 +9,8 @@
  *                                 (speed 0.6× – 1×); tap 🔊 on a sentence to hear just that one
  *               📖 Glossary     → the key words of the story
  *               ❓ Questions    → 3 multiple-choice questions about the story
+ *  🌍 Culture – short culture cards per language (st-culture.js): holidays, etiquette, food and
+ *               everyday life, each with a useful phrase you can hear. Seen cards are marked.
  *  Progress (synced: stories/progress.json): { id: story id, read: true, best: 0-3, at }
  *  XP: 'story' when a story is read for the first time, 'storyQuiz' for a perfect quiz.
  * ============================================================================
@@ -19,6 +21,7 @@
   HUB.cardShell('stories');
   const store = HUB.records('stories', 'stories/progress.json');
   const root = $('#st');
+  let tab = 'stories';
   let lang = HUB.store.get('stLang', 'no'), story = null, rate = HUB.store.get('stRate', 0.85);
   const btn = (t, cls, fn, title) => { const b = el('button', 'btn ' + (cls || ''), t); b.type = 'button'; b.onclick = fn; if (title) { b.title = title; b.setAttribute('aria-label', title); } return b; };
   // the Voice pack (assets/voice.js) picks the smoothest voice; onend chains the next sentence
@@ -30,6 +33,10 @@
     const ch = el('div', 'chips');
     Object.entries(ST_LANGS).forEach(([k, L]) => { const n = ST_STORIES.filter(s => s.lang === k).length; const c = el('button', 'chip' + (lang === k ? ' on' : ''), `${L.flag} ${L.name} (${n})`); c.type = 'button'; c.onclick = () => { lang = k; HUB.store.set('stLang', k); library(); }; ch.append(c); });
     root.append(ch);
+    const tb = el('div', 'chips st-tabs');
+    [['stories', '📖 Stories'], ['culture', '🌍 Culture']].forEach(([k, t]) => { const c = el('button', 'chip' + (tab === k ? ' on' : ''), t); c.type = 'button'; c.onclick = () => { tab = k; library(); }; tb.append(c); });
+    root.append(tb);
+    if (tab === 'culture') return culture();
     const list = ST_STORIES.filter(s => s.lang === lang);
     ['A1', 'A2', 'B1', 'B2'].forEach(lv => {
       const ss = list.filter(s => s.level === lv); if (!ss.length) return;
@@ -37,6 +44,23 @@
       ss.forEach(s => { const p = store.get(s.id), c = el('button', 'scard' + (p && p.read ? ' read' : '')); c.type = 'button'; c.onclick = () => open(s); const m = el('span', 'grow'); m.append(el('b', '', s.title), el('span', 'small muted', `${s.en} · ${s.s.length} sentences`)); c.append(el('span', 'sicon', s.icon), m, el('span', 'small', p ? `${p.read ? '✓' : ''}${p.best != null ? ` ❓${p.best}/${s.q.length}` : ''}` : 'new')); root.append(c); });
     });
     root.append(el('p', 'small muted', 'Stories match the levels in the Languages card – read one after each level for practice.'));
+  }
+
+  /** 🌍 culture cards – tap one to turn it over; 🔊 reads the phrase */
+  function culture() {
+    const L = ST_LANGS[lang], cards = (window.ST_CULTURE || {})[lang] || [];
+    const seen = store.get('culture:' + lang) || { id: 'culture:' + lang, seen: [] };
+    root.append(el('p', 'small muted', `${seen.seen.length} of ${cards.length} read · tap a card to read it`));
+    const grid = el('div', 'cgrid');
+    cards.forEach((c, i) => {
+      const k = el('div', 'ccard' + (seen.seen.includes(i) ? ' seen' : ''));
+      const head = el('button', 'chead'); head.type = 'button'; head.append(el('span', 'cicon', c.icon), el('b', '', c.title), el('span', 'small muted', seen.seen.includes(i) ? '✓' : ''));
+      const body = el('div', 'cbody'); body.hidden = true; body.append(el('p', '', c.text));
+      if (c.phrase) { const r = el('div', 'cphrase'); const t = el('div', 'grow'); const tp = el('b', '', c.phrase[0]); tp.lang = L.tts; t.append(tp, el('div', 'small muted', c.phrase[1])); r.append(btn('🔊', 'sm', () => speak(c.phrase[0], L.tts), 'Read aloud'), t); body.append(r); }
+      head.onclick = () => { body.hidden = !body.hidden; if (!seen.seen.includes(i)) { seen.seen = seen.seen.concat(i); store.put(seen); k.classList.add('seen'); head.lastChild.textContent = '✓'; } };
+      k.append(head, body); grid.append(k);
+    });
+    root.append(grid);
   }
 
   function open(s) {
@@ -95,7 +119,7 @@
   }
 
   $('#syncSlot').append(store.badge());
-  store.onChange(() => { if (!story) library(); });
+  store.onChange(() => { if (!story && tab !== 'culture') library(); });
   library(); store.syncNow();
   window.ST = { open: id => open(ST_STORIES.find(s => s.id === id)) };
 })();

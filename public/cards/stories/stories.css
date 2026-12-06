@@ -22,3 +22,10 @@ details.panel summary { cursor: pointer; font-weight: 700; }
 .opts { display: grid; gap: 6px; margin-top: 8px; }
 .opt { text-align: left; } .opt.right { border-color: var(--hub-good); background: color-mix(in srgb, var(--hub-good) 18%, var(--hub-field)); } .opt.wrong { border-color: var(--hub-bad); background: color-mix(in srgb, var(--hub-bad) 18%, var(--hub-field)); }
 .qres { text-align: center; margin: 14px 0; } .qres .big { font: 900 26px var(--hub-display); margin-bottom: 10px; }
+.st-tabs { margin: 8px 0; }
+.cgrid { display: grid; gap: 8px; }
+.ccard { border: 1px solid var(--hub-line); border-radius: 14px; background: var(--hub-panel); overflow: hidden; } .ccard.seen { border-color: color-mix(in srgb, var(--accent) 50%, var(--hub-line)); }
+.chead { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: 0; background: none; color: var(--hub-ink); font: inherit; text-align: left; cursor: pointer; }
+.chead b { flex: 1; } .cicon { font-size: 24px; }
+.cbody { padding: 0 14px 12px; } .cbody p { margin: 0 0 8px; line-height: 1.5; }
+.cphrase { display: flex; gap: 8px; align-items: center; padding: 8px; border-radius: 10px; background: var(--hub-field); }

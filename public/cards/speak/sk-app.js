@@ -12,6 +12,11 @@
  *  🎭 Role play     small conversations in real situations (sk-roleplay.js): café, doctor, shop,
  *                   job interview … – their lines are read out loud, you answer by voice.
  *  📖 Read aloud    a reading text from the Languages card, sentence by sentence.
+ *  🎧 Listening     you HEAR a sentence (🔊 / 🐢 slow / ↻ again) and type what you heard – or, for
+ *                   Tamil, Chinese and Japanese, pick it from 4 choices. Words are marked right /
+ *                   almost / missing. 5 right in a row → the sentences get longer (Lv 1–5).
+ *  🗣 Shadowing     the voice says a sentence and you repeat it RIGHT AFTER (the microphone opens by
+ *                   itself when the voice stops) – then the usual word-by-word feedback.
  *  No speech recognition in this browser → 🎙️ records you instead: listen to yourself next to
  *  the model and rate it (😕 / 🙂 / 😃) – the coach adapts from that.
  *  Languages: Norwegian, Tamil, German, French, Mandarin, Japanese (Chinese/Japanese scored per character).
@@ -55,7 +60,7 @@
     top.append(langs, lvBox);
     root.append(top);
     const tabs = el('div', 'tabs');
-    [['talk', '💬 Conversation'], ['role', '🎭 Role play'], ['words', `🔁 Tricky words ${Object.keys(st.weak).length ? '(' + Object.keys(st.weak).length + ')' : ''}`], ['read', '📖 Read aloud']].forEach(([k, t]) => { const b = el('button', 'tab' + (mode === k ? ' on' : ''), t); b.type = 'button'; b.onclick = () => { mode = k; draw(); }; tabs.append(b); });
+    [['talk', '💬 Conversation'], ['role', '🎭 Role play'], ['words', `🔁 Tricky words ${Object.keys(st.weak).length ? '(' + Object.keys(st.weak).length + ')' : ''}`], ['read', '📖 Read aloud'], ['listen', '🎧 Listening'], ['shadow', '🗣 Shadowing']].forEach(([k, t]) => { const b = el('button', 'tab' + (mode === k ? ' on' : ''), t); b.type = 'button'; b.onclick = () => { mode = k; draw(); }; tabs.append(b); });
     root.append(tabs);
     if (!SK.canListen()) root.append(el('p', 'note', SK.canRecord() ? '🎙️ This browser can’t turn speech into text, so you will record yourself and compare with the model. (Chrome on PC/Android and Safari on iPhone can listen.)' : 'This browser can neither listen nor record – you can still listen to the questions and answers.'));
     if (!SK.canSay(C())) root.append(el('p', 'note', `🔈 No ${LANG[lang].name} voice on this device – add one in the system settings (Language / Speech) to hear the questions.`));
@@ -67,6 +72,8 @@
     if (mode === 'talk') talk();
     else if (mode === 'role') roleplay();
     else if (mode === 'words') words();
+    else if (mode === 'listen') listening();
+    else if (mode === 'shadow') shadowing();
     else read();
     root.append(el('p', 'muted small', 'Privacy: speech-to-text is done by your browser (Chrome uses Google, Safari uses Apple). Card Hub never stores your voice; recordings in record mode stay on this device and disappear when you leave.'));
   }
@@ -94,6 +101,86 @@
     const out = el('div'); out.id = 'skOut';
     root.append(micArea(() => { targetVariants = free ? null : variants(p.say[target]); return free ? null : textOf(p.say[target]); }, res => feedback(out, res, p)), out);
     const nx = el('div', 'row center'); nx.append(btn('Skip ›', 'sm', () => { prompt = null; draw(); })); root.append(nx);
+  }
+
+  /* ------------------------------ 🎧 listening ------------------------------ */
+  // sentences come from the conversation prompts' suggestions; the level picks shorter or longer ones
+  let ls = null;
+  const PICK_ONLY = ['ta', 'zh', 'ja'];
+  function sentencePool() { const out = []; for (let i = 0; i < 25; i++) { const p = SK.pick(lang); (p.say || []).forEach(x => { const t = textOf(x); if (!out.some(o => o.t === t)) out.push({ t, tr: trOf(x) || p.en || '' }); }); } return out; }
+  function listening() {
+    const L = HUB.store.get('listenLv', {}) || {}, lv = L[lang] || 1;
+    if (!ls || ls.lang !== lang) {
+      const pool = sentencePool().sort((a, b) => a.t.length - b.t.length), n = pool.length;
+      const band = pool.slice(Math.floor((lv - 1) / 5 * n * 0.8), Math.max(4, Math.floor(lv / 5 * n)));
+      const cur = band[Math.floor(Math.random() * band.length)] || pool[0];
+      const others = pool.filter(x => x.t !== cur.t).sort(() => Math.random() - 0.5).slice(0, 3);
+      ls = { lang, cur, choices: [cur].concat(others).sort(() => Math.random() - 0.5), done: false };
+      setTimeout(() => SK.say(cur.t, C()), 300);
+    }
+    const p = el('div', 'panel lsn');
+    p.append(el('div', 'small muted', `🎧 Level ${lv} / 5 · ${L[lang + ':streak'] || 0} right in a row`));
+    const r = el('div', 'row center');
+    r.append(btn('🔊 Play', 'primary', () => SK.say(ls.cur.t, C())), btn('🐢 Slowly', '', () => SK.say(ls.cur.t, C(), true)));
+    p.append(r);
+    const out = el('div', 'lsn-out');
+    const check = typed => {
+      if (ls.done) return; ls.done = true;
+      const res = SK.compare(ls.cur.t, [{ text: typed, conf: 1 }], lang, myName());
+      const ok = res.score >= 85, L2 = HUB.store.get('listenLv', {}) || {};
+      L2[lang + ':streak'] = ok ? (L2[lang + ':streak'] || 0) + 1 : 0;
+      if (ok && L2[lang + ':streak'] >= 5 && (L2[lang] || 1) < 5) { L2[lang] = (L2[lang] || 1) + 1; L2[lang + ':streak'] = 0; HUB.toast(`⬆ Listening level ${L2[lang]}`); }
+      HUB.store.set('listenLv', L2);
+      if (ok) HUB.activity.add('listen');
+      out.textContent = '';
+      out.append(el('div', 'score ' + (ok ? 'ok' : res.score >= 60 ? 'mid' : 'bad'), res.score + '%'));
+      const ws = el('div', 'words'); res.words.forEach(x => { const sp = el('span', 'w ' + x.ok, x.w); sp.onclick = () => SK.say(x.w, C(), true); ws.append(sp); }); out.append(ws);
+      out.append(el('div', 'st', '✓ ' + ls.cur.t)); if (ls.cur.tr) out.append(el('div', 'tr small', ls.cur.tr));
+      if (window.SND) SND.play(ok ? 'right' : 'wrong');
+      out.append(btn('Next sentence ›', 'primary', () => { ls = null; draw(); }));
+    };
+    if (PICK_ONLY.includes(lang) && !HUB.store.get('listenType', false)) {
+      p.append(el('div', 'small muted', 'Which sentence did you hear?'));
+      ls.choices.forEach(c => { const b = btn(c.t, 'opt', () => { b.classList.add(c.t === ls.cur.t ? 'right' : 'wrong'); check(c.t); }); p.append(b); });
+      p.append(btn('⌨ I want to type instead', 'sm', () => { HUB.store.set('listenType', true); draw(); }));
+    } else {
+      const inp = el('input', 'grow'); inp.placeholder = 'Type what you heard…'; inp.autocomplete = 'off'; inp.setAttribute('autocapitalize', 'off'); inp.lang = C(); inp.setAttribute('aria-label', 'What you heard');
+      inp.onkeydown = e => { if (e.key === 'Enter') check(inp.value); };
+      const rr = el('div', 'row'); rr.append(inp, btn('✓ Check', 'primary', () => check(inp.value)));
+      p.append(rr);
+      if (lang === 'no') { const k = el('div', 'row'); ['æ', 'ø', 'å'].forEach(ch => k.append(btn(ch, 'sm', () => { inp.value += ch; inp.focus(); }))); p.append(k); }
+      if (lang === 'de') { const k = el('div', 'row'); ['ä', 'ö', 'ü', 'ß'].forEach(ch => k.append(btn(ch, 'sm', () => { inp.value += ch; inp.focus(); }))); p.append(k); }
+      if (lang === 'fr') { const k = el('div', 'row'); ['é', 'è', 'ê', 'à', 'ç', 'ù'].forEach(ch => k.append(btn(ch, 'sm', () => { inp.value += ch; inp.focus(); }))); p.append(k); }
+      if (PICK_ONLY.includes(lang)) p.append(btn('☰ Choices instead', 'sm', () => { HUB.store.set('listenType', false); draw(); }));
+      setTimeout(() => inp.focus({ preventScroll: true }), 50);
+    }
+    p.append(btn('👁 Show the sentence', 'sm', () => check('')));
+    root.append(p, out);
+  }
+
+  /* ------------------------------ 🗣 shadowing ------------------------------ */
+  let sh = null;
+  function shadowing() {
+    if (!sh || sh.lang !== lang) { const pool = sentencePool(); sh = { lang, cur: pool[Math.floor(Math.random() * pool.length)], show: true }; }
+    const p = el('div', 'panel shd');
+    p.append(el('div', 'small muted', '🗣 Listen, then repeat straight away – try to copy the rhythm and the melody, not only the words.'));
+    const txt = el('div', 'st big-st', sh.cur.t); txt.hidden = !sh.show; p.append(txt);
+    if (sh.cur.tr && sh.show) p.append(el('div', 'tr small', sh.cur.tr));
+    const out = el('div');
+    const go = async slow => {
+      HUB.voice.stop(); out.textContent = '';
+      const lab = el('div', 'small muted', '🔊 Listen…'); out.append(lab);
+      await SK.say(sh.cur.t, C(), slow);
+      if (!SK.canListen()) { lab.textContent = 'Now repeat it out loud (this browser can’t listen – use 🎙️ below to record).'; return; }
+      lab.textContent = '🎙️ Your turn – repeat now!';
+      try { const heard = await SK.listen(C(), 7000); HUB.activity.add('shadow'); feedback(out, { heard, target: sh.cur.t }, { q: sh.cur.t, d: 3, say: [sh.cur.t] }, () => { sh = null; draw(); }); }
+      catch (e) { lab.textContent = e.message; }
+    };
+    const r = el('div', 'row center'); r.append(btn('▶ Play & repeat', 'primary', () => go(false)), btn('🐢 Slow & repeat', '', () => go(true)), btn(sh.show ? '🙈 Hide text' : '👁 Show text', 'sm', () => { sh.show = !sh.show; draw(); }));
+    p.append(r);
+    root.append(p);
+    if (!SK.canListen()) root.append(micArea(() => sh.cur.t, res => feedback(out, res, { q: sh.cur.t, d: 3, say: [sh.cur.t] }, () => { sh = null; draw(); })));
+    root.append(out, (() => { const nx = el('div', 'row center'); nx.append(btn('Another sentence ›', 'sm', () => { sh = null; draw(); })); return nx; })());
   }
 
   /** the big microphone button: listen (or record) → callback with the result */

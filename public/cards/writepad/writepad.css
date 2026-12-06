@@ -18,3 +18,11 @@ body { --accent: #f76707; }
 .pad { position: absolute; inset: 0; touch-action: none; cursor: crosshair; }
 .result { text-align: center; min-height: 64px; margin: 10px 0; }
 .score { font: 900 30px var(--hub-display); } .score.star { color: var(--hub-gold); } .score.ok { color: var(--hub-good); } .score.low { color: var(--hub-muted); }
+.bmean { text-align: center; font: 800 24px var(--hub-display); margin-top: 8px; }
+.bslots { display: flex; justify-content: center; gap: 10px; margin: 16px 0; }
+.bslot { width: 64px; height: 64px; border-radius: 14px; border: 2px dashed var(--hub-line); display: grid; place-items: center; font-size: 34px; color: var(--hub-muted); }
+.bslot.on { border-style: solid; border-color: var(--accent); color: var(--hub-ink); }
+.bparts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 340px; margin: 0 auto; }
+.bpart { font-size: 30px; padding: 10px 0; } .bpart:disabled { opacity: .35; } .bpart.no { border-color: var(--hub-bad); animation: shake .3s; }
+.bdone { font-size: 70px; line-height: 1.1; }
+@keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }

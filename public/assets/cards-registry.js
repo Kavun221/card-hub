@@ -517,7 +517,7 @@ window.HUB_CARDS = [
     name: "Mistake notebook",
     icon: '📕',
     tagline: "Learn from wrong answers",
-    description: "Every question you got wrong in Quiz Trainer, Mock exam, Boss battles and Speed round, grouped by quiz and topic, with the right answer, your own note and an “understood” tick.",
+    description: "Every question you got wrong in Quiz Trainer, Mock exam, Boss battles and Speed round – and every flashcard you pressed “Again” on – grouped by quiz, deck and topic, with the right answer, your own note and ✓ Understood. Turn open mistakes into flashcards.",
     howTo: [
       "Write one line about why you got it wrong.",
       "Tick ✓ Understood when you know it.",
@@ -526,7 +526,7 @@ window.HUB_CARDS = [
     status: 'ready',
     path: 'cards/mistakes/index.html',
     category: 'Study',
-    version: '1.0',
+    version: '1.2',
     added: '2026-12-06',
     accent: '#d6336c',
     files: ['cards/mistakes/index.html', 'mk-data.js', 'mk-app.js', 'mistakes.css']
@@ -536,16 +536,16 @@ window.HUB_CARDS = [
     name: "Skill map",
     icon: '🗺️',
     tagline: "Your topics as islands",
-    description: "Each topic you study is an island – ServiceNow, Azure, project management, Norwegian, Tamil … It grows from Unexplored to Master with your quiz scores, study hours and lessons.",
+    description: "Each topic you study is an island – ServiceNow, Azure, project management, Norwegian, Tamil … It grows from Unexplored to Master with your quiz scores, study hours and lessons. New: 📋 exam blueprint & 🧪 labs – load the skill areas of AZ-900, AZ-104, PMP or ServiceNow CSA (or write your own), rate your confidence per objective and tick off hands-on labs; both count in the island’s score.",
     howTo: [
-      "+ Topic or tap a suggestion.",
-      "✎ Edit: link quizzes, Study Timer categories or a language.",
-      "Tap an island to see what makes up its level."
+      "Add a topic (or a preset) and link quizzes, Study Timer categories or a language.",
+      "Tap an island → 📋 load a blueprint, rate each objective ❓ 😬 🙂 💪 and tick labs.",
+      "Watch the island grow from 🌫️ Unexplored to 🏔️ Master."
     ],
     status: 'ready',
     path: 'cards/skillmap/index.html',
     category: 'Study',
-    version: '1.0',
+    version: '1.2',
     added: '2026-12-06',
     accent: '#2b8a9e',
     files: ['cards/skillmap/index.html', 'sm-app.js', 'skillmap.css']
@@ -574,7 +574,7 @@ window.HUB_CARDS = [
     name: "Achievements",
     icon: '🏆',
     tagline: "XP, levels and badges",
-    description: "Every card gives XP: study time, focus, quizzes, flashcards, reading, puzzles, lessons and more. Level up, keep your streak and unlock 40+ achievements.",
+    description: "Every card gives XP: study time, focus, quizzes, flashcards, reading, puzzles, lessons, world quests and more. Level up, keep your streak and unlock 50+ achievements – including a badge for every world you fully explore.",
     howTo: [
       "XP is worked out from your data – the same on all devices.",
       "See where your XP comes from.",
@@ -583,7 +583,7 @@ window.HUB_CARDS = [
     status: 'ready',
     path: 'cards/achievements/index.html',
     category: 'Fun',
-    version: '1.0',
+    version: '1.2',
     added: '2026-12-06',
     accent: '#f0a500',
     files: ['cards/achievements/index.html', 'xp-core.js', 'ach-app.js', 'achievements.css']
@@ -612,7 +612,7 @@ window.HUB_CARDS = [
     name: "Season pass",
     icon: '🗓️',
     tagline: "A new season every month",
-    description: "Each month is a themed season with 10 tiers earned with XP, three season quests and a champion badge.",
+    description: "Each month is a themed season with 10 tiers earned with XP, three season quests and a champion badge. New: 🏆 World quests – one small quest per world every day (+15 XP), also shown on the world map.",
     howTo: [
       "150 XP this month = one tier.",
       "Quests grow a little each season.",
@@ -621,7 +621,7 @@ window.HUB_CARDS = [
     status: 'ready',
     path: 'cards/season/index.html',
     category: 'Fun',
-    version: '1.0',
+    version: '1.1',
     added: '2026-12-06',
     accent: '#6c7fd8',
     files: ['cards/season/index.html', 'ssn-app.js', 'season.css']
@@ -650,7 +650,7 @@ window.HUB_CARDS = [
     name: "Boss battles",
     icon: '🐉',
     tagline: "Defeat monsters with answers",
-    description: "Every quiz has its own (cute) monster. Right answers hit it, wrong answers cost a heart. A rare Exam Dragon appears in the week of an exam.",
+    description: "Every quiz – and now every Flashcards deck with 4+ cards (🃏 card battles) – has its own (cute) monster. Right answers hit it, wrong answers cost a heart. A rare Exam Dragon appears in the week of an exam.",
     howTo: [
       "Pick a boss (a quiz).",
       "Answer fast for critical hits.",
@@ -659,7 +659,7 @@ window.HUB_CARDS = [
     status: 'ready',
     path: 'cards/boss/index.html',
     category: 'Fun',
-    version: '1.0',
+    version: '1.1',
     added: '2026-12-06',
     accent: '#e5484d',
     files: ['cards/boss/index.html', 'bs-monsters.js', 'bs-app.js', 'boss.css']
@@ -802,16 +802,16 @@ window.HUB_CARDS = [
     name: 'Speaking practice',
     icon: '🎙️',
     tagline: 'Talk in Norwegian or Tamil',
-    description: 'Card Hub asks you a question out loud in Norwegian or Tamil and suggests what you can say. You answer with your voice and get feedback on every word and a score. It adapts to you: good answers bring harder questions, difficult ones easier – from A1 to B2. Also tricky-word drills and reading texts aloud.',
+    description: "Card Hub asks you a question out loud and suggests what you can say. You answer with your voice and get feedback on every word and an adaptive level. Also 🎭 role plays, 🔁 tricky words, 📖 read aloud, 🎧 Listening (hear a sentence, type it or pick it) and 🗣 Shadowing (repeat right after the voice). Norwegian, Tamil, German, French, Mandarin and Japanese.",
     howTo: [
-      'Pick the language; listen to the question (🔊, 🐢 slowly).',
-      'Choose a suggested answer (or “answer in my own words”), tap 🎙️ and say it.',
-      'Green = right, yellow = almost, red = missing – tap a word to hear it. Your level moves with you.'
+      "💬 Conversation: listen, pick an answer, tap 🎙️ and say it.",
+      "🎧 Listening: hear a sentence and type what you heard – 5 right in a row levels you up.",
+      "🗣 Shadowing: press ▶ and repeat straight after the voice."
     ],
     status: 'ready',
     path: 'cards/speak/index.html',
     category: 'Study',
-    version: '1.0',
+    version: '1.3',
     added: '2026-12-06',
     accent: '#0ca678',
     files: ['cards/speak/index.html', 'sk-data.js', 'sk-engine.js', 'sk-app.js', 'speak.css']
@@ -859,7 +859,7 @@ window.HUB_CARDS = [
     name: "Interview trainer",
     icon: '🎤',
     tagline: "Practise job interviews",
-    description: "Practise interview questions out loud or in writing – general/STAR, ServiceNow, Azure, project management and a job interview in Norwegian. Feedback on key points, STAR structure, length, pace and filler words, with a model outline.",
+    description: "Practise interview questions out loud or in writing – general/STAR, ServiceNow, Azure, project management and a job interview in Norwegian. New: 🧠 Explain it back – explain a topic (VNet peering, RBAC, ACLs, critical path, Scrum vs Kanban …) as if to a beginner and see which key points you covered. Feedback on key points, structure, length, pace and filler words.",
     howTo: [
       "Pick a role, then practise one question or a mock interview.",
       "Press 🎙️ and answer like in a real interview (or type).",
@@ -868,7 +868,7 @@ window.HUB_CARDS = [
     status: 'ready',
     path: 'cards/interview/index.html',
     category: 'Study',
-    version: '1.0',
+    version: '1.1',
     added: '2026-12-06',
     accent: '#364fc7',
     files: ['cards/interview/index.html', 'iv-data.js', 'iv-app.js', 'interview.css']
@@ -992,7 +992,7 @@ window.HUB_CARDS = [
     name: "Writing pad",
     icon: '✍️',
     tagline: "Write kana, kanji & Tamil letters",
-    description: "Practise writing hiragana, katakana, the N5 kanji and Tamil letters with your finger, mouse or Apple Pencil. Trace over a faint guide or write from memory – the pad scores how well your writing covers the character and tells you if you used the right number of strokes.",
+    description: "Practise writing hiragana, katakana, the N5 kanji and Tamil letters with your finger, mouse or Apple Pencil. Trace over a faint guide or write from memory – the pad scores your writing and checks the number of strokes. New: 🧩 Kanji builder – put kanji together from their parts (明 = 日 + 月).",
     howTo: [
       "Pick a set, then a character.",
       "✏️ Trace or 🧠 Recall, then ✓ Check.",
@@ -1001,7 +1001,7 @@ window.HUB_CARDS = [
     status: 'ready',
     path: 'cards/writepad/index.html',
     category: 'Learning',
-    version: '1.0',
+    version: '1.1',
     added: '2026-12-06',
     accent: '#f76707',
     files: ['cards/writepad/index.html', 'wp-data.js', 'wp-app.js', 'writepad.css']
@@ -1011,7 +1011,7 @@ window.HUB_CARDS = [
     name: "Language stories",
     icon: '📖',
     tagline: "Graded stories with read-aloud",
-    description: "Short stories from A1 to B1 in Norwegian, Tamil, German, French, Japanese and Chinese. Tap a sentence for the translation (and romanisation), let the device read it aloud with the sentence lit up, check the glossary and answer three questions.",
+    description: "Short stories from A1 to B1 in Norwegian, Tamil, German, French, Japanese and Chinese – tap a sentence for the translation, read-aloud with highlighting, glossary and questions. New: 🌍 Culture cards – holidays, etiquette, food and everyday life in each language’s countries, with a phrase to hear.",
     howTo: [
       "Pick a language and a story at your level.",
       "Tap sentences to see the English; ▶ Read aloud.",
@@ -1020,7 +1020,7 @@ window.HUB_CARDS = [
     status: 'ready',
     path: 'cards/stories/index.html',
     category: 'Learning',
-    version: '1.0',
+    version: '1.1',
     added: '2026-12-06',
     accent: '#9c36b5',
     files: ['cards/stories/index.html', 'st-data.js', 'st-app.js', 'stories.css']
@@ -1043,5 +1043,62 @@ window.HUB_CARDS = [
     added: '2026-12-06',
     accent: '#845ef7',
     files: ['cards/voice/index.html', 'vp-app.js', 'voice.css', 'assets/voice.js']
+  },
+  {
+    id: 'typing',
+    name: "Typing trainer",
+    icon: '⌨️',
+    tagline: "WPM and accuracy in 5 languages",
+    description: "Practise typing in English, Norwegian (æ ø å), German, French and Tamil – words, everyday sentences or study text. Live highlighting, words per minute, accuracy, the keys you miss most and your history per language.",
+    howTo: [
+      "Pick a language and a level, then start typing – the clock starts at the first key.",
+      "Special letters are buttons below the box.",
+      "See your WPM, accuracy and the keys to practise."
+    ],
+    status: 'ready',
+    path: 'cards/typing/index.html',
+    category: 'Learning',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#3b5bdb',
+    files: ['cards/typing/index.html', 'ty-data.js', 'ty-app.js', 'typing.css']
+  },
+  {
+    id: 'diary',
+    name: "Language diary",
+    icon: '📔',
+    tagline: "A few sentences a day in a new language",
+    description: "Write a few sentences a day in Norwegian, Tamil, German, French, Japanese, Chinese or English, with a daily prompt, word count and streak. Put new words in [brackets] and send them to Flashcards. 🎬 Phrases from the screen: save lines from series and films with their meaning – also as flashcards with read-aloud.",
+    howTo: [
+      "Pick the language, answer the prompt in 3+ sentences, 💾 Save.",
+      "Mark new words like [brunost], add the meaning, ➕ To flashcards.",
+      "🎬 Save lines you hear in series and films."
+    ],
+    status: 'ready',
+    path: 'cards/diary/index.html',
+    category: 'Learning',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#e67700',
+    files: ['cards/diary/index.html', 'dy-app.js', 'diary.css']
+  },
+  {
+    id: 'conceptmap',
+    name: "Concept map",
+    icon: '🕸️',
+    tagline: "Draw how topics connect",
+    description: "Boxes and labelled arrows to see how ideas fit together – Entra ID → RBAC → Azure Policy, Incident → Problem → Change. Drag to arrange, zoom, colours, several maps, starter maps and PNG export.",
+    howTo: [
+      "➕ Concept, drag boxes into place.",
+      "Tap a box → 🔗 Link, then tap another box and name the arrow.",
+      "🖼 PNG saves the map as a picture."
+    ],
+    status: 'ready',
+    path: 'cards/conceptmap/index.html',
+    category: 'Study',
+    version: '1.0',
+    added: '2026-12-06',
+    accent: '#7048e8',
+    files: ['cards/conceptmap/index.html', 'cm-app.js', 'conceptmap.css']
   },
 ];

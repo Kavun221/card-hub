@@ -1,0 +1,11 @@
+/* conceptmap.css – Concept map */
+body { --accent: #7048e8; }
+.cm-bar, .cm-tools { flex-wrap: wrap; margin-bottom: 8px; } .cm-bar select { min-width: 160px; }
+.cm-sel { min-height: 40px; align-items: center; } .cm-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cm-hint { font-weight: 700; color: var(--accent); flex: 1; }
+.cm-board { width: 100%; height: min(62vh, 560px); border-radius: 16px; border: 1px solid var(--hub-line); touch-action: none; user-select: none; display: block; }
+.cm-bg { fill: var(--hub-field); }
+.cm-link { stroke: var(--hub-muted); stroke-width: 2; } .cm-head { fill: var(--hub-muted); }
+.cm-lbg { fill: var(--hub-panel); stroke: var(--hub-line); } .cm-ltext { fill: var(--hub-ink); font: 600 11px var(--hub-font); } .cm-lab { cursor: pointer; }
+.cm-node { cursor: grab; } .cm-node rect { stroke: rgba(0, 0, 0, .15); stroke-width: 1; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .2)); }
+.cm-node.sel rect { stroke: var(--hub-gold); stroke-width: 4; } .cm-node.linking rect { stroke: var(--hub-good); stroke-width: 4; stroke-dasharray: 6 4; }
+.cm-txt { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; color: #fff; font: 700 13px/1.15 var(--hub-font); overflow: hidden; pointer-events: none; }

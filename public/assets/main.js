@@ -6,10 +6,14 @@
  *    1. Page opens → the welcome screen ("Welcome Mr. Buell"), unless you already
  *       entered in this browser session (then straight to the cards).
  *    2. Click / tap / Enter → enterHub(): counts the visit, shows the card select.
- *    3. Card select = a TOOLBAR plus one of three VIEWS:
+ *    3. Card select = a TOOLBAR plus one of four VIEWS:
  *         toolbar   – search box, group chips (★ Favourites · All · Study · Productivity · Fun …),
- *                     a "Recent" row (the last cards you opened) and the Worlds / Carousel / Grid switch
- *         worlds    – (default) a game world map: each group is a world, its cards are levels on a
+ *                     a "Recent" row (the last cards you opened), 🎲 Surprise me and the
+ *                     Select / Worlds / Carousel / Grid switch
+ *         select    – (default) 🎮 a game select screen: world tabs, a big PREVIEW of the card you
+ *                     point at (abilities = how to use it, stats, ▶ Play) and a ROSTER grid or list;
+ *                     ＋ tile for your own card ideas. Code: assets/main-select.js
+ *         worlds    – a game world map: each group is a world, its cards are levels on a
  *                     path; explored / new / 👑 progress. Code: assets/main-worlds.js
  *         carousel  – the game-style character select (one card in the middle)
  *         grid      – every card as a small tile, under a heading per group; headings fold away
@@ -27,8 +31,9 @@
  *    openCard() is the "spawn" step: it opens the chosen card's page.
  *
  *  Saved on this device (localStorage, via HUB.store – nothing private):
- *    hub:homePrefs   { view: 'worlds'|'carousel'|'grid', group: 'all'|'fav'|<group id>, world: <group id>|null, v: 2 }
+ *    hub:homePrefs   { view: 'select'|'worlds'|'carousel'|'grid', group: 'all'|'fav'|<group id>, world: <group id>|null, v: 3 }
  *    hub:openedCards { id: { n, last } } – how often each card was opened (Worlds: "explored")
+ *    hub:openedToday { day, ids } – cards opened today (world quests like "check your Calendar")
  *    hub:gridCollapsed [section titles] – folded grid sections
  *    hub:favCards    [card ids] – your ★ favourites
  *    hub:recentCards [card ids] – last opened, newest first (max 5)
@@ -48,7 +53,8 @@
  *    showDetail()        the panel under the carousel (name, stats, ☆, description, Play)
  *    buildGrid()         grid view: tiles under group headings (tap a heading to fold it)
  *    toggleFav(card)     add/remove a favourite
- *    setView(v)          switch Worlds / Carousel / Grid
+ *    setView(v)          switch Select / Worlds / Carousel / Grid
+ *    surprise()          🎲 a random card (never / long-unused cards are more likely)
  *    openCard(card)      opens the card's page – or shakes + "coming soon" / "private"
  *    onKeys(e)           ← → move, Enter plays, Home/End, "/" search, Esc clears the search
  *    enableSwipe()       swipe left/right on phones and trackpads
@@ -67,23 +73,14 @@
   const LAST = 'hub:lastCardId';               // sessionStorage: which card was in the middle last time
 
   // the groups shown as chips (a card's "category" in cards-registry.js picks its group)
-  const GROUPS = [
-    { id: 'study', name: 'Study', icon: '📚', cats: ['Study', 'Learning'] },
-    { id: 'plan', name: 'Productivity', icon: '✅', cats: ['Productivity'] },
-    { id: 'read', name: 'Reading', icon: '📖', cats: ['Reading'] },
-    { id: 'health', name: 'Health', icon: '❤️', cats: ['Health'] },
-    { id: 'life', name: 'Life', icon: '🏡', cats: ['Life'] },
-    { id: 'fun', name: 'Fun & rewards', icon: '🎮', cats: ['Fun'] },
-    { id: 'play', name: 'Brain training', icon: '🧠', cats: ['Brain training'] },
-    { id: 'tools', name: 'Tools', icon: '🛠️', cats: ['Tools'] },
-    { id: 'info', name: 'Info', icon: '👤', cats: ['Info'] }
-  ];
+  const GROUPS = HUB.WORLDS;                     // the worlds / groups live in assets/worlds.js
   const groupOf = c => (GROUPS.find(g => g.cats.includes(c.category)) || GROUPS[GROUPS.length - 1]).id;
 
-  let prefs = Object.assign({ view: 'worlds', group: 'all', world: null }, HUB.store.get('homePrefs', {}) || {});
-  if (prefs.v !== 2) { prefs.view = 'worlds'; prefs.v = 2; HUB.store.set('homePrefs', prefs); }   // the new Worlds view is shown once to everybody
+  let prefs = Object.assign({ view: 'select', group: 'all', world: null }, HUB.store.get('homePrefs', {}) || {});
+  if ((prefs.v || 0) < 3) { prefs.view = 'select'; prefs.v = 3; HUB.store.set('homePrefs', prefs); }   // the new Select view is shown once to everybody
   let collapsed = new Set(HUB.store.get('gridCollapsed', []) || []);   // grid: folded group sections
   let worlds = null;                           // the 🗺 Worlds view (assets/main-worlds.js)
+  let select = null;                           // the 🎮 Select view (assets/main-select.js)
   let favs = new Set(HUB.store.get('favCards', []) || []);
   let query = '';
   let visible = [];                            // the filtered list both views show
@@ -104,7 +101,10 @@
     $('#vCarousel').addEventListener('click', () => setView('carousel'));
     $('#vGrid').addEventListener('click', () => setView('grid'));
     $('#vWorlds').addEventListener('click', () => setView('worlds'));
+    $('#vSelect').addEventListener('click', () => setView('select'));
+    $('#surpriseBtn').addEventListener('click', surprise);
     worlds = window.HUB_WORLDS({ roster, GROUPS, groupOf, prefs, savePrefs: () => savePrefs(), isFav: id => favs.has(id), openCard: (c, e) => openCard(c, e), toggleFav: c => toggleFav(c), query: () => query, matches: c => matches(c) });
+    select = window.HUB_SELECT({ roster, groupOf, isFav: id => favs.has(id), openCard: (c, e) => openCard(c, e), toggleFav: c => toggleFav(c), query: () => query, matches: c => matches(c) });
     themeButton();
 
     // carousel controls – after an arrow the keyboard focus moves to the middle card, so Enter plays it
@@ -193,7 +193,8 @@
     buildCards();
     buildGrid();
     if (worlds) worlds.build();
-    $('#noMatch').hidden = visible.length > 0 || prefs.view === 'worlds';
+    if (select && prefs.view === 'select') select.build();
+    $('#noMatch').hidden = visible.length > 0 || prefs.view === 'worlds' || prefs.view === 'select';
     $('#noMatch').textContent = prefs.group === 'fav' && !query ? 'No favourites yet – tap ☆ on a card to add it here.' : 'No card matches your search.';
     $('#carouselView').classList.toggle('empty', !visible.length);
     layout();
@@ -240,19 +241,22 @@
     refresh(card.id);
   }
 
-  /** three views: 🗺 worlds (default) · 🎠 carousel · ▦ grid */
+  /** four views: 🎮 select (default) · 🗺 worlds · 🎠 carousel · ▦ grid */
   function setView(v, first) {
-    prefs.view = ['grid', 'carousel', 'worlds'].includes(v) ? v : 'worlds';
+    prefs.view = ['grid', 'carousel', 'worlds', 'select'].includes(v) ? v : 'select';
     if (!first) savePrefs();
     const V = prefs.view;
     $('#carouselView').hidden = V !== 'carousel';
     $('#gridView').hidden = V !== 'grid';
     $('#worldsView').hidden = V !== 'worlds';
-    $('#groups').hidden = V === 'worlds';                        // the world map replaces the group chips
+    $('#selectView').hidden = V !== 'select';
+    $('#groups').hidden = V === 'worlds' || V === 'select';      // these two views group by world themselves
     $('#vCarousel').setAttribute('aria-pressed', String(V === 'carousel'));
     $('#vGrid').setAttribute('aria-pressed', String(V === 'grid'));
     $('#vWorlds').setAttribute('aria-pressed', String(V === 'worlds'));
-    $('#noMatch').hidden = visible.length > 0 || V === 'worlds';
+    $('#vSelect').setAttribute('aria-pressed', String(V === 'select'));
+    $('#noMatch').hidden = visible.length > 0 || V === 'worlds' || V === 'select';
+    if (V === 'select' && select) select.build();
     if (V === 'carousel') layout();
     if (V === 'worlds' && worlds) { worlds.build(); }
   }
@@ -411,6 +415,30 @@
 
   /* --------------------------------- open ---------------------------------- */
   /** The "spawn" step: open the chosen card – or explain why it can't open. */
+  /** 🎲 Surprise me: a random card – cards you never opened or have not used for a while are
+   *  more likely – shown in a small panel with ▶ Play and 🎲 Again */
+  function surprise() {
+    const o = HUB.store.get('openedCards', {}) || {}, last = (HUB.store.get('recentCards', []) || [])[0];
+    const pool = roster.filter(c => !HUB.isLocked(c) && c.id !== last && !['sync', 'backup', 'converter', 'about-me', 'tech-table'].includes(c.id));
+    const weight = c => !o[c.id] ? 3 : Date.now() - o[c.id].last > 14 * 864e5 ? 2 : 1;
+    let r = Math.random() * pool.reduce((a, c) => a + weight(c), 0), pick = pool[0];
+    for (const c of pool) { r -= weight(c); if (r <= 0) { pick = c; break; } }
+    let ov = $('#surprise'); if (ov) ov.remove();
+    ov = el('div', 'surprise'); ov.id = 'surprise'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Surprise card');
+    const card = el('div', 'sp-card'); card.style.setProperty('--accent', pick.accent || '#7c7ff7');
+    const w = GROUPS.find(g => g.id === groupOf(pick));
+    card.append(el('div', 'sp-top', '🎲 How about…'), el('div', 'sp-icon', pick.icon || '★'), el('b', 'sp-name', pick.name), el('div', 'sp-tag', pick.tagline || ''),
+      el('div', 'sp-world', `${w ? w.icon + ' ' + w.title : ''}${o[pick.id] ? ` · last used ${Math.max(0, Math.floor((Date.now() - o[pick.id].last) / 864e5))} d ago` : ' · 🆕 never opened'}`));
+    const row = el('div', 'sp-row');
+    const again = el('button', 'sp-again', '🎲 Again'); again.type = 'button'; again.addEventListener('click', surprise);
+    const play = el('button', 'play-btn sp-play', 'Play ▶'); play.type = 'button'; play.addEventListener('click', () => { ov.remove(); openCard(pick); });
+    const x = el('button', 'sp-x', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.addEventListener('click', () => ov.remove());
+    row.append(again, play); card.append(x, row); ov.append(card);
+    ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+    ov.addEventListener('keydown', e => { if (e.key === 'Escape') ov.remove(); });
+    document.body.append(ov); play.focus();
+  }
+
   function openCard(card, tileEl) {
     const cardEl = tileEl || cardEls[visible.indexOf(card)];
     if (HUB.isLocked(card)) {
@@ -423,6 +451,8 @@
     const op = HUB.store.get('openedCards', {}) || {};                // 🗺 Worlds: "explored" cards
     op[card.id] = { n: ((op[card.id] || {}).n || 0) + 1, last: Date.now() };
     HUB.store.set('openedCards', op);
+    const ot = HUB.store.get('openedToday', {}) || {}, day = HUB.data.dayKey();          // world quests: "open … today"
+    HUB.store.set('openedToday', { day, ids: [...new Set((ot.day === day ? ot.ids || [] : []).concat(card.id))] });
     try { sessionStorage.setItem(LAST, card.id); } catch { /* ignore */ }
     if (cardEl) cardEl.classList.add('chosen');
     document.body.classList.add('fade-out');
@@ -438,7 +468,7 @@
     const s = $('#search');
     if (e.target === s) {
       if (e.key === 'Escape') { s.value = ''; query = ''; refresh(); s.blur(); }
-      else if (e.key === 'Enter' && visible.length) { e.preventDefault(); openCard(prefs.view === 'worlds' ? (roster.filter(matches)[0] || visible[current]) : visible[current]); }
+      else if (e.key === 'Enter' && visible.length) { e.preventDefault(); openCard(prefs.view === 'worlds' || prefs.view === 'select' ? (roster.filter(matches)[0] || visible[current]) : visible[current]); }
       else if (prefs.view === 'carousel' && (e.key === 'ArrowDown')) { e.preventDefault(); focusActive(); }
       else if (prefs.view === 'worlds' && e.key === 'ArrowDown') { const n = $('#worldsView .lv-node.sel, #worldsView .island'); if (n) { e.preventDefault(); n.focus(); } }
       return;
@@ -446,6 +476,7 @@
     if (e.target.closest && e.target.closest('input, textarea, select')) return;
     if (e.key === '/') { e.preventDefault(); s.focus(); return; }
     if (prefs.view === 'worlds') { worlds.onKey(e); return; }
+    if (prefs.view === 'select') { select.onKey(e); return; }
     if (prefs.view !== 'carousel') return;                     // the grid uses normal Tab / Enter
     if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }

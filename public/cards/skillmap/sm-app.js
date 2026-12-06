@@ -9,6 +9,12 @@
  *   Level: 0 % = Unexplored, then one level per 20 % → 🌫️ Unexplored · 🌱 Novice · 🌿 Apprentice · 🌳 Skilled · ⛰️ Expert · 🏔️ Master.
  *   The island's colour and the little flag show the level. Tap an island for details.
  *   The map is drawn as SVG; only numbers go into the shapes, names are added with textContent.
+ *
+ *   📋 Exam blueprint & 🧪 labs (per topic): objectives: [{ id, text, conf 0-3, labs: [{ text, done }] }]
+ *     Load a ready blueprint (AZ-900, AZ-104, PMP, ServiceNow CSA) or write your own objectives.
+ *     Rate each objective ❓ no idea · 😬 shaky · 🙂 okay · 💪 confident, and tick off the hands-on
+ *     labs under it. Both count in the topic score: “📋 Confidence” and “🧪 Labs done”, so you see
+ *     what you have actually practised and not only read about.
  */
 (function () {
   'use strict';
@@ -22,6 +28,28 @@
   const svgEl = (t, a) => { const n = document.createElementNS(NS, t); Object.entries(a).forEach(([k, v]) => n.setAttribute(k, v)); return n; };
   const btn = (t, cls, fn) => { const b = el('button', 'btn ' + (cls || ''), t); b.type = 'button'; b.onclick = fn; return b; };
   let picked = null;
+  const openObj = new Set();          // objectives you unfolded stay open when the page redraws
+  const CONF = [['❓', 'No idea'], ['😬', 'Shaky'], ['🙂', 'Okay'], ['💪', 'Confident']];
+  // ready blueprints: [objective, [labs]] – the skill areas from the official exam outlines (check the provider for the latest version)
+  const BLUEPRINTS = {
+    'AZ-900': [['Describe cloud concepts', ['Explain IaaS, PaaS and SaaS with one example each', 'Compare public, private and hybrid cloud']],
+      ['Describe Azure architecture and services', ['Create a resource group and a storage account in the portal', 'Deploy a small VM and delete it again', 'Find the regions and availability zones near you']],
+      ['Describe Azure management and governance', ['Use the pricing calculator for a small web app', 'Assign a built-in Azure Policy', 'Add a resource lock and try to delete the resource']]],
+    'AZ-104': [['Manage Azure identities and governance', ['Create users and groups in Microsoft Entra ID', 'Assign an RBAC role at resource-group level', 'Create a budget and a cost alert', 'Apply tags with an Azure Policy']],
+      ['Implement and manage storage', ['Create a storage account with a blob container and a lifecycle rule', 'Create a SAS token and test it', 'Set up an Azure file share and mount it']],
+      ['Deploy and manage Azure compute resources', ['Deploy a VM with an ARM/Bicep template', 'Create a VM scale set with autoscale', 'Deploy a container to Azure Container Instances', 'Create an App Service with a deployment slot']],
+      ['Implement and manage virtual networking', ['Create two VNets and peer them', 'Add an NSG rule and test it', 'Set up Azure Bastion to reach a VM', 'Create a private DNS zone']],
+      ['Monitor and maintain Azure resources', ['Create an alert rule with an action group', 'Query logs with KQL in Log Analytics', 'Back up a VM with Recovery Services and restore a file']]],
+    'PMP': [['People', ['Write a team charter', 'Practise a conflict-resolution scenario', 'Map stakeholders on a power/interest grid']],
+      ['Process', ['Build a WBS for a small project', 'Make a risk register with responses', 'Calculate CPI and SPI for an example', 'Run a sprint planning on a sample backlog']],
+      ['Business Environment', ['Write a benefits-realisation note for a project', 'Check a project against a compliance requirement']]],
+    'ServiceNow CSA': [['Platform overview and navigation', ['Personalise lists, forms and the application navigator', 'Create a favourite and a filter']],
+      ['Instance configuration', ['Change the instance branding and a system property', 'Install a plugin on a PDI']],
+      ['Configuring applications for collaboration', ['Create a list layout, form layout and a UI policy', 'Set up a notification for a new incident']],
+      ['Self-service & automation', ['Build a catalog item with variables', 'Create a flow in Flow Designer with an approval', 'Create a knowledge article and publish it']],
+      ['Database management and platform security', ['Create a table and a reference field', 'Write an ACL and test it with impersonation', 'Look at a dictionary entry and the schema map']],
+      ['Data migration and integration', ['Import a spreadsheet with an import set and transform map', 'Export a list to CSV and Excel']]]
+  };
 
   async function score(t) {
     const parts = [];
@@ -31,6 +59,9 @@
     }
     if ((t.cats || []).length) { const h = HUB.data.studySecs(0, Date.now(), t.cats) / 3600; parts.push(['⏱ Study hours', Math.min(100, h / Math.max(1, t.targetHours || 20) * 100), `${h.toFixed(1)} / ${t.targetHours || 20} h`]); }
     if (t.lang) parts.push(['🗣️ Lessons', ((HUB.store.get('langPct', {}) || {})[t.lang] || 0)]);
+    const obj = t.objectives || [], labs = obj.flatMap(o => o.labs || []);
+    if (obj.length) parts.push(['📋 Confidence', obj.reduce((a, o) => a + (o.conf || 0), 0) / (obj.length * 3) * 100, `${obj.filter(o => o.conf >= 2).length} / ${obj.length} objectives okay`]);
+    if (labs.length) parts.push(['🧪 Labs done', labs.filter(l => l.done).length / labs.length * 100, `${labs.filter(l => l.done).length} / ${labs.length} labs`]);
     const total = parts.length ? parts.reduce((a, p) => a + p[1], 0) / parts.length : 0;
     return { total, parts, level: total <= 0 ? 0 : Math.min(5, 1 + Math.floor(total / 20)) };
   }
@@ -75,8 +106,37 @@
       if (!s.parts.length) p.append(el('p', 'muted', 'Link quizzes, Study Timer categories or a language to this topic (✎ Edit) – then the island grows with you.'));
       s.parts.forEach(([n, v, extra]) => { const r = el('div', 'prow'); const b = el('div', 'bar grow'); const f = el('div'); f.style.width = v + '%'; b.append(f); r.append(el('span', '', n), b, el('span', 'small muted', extra || Math.round(v) + ' %')); p.append(r); });
       if (s.level < 5) p.append(el('p', 'small muted', `Next level at ${Math.max(1, s.level * 20)} %.`));
-      root.append(p);
+      root.append(p, blueprint(t));
     } else if (!topics.length) root.append(el('div', 'empty', 'Add your topics – for example ServiceNow, Azure, Project management, Norwegian, Tamil – and link them to quizzes and study categories.'));
+  }
+
+  /* ----------------------- 📋 exam blueprint & 🧪 labs ----------------------- */
+  function blueprint(t) {
+    const p = el('div', 'panel bp'), obj = t.objectives || [];
+    const save = objectives => store.put(Object.assign({}, t, { objectives }));
+    p.append(el('h2', '', '📋 Exam blueprint & 🧪 labs'));
+    if (!obj.length) {
+      p.append(el('p', 'muted', 'Load the skill areas of an exam, or add your own objectives. Rate how confident you are and tick off hands-on labs.'));
+      const r = el('div', 'row'); Object.keys(BLUEPRINTS).forEach(k => r.append(btn('+ ' + k, 'sm', () => save(BLUEPRINTS[k].map(([text, labs], i) => ({ id: 'o' + i + Date.now().toString(36), text, conf: 0, labs: labs.map(x => ({ text: x, done: false })) }))))));
+      p.append(r);
+    }
+    obj.forEach((o, i) => {
+      const d = el('details', 'obj'); d.open = obj.length <= 3 || openObj.has(o.id); d.ontoggle = () => { if (d.open) openObj.add(o.id); else openObj.delete(o.id); };
+      const labs = o.labs || [], done = labs.filter(l => l.done).length;
+      d.append(el('summary', '', `${CONF[o.conf || 0][0]} ${o.text}${labs.length ? ` · 🧪 ${done}/${labs.length}` : ''}`));
+      const cr = el('div', 'conf'); CONF.forEach(([ic, n], k) => { const b = btn(`${ic} ${n}`, 'sm' + ((o.conf || 0) === k ? ' on' : ''), () => save(obj.map((x, j) => j === i ? Object.assign({}, x, { conf: k }) : x))); cr.append(b); }); d.append(cr);
+      labs.forEach((l, k) => { const lr = el('label', 'lab' + (l.done ? ' done' : '')); const c = el('input'); c.type = 'checkbox'; c.checked = !!l.done; c.onchange = () => save(obj.map((x, j) => j === i ? Object.assign({}, x, { labs: labs.map((y, z) => z === k ? Object.assign({}, y, { done: c.checked }) : y) }) : x)); lr.append(c, el('span', '', l.text)); d.append(lr); });
+      const ar = el('div', 'row'); const inp = el('input', 'grow'); inp.placeholder = 'Add a lab (e.g. “Peer two VNets”)'; inp.maxLength = 120;
+      const add = () => { if (inp.value.trim()) save(obj.map((x, j) => j === i ? Object.assign({}, x, { labs: labs.concat({ text: inp.value.trim(), done: false }) }) : x)); };
+      inp.onkeydown = e => { if (e.key === 'Enter') add(); };
+      ar.append(inp, btn('+', 'sm', add), btn('🗑', 'sm', () => { if (confirm('Remove this objective?')) save(obj.filter((_, j) => j !== i)); })); d.append(ar);
+      p.append(d);
+    });
+    const nr = el('div', 'row'); const ni = el('input', 'grow'); ni.placeholder = '+ Objective (a skill area from the exam outline)'; ni.maxLength = 140;
+    const addO = () => { if (ni.value.trim()) save(obj.concat({ id: 'o' + Date.now().toString(36), text: ni.value.trim(), conf: 0, labs: [] })); };
+    ni.onkeydown = e => { if (e.key === 'Enter') addO(); };
+    nr.append(ni, btn('Add', 'sm', addO)); p.append(nr);
+    return p;
   }
 
   async function edit(t0) {

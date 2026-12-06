@@ -8,7 +8,8 @@
  *    🗺 World map   every card group is a "world" (an island): Study = Scholar Peaks, Life =
  *                   Home Harbor … Each island shows its number (W1 …), how many cards it has,
  *                   how many you have EXPLORED (opened at least once), NEW cards, ★ favourites
- *                   and a 👑 when every card is explored. On top: ▶ Continue (your last card)
+ *                   and a 👑 when every card is explored, plus the world's QUEST of the day (+15 XP,
+ *                   assets/worlds.js). On top: ▶ Continue (your last card)
  *                   and your total progress.
  *    🏁 A world     its cards as "levels" on a winding path (the line is an SVG drawn through
  *                   the level dots). Tap a level to select it – the panel at the bottom shows
@@ -27,6 +28,7 @@ window.HUB_WORLDS = function (api) {
   'use strict';
   const { $, el } = HUB;
   // the look of each world (the group ids come from GROUPS in main.js)
+  // the look of each world comes from assets/worlds.js (HUB.WORLDS); fav = Star Island
   const WORLD = {
     study: { title: 'Scholar Peaks', c1: '#6c5ce7', c2: '#4dabf7' },
     plan: { title: 'Task Town', c1: '#0ca678', c2: '#66d9e8' },
@@ -52,6 +54,8 @@ window.HUB_WORLDS = function (api) {
   };
   const stats = cards => { const o = opened(); const usable = cards.filter(c => !HUB.isLocked(c)); const ex = usable.filter(c => o[c.id]).length; return { ex, total: usable.length, fresh: usable.length - ex, pct: usable.length ? Math.round(ex / usable.length * 100) : 0 }; };
   const btn = (cls, text, fn, label) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); if (label) b.setAttribute('aria-label', label); return b; };
+
+  HUB.WORLDS.forEach(w => { WORLD[w.id] = { title: w.title, c1: w.c1, c2: w.c2 }; });
 
   function build() {
     const box = $('#worldsView'); box.textContent = ''; redraw = null;
@@ -79,6 +83,9 @@ window.HUB_WORLDS = function (api) {
     top.append(prog);
     box.append(top);
 
+    const paid = HUB.quests ? HUB.quests.claim() : 0;            // finished world quests → +15 XP each
+    if (paid) HUB.toast(`🏆 ${paid} world quest${paid === 1 ? '' : 's'} done – +${paid * 15} XP`);
+    const quests = HUB.quests ? HUB.quests.today() : [];
     const grid = el('div', 'wm-grid');
     worlds().forEach((w, i) => {
       const s = stats(w.cards), look = WORLD[w.id] || WORLD.info;
@@ -94,6 +101,8 @@ window.HUB_WORLDS = function (api) {
       const bar = el('span', 'isl-bar'); const f = el('span'); f.style.width = s.pct + '%'; bar.append(f);
       const meta = el('span', 'isl-meta'); meta.append(el('span', '', `${s.ex}/${s.total} explored`));
       if (s.fresh) meta.append(el('span', 'isl-new', `${s.fresh} new`));
+      const q = quests.find(x => x.world === w.id);
+      if (q) { const qe = el('span', 'isl-quest' + (q.done ? ' done' : ''), `${q.done ? '✓' : q.icon} ${q.text}${q.need > 1 && !q.done ? ` ${q.have}/${q.need}` : ''}`); qe.title = 'World quest of the day (+15 XP)'; isl.append(qe); }
       const favN = w.id === 'fav' ? 0 : w.cards.filter(c => api.isFav(c.id)).length; if (favN) meta.append(el('span', 'isl-fav', `★ ${favN}`));
       isl.append(head, art, txt, bar, meta);
       isl.addEventListener('click', () => enter(w.id));

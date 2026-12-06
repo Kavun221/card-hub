@@ -2,7 +2,8 @@
  * ============================================================================
  *  iv-app.js – Interview trainer (load last)
  * ============================================================================
- *  Pick a role (General, ServiceNow, Azure, Project management, Norwegian job interview) and
+ *  Pick a role (General, ServiceNow, Azure, Project management, Norwegian job interview – or
+ *  🧠 Explain it back: explain a topic in your own words as if to a beginner, Feynman-style) and
  *  practise one question or a mock interview (3/5 questions in a row).
  *  A question is read out loud (device voice). You answer by VOICE (the browser's speech
  *  recognition, continuous, with live text) or by TYPING. Then IV.analyse() gives feedback:
@@ -104,7 +105,7 @@
     if (!text.trim()) return HUB.toast(lang === 'no' ? 'Svar først' : 'Answer first');
     const a = IV_ANALYSE(q, text, secs, lang);
     const rec = store.put({ qid: q.id, role, at: Date.now(), secs: Math.round(secs), words: a.words, score: a.score, text: text.slice(0, 3000) });
-    if (HUB.activity) HUB.activity.add('interview');
+    if (HUB.activity) HUB.activity.add(IV_ROLES[role] && IV_ROLES[role].explain ? 'explain' : 'interview');
     if (window.SND) SND.play(a.score >= 75 ? 'win' : 'tap');
     root.textContent = '';
     const top = el('div', 'row'); top.append(btn('‹ Roles', 'sm', home), el('span', 'grow')); root.append(top);

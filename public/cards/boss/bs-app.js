@@ -8,6 +8,8 @@
  *   within 7 days that uses this quiz). Win = HP 0. Lose = no hearts or no questions left.
  *   Logged for XP (HUB.activity: 'boss' per fight, 'bossWin' per win); wrong answers go to the
  *   Mistake notebook (MK.add). Wins per boss are remembered on this device (hub:bossWins).
+ *   🃏 Card battles: every Flashcards deck with 4+ cards is a boss too – the front is the question,
+ *   the right back and 3 other backs from the deck are the choices (deckQuiz()).
  */
 (function () {
   'use strict';
@@ -21,10 +23,17 @@
   const exams = () => (HUB.store.get('rec:exams', []) || []).filter(e => !e.deleted && e.date && !e.result);
   const isDragon = quizId => exams().some(e => (e.quizIds || []).includes(quizId) && (new Date(e.date + 'T09:00') - Date.now()) / 86400000 <= 7 && new Date(e.date + 'T23:59') > Date.now());
 
+  /** a Flashcards deck as a quiz: front = question, back = the right choice among 4 */
+  const deckCards = () => (HUB.store.get('rec:flashcards', []) || []).filter(c => !c.deleted && c.front && c.back);
+  function deckQuiz(deck) {
+    const cards = deckCards().filter(c => (c.deck || 'Cards') === deck), backs = [...new Set(cards.map(c => c.back))];
+    return { id: 'deck:' + deck, title: '🗂️ ' + deck, questions: cards.map(c => { const wrong = shuffle(backs.filter(b => b !== c.back)).slice(0, 3); const opts = shuffle([c.back].concat(wrong)).map((t, i) => ({ key: String.fromCharCode(65 + i), text: t })); return { id: c.id, question: c.front, options: opts, answer: [opts.find(o => o.text === c.back).key], category: deck }; }) };
+  }
   async function lobby() {
     fight = null; root.textContent = '';
-    const quizzes = await HUB.data.quizzes();
-    if (!quizzes.length) { const e = el('div', 'empty'); e.append(el('div', 'big', '🐉'), el('p', '', 'Bosses are made from your quizzes. Import a quiz in Quiz Trainer first.')); const a = el('a', 'btn primary', 'Open Quiz Trainer'); a.href = '../quiz-trainer/'; e.append(a); root.append(e); return; }
+    const decks = Object.entries(deckCards().reduce((a, c) => { const d = c.deck || 'Cards'; a[d] = (a[d] || 0) + 1; return a; }, {})).filter(([, n]) => n >= 4);
+    const quizzes = (await HUB.data.quizzes()).concat(decks.map(([d, n]) => ({ id: 'deck:' + d, title: `🗂️ ${d} (${n} flashcards)`, deck: d })));
+    if (!quizzes.length) { const e = el('div', 'empty'); e.append(el('div', 'big', '🐉'), el('p', '', 'Bosses are made from your quizzes and flashcard decks (4+ cards). Import a quiz in Quiz Trainer or make flashcards first.')); const a = el('a', 'btn primary', 'Open Quiz Trainer'); a.href = '../quiz-trainer/'; e.append(a); root.append(e); return; }
     root.append(el('p', 'muted', 'Choose your opponent. Every quiz – any topic – has its own boss. Right answers hit, wrong answers cost a heart.'));
     const wins = HUB.store.get('bossWins', {}) || {};
     const grid = el('div', 'bgrid');
@@ -40,7 +49,7 @@
   }
 
   async function start(meta, dragon) {
-    const quiz = await HUB.data.quiz(meta.id);
+    const quiz = meta.deck ? deckQuiz(meta.deck) : await HUB.data.quiz(meta.id);
     const qs = shuffle((quiz.questions || []).filter(usable));
     if (qs.length < 3) { HUB.toast('This quiz needs at least 3 multiple-choice questions with answers'); return; }
     const m = BS.monster(meta.id, { dragon });
@@ -88,7 +97,7 @@
       card.append(el('div', 'dmg', `${crit ? '💥 CRITICAL! ' : '⚔️ '}-${dmg} HP`));
     } else {
       f.hearts--; root.querySelector('.arena').classList.add('ouch'); if (window.SND) SND.play('wrong');
-      if (window.MK) MK.add(f.quiz.id, q.id, 'boss');
+      if (window.MK && !String(f.quiz.id).startsWith('deck:')) MK.add(f.quiz.id, q.id, 'boss');
       card.append(el('div', 'dmg bad', '💔 The boss hits you!'));
       if (q.explanation) card.append(el('p', 'small muted', '💡 ' + q.explanation));
     }
@@ -109,4 +118,6 @@
 
   lobby();
   window.BOSS = { state: () => fight };
+  const fl = HUB.records('flashcards', 'flashcards/cards.json');   // flashcard decks can be bosses too
+  fl.onChange(() => { if (!fight) lobby(); }); fl.syncNow();
 })();
