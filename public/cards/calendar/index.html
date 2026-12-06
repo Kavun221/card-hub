@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!--
+  Calendar card – one month view with your exams, study-plan milestones, checklist due dates
+  and your own events. Export to the iPhone / Outlook / Google calendar as an .ics file.
+    cal-ics.js   builds .ics calendar files (CAL.ics)
+    cal-app.js   the month view, day list and event form (load last)
+-->
+<html lang="en" data-root="../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Calendar</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Card Hub">
+  <meta name="theme-color" content="#080a18">
+  <script src="../../assets/theme.js"></script>
+  <link rel="stylesheet" href="../../assets/common.css">
+  <link rel="stylesheet" href="../../assets/cards-ui.css">
+  <link rel="stylesheet" href="calendar.css">
+</head>
+<body class="dark">
+  <main class="cu">
+    <div class="cu-top"><h1>📅 Calendar</h1><span id="syncSlot"></span></div>
+    <div id="cal"></div>
+  </main>
+  <dialog id="dlg" class="cu-dlg"></dialog>
+  <script src="../../assets/site-config.js"></script>
+  <script src="../../assets/cards-registry.js"></script>
+  <script src="../../assets/common.js"></script>
+  <script src="../../assets/sync.js"></script>
+  <script src="../../assets/records.js"></script>
+  <script src="../../assets/hub-data.js"></script>
+  <script src="cal-ics.js"></script>
+  <script src="cal-app.js"></script>
+</body>
+</html>

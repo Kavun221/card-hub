@@ -1,0 +1,5 @@
+/* backup.css – Backup. Shared parts: assets/cards-ui.css */
+body { --accent: #22a39f; }
+.bk-state { border-left: 5px solid var(--hub-good); }
+.bk-state.warn { border-left-color: var(--hub-gold); }
+#restoreFile { width: 100%; }

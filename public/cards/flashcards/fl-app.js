@@ -135,4 +135,6 @@
   FL.store.onChange(() => { if (view === 'home' && !$('#dlg').open) home(); });   // a sync arrived: refresh the deck list
   home();
   FL.store.syncNow();
+  // Reminders: after reviews, tell your reminder helper when the next card is due (only if reminders are on here)
+  if (window.RM) FL.store.onChange(() => RM.soon());
 })();

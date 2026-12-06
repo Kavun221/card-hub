@@ -2,8 +2,10 @@
 <!--
   index.html – the main page. Two "screens" in one page:
     #welcome  – "Welcome Mr. Buell" (click, tap or Enter to continue)
-    #select   – the card select: a game-style carousel (one big card in the middle,
-                the neighbours angled to the sides), with ‹ › arrows, dots and a detail panel
+    #select   – the card select: a toolbar (search, groups, ★ favourites, recent cards,
+                Carousel/Grid switch) and then either the game-style carousel (one big card in
+                the middle, neighbours angled to the sides) or a grid of small tiles per group.
+                The ☀/🌙 button switches light/dark mode for the whole site.
   All behaviour is in assets/main.js, all looks in assets/main.css.
   The cards come from assets/cards-registry.js.
   data-root="" tells the shared scripts that this page sits in the top folder.
@@ -24,6 +26,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Card Hub">
   <meta name="theme-color" content="#f4f0ff">
+  <!-- light / dark mode (shared with all cards); in the head so the page never flashes the wrong colours -->
+  <script src="assets/theme.js"></script>
   <link rel="stylesheet" href="assets/common.css">
   <link rel="stylesheet" href="assets/main.css">
 </head>
@@ -42,33 +46,62 @@
     </div>
   </section>
 
-  <!-- Screen 2: choose a card (carousel) -->
+  <!-- Screen 2: choose a card. Toolbar (search, groups, view switch), then the carousel OR the grid -->
   <main id="select" class="select" hidden>
     <header class="select-head">
-      <p class="eyebrow">Select your card</p>
-      <h2 id="siteName" class="select-title">Card Hub</h2>
+      <div class="head-text">
+        <p class="eyebrow">Select your card</p>
+        <h2 id="siteName" class="select-title">Card Hub</h2>
+      </div>
+      <button id="themeBtn" class="round-btn" type="button" aria-label="Switch light / dark mode"></button>
     </header>
 
-    <div class="carousel">
-      <button id="prev" class="nav-arrow" type="button" aria-label="Previous card">‹</button>
-      <div id="stage" class="stage" aria-roledescription="carousel" aria-label="Cards"></div>
-      <button id="next" class="nav-arrow" type="button" aria-label="Next card">›</button>
-    </div>
-    <div id="dots" class="dots" aria-label="Choose a card"></div>
-
-    <section id="detail" class="detail" aria-live="polite">
-      <div class="detail-top">
-        <div>
-          <div class="detail-name" id="dName"></div>
-          <div class="detail-tag" id="dTag"></div>
+    <!-- find and filter: search box, group chips (★ Favourites, All, Study …) and Carousel / Grid -->
+    <div class="toolbar">
+      <div class="search-row">
+        <label class="search"><span aria-hidden="true">🔍</span>
+          <input id="search" type="search" placeholder="Find a card…  (press /)" autocomplete="off" aria-label="Find a card">
+        </label>
+        <div class="view-switch" role="group" aria-label="View">
+          <button id="vCarousel" type="button" aria-pressed="true" title="Carousel">🎠<span> Carousel</span></button>
+          <button id="vGrid" type="button" aria-pressed="false" title="Grid – all cards at once">▦<span> Grid</span></button>
         </div>
-        <div class="detail-pos" id="dPos"></div>
       </div>
-      <div class="detail-stats" id="dStats"></div>
-      <p class="detail-desc" id="dDesc"></p>
-      <button id="dGo" class="play-btn" type="button">Play ▶</button>
-      <p class="hint">‹ › keys, swipe or click a side card · <kbd>Enter</kbd> to play</p>
-    </section>
+      <div id="groups" class="groups" role="group" aria-label="Card groups"></div>
+      <div id="recent" class="recent" hidden></div>
+    </div>
+
+    <p id="noMatch" class="no-match" hidden>No card matches your search.</p>
+
+    <!-- view 1: the game-style carousel -->
+    <div id="carouselView">
+      <div class="carousel">
+        <button id="prev" class="nav-arrow" type="button" aria-label="Previous card">‹</button>
+        <div id="stage" class="stage" aria-roledescription="carousel" aria-label="Cards"></div>
+        <button id="next" class="nav-arrow" type="button" aria-label="Next card">›</button>
+      </div>
+      <div id="dots" class="dots" aria-label="Choose a card"></div>
+
+      <section id="detail" class="detail" aria-live="polite">
+        <div class="detail-top">
+          <div>
+            <div class="detail-name" id="dName"></div>
+            <div class="detail-tag" id="dTag"></div>
+          </div>
+          <div class="detail-side">
+            <button id="dFav" class="fav-btn" type="button" aria-pressed="false">☆</button>
+            <div class="detail-pos" id="dPos"></div>
+          </div>
+        </div>
+        <div class="detail-stats" id="dStats"></div>
+        <p class="detail-desc" id="dDesc"></p>
+        <button id="dGo" class="play-btn" type="button">Play ▶</button>
+        <p class="hint">‹ › keys, swipe or click a side card · <kbd>Enter</kbd> to play · <kbd>/</kbd> to search</p>
+      </section>
+    </div>
+
+    <!-- view 2: every card as a small tile, grouped -->
+    <div id="gridView" class="grid-view" hidden></div>
   </main>
 
   <!-- Visitor counter (bottom of the main page) -->

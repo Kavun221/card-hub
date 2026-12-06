@@ -1,0 +1,21 @@
+/* weekly.css – Weekly report. Shared parts: assets/cards-ui.css */
+body { --accent: #5b7cfa; }
+.wk-head h2 { margin: 0; text-align: center; font-size: 17px; }
+.wk-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; margin: 12px 0; }
+.wt b { font-size: 21px; }
+.delta { margin-top: 4px; font-size: 11.5px !important; font-weight: 700; }
+.delta.up { color: var(--hub-good) !important; } .delta.down { color: var(--hub-bad) !important; }
+.hl { margin: 0; padding-left: 20px; line-height: 1.7; }
+.chart { position: relative; }
+.chart svg { width: 100%; height: auto; display: block; }
+.chart .grid { stroke: var(--hub-line); stroke-width: 1; }
+.chart .base { stroke: var(--hub-muted); stroke-width: 1; }
+.chart .axis { fill: var(--hub-muted); font: 11px var(--hub-font); }
+.chart .b { fill: var(--accent); opacity: .75; }
+.chart .hi .b { opacity: 1; }
+.chart .hit { fill: transparent; cursor: pointer; }
+.chart .bg:hover .b { opacity: 1; }
+.tip { position: absolute; transform: translateX(-50%); background: var(--hub-raise); color: var(--hub-ink); border: 1px solid var(--hub-line); border-radius: 8px;
+  padding: 3px 8px; font-size: 12.5px; pointer-events: none; white-space: nowrap; box-shadow: 0 4px 12px var(--hub-shadow); }
+.crow { display: grid; grid-template-columns: minmax(80px, 30%) 1fr auto; gap: 10px; align-items: center; margin: 7px 0; }
+.cn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

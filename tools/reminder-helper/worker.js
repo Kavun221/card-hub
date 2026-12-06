@@ -1,0 +1,222 @@
+/*
+ * ============================================================================
+ *  Card Hub – Reminder helper (a Cloudflare Worker, free plan)
+ * ============================================================================
+ *  Why: a web page can only show notifications while it is open. To get a reminder
+ *  on your iPhone when Card Hub is CLOSED, a server must send a "Web Push" message at
+ *  the right time. This small worker is that server.
+ *
+ *  How it works
+ *    1. The Reminders card asks the browser/iPhone for a push subscription (an address
+ *       at Apple/Google/Mozilla that can wake up Card Hub) and sends it, with your
+ *       reminder list, to   POST /save   (header X-Helper-Key: <your key>).
+ *    2. Cloudflare runs this worker every 5 minutes (a "Cron Trigger"). It checks every
+ *       reminder in the device's own time zone and sends a push when one is due.
+ *    3. Your phone shows the notification – even if Card Hub is closed.
+ *
+ *  Routes (all need the right X-Helper-Key, and come only from ALLOWED_ORIGINS)
+ *    GET  /key              → { publicKey }   the public VAPID key (for the subscription)
+ *    POST /save             { id, sub, tz, name, reminders, flashDueAt }  add / update this device
+ *    POST /delete           { id }            remove this device
+ *    POST /test             { id }            send a test notification now
+ *
+ *  A reminder: { id, title, body, kind: 'daily'|'weekly'|'once'|'flash', time: 'HH:MM',
+ *                days: [0-6] (weekly; 0 = Sunday), date: 'YYYY-MM-DD' (once), url }
+ *    'flash' = daily, but only sent when flashcards are due (flashDueAt, sent by the card)
+ *
+ *  Settings in Cloudflare (Workers › your worker › Settings › Variables) – SECRETS, never in git:
+ *    HELPER_KEY          a long random key (the card shows you one) – also typed into the card
+ *    VAPID_PUBLIC_KEY    from the card's "Make keys" button
+ *    VAPID_PRIVATE_KEY   from the card's "Make keys" button (keep it secret)
+ *    VAPID_SUBJECT       optional, "mailto:you@example.com" (push services may contact you)
+ *    ALLOWED_ORIGINS     optional, comma list (default: your GitHub Pages site and PC server)
+ *  Binding: a KV namespace named REMINDERS.   Trigger: a Cron Trigger every 5 minutes (exact line: private docs)
+ *  Setup steps: private docs, card-hub-data/docs/reminder-helper.md
+ *
+ *  Safety
+ *    - Without the key nothing works (403). The key is compared in constant time.
+ *    - Stored per device: the push subscription, time zone and reminder texts. Nothing else.
+ *    - Max 10 devices, 60 reminders each, short texts. Push messages are ENCRYPTED for the
+ *      device (RFC 8291) – Apple/Google can't read them.
+ *    - A subscription the push service says is gone (404/410) is deleted automatically.
+ * ============================================================================
+ */
+const DEFAULT_ORIGINS = 'https://kavun221.github.io,http://127.0.0.1:8080,http://localhost:8080';
+const MAX_DEVICES = 10, MAX_REMINDERS = 60, WINDOW_MIN = 60;
+
+export default {
+  async fetch(request, env) {
+    const origin = request.headers.get('Origin') || '';
+    const allowed = String(env.ALLOWED_ORIGINS || DEFAULT_ORIGINS).split(',').map(s => s.trim()).filter(Boolean);
+    const ok = allowed.includes(origin);
+    const cors = ok ? { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'X-Helper-Key, Content-Type', 'Access-Control-Max-Age': '86400', Vary: 'Origin' } : { Vary: 'Origin' };
+    const json = (status, obj) => new Response(JSON.stringify(obj), { status, headers: Object.assign({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, cors) });
+    if (request.method === 'OPTIONS') return new Response(null, { status: ok ? 204 : 403, headers: cors });
+    if (!ok) return json(403, { error: 'This site may not use the helper (ALLOWED_ORIGINS)' });
+    if (!env.HELPER_KEY || String(env.HELPER_KEY).length < 24) return json(500, { error: 'Helper not set up: add the secret HELPER_KEY' });
+    if (!sameText(request.headers.get('X-Helper-Key') || '', String(env.HELPER_KEY))) return json(403, { error: 'Wrong key' });
+    if (!env.REMINDERS) return json(500, { error: 'Helper not set up: bind a KV namespace called REMINDERS' });
+    if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) return json(500, { error: 'Helper not set up: add VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY' });
+
+    const path = new URL(request.url).pathname.replace(/\/+$/, '');
+    if (request.method === 'GET' && path.endsWith('/key')) return json(200, { publicKey: env.VAPID_PUBLIC_KEY });
+    if (request.method !== 'POST') return json(405, { error: 'POST only' });
+    let body;
+    try { body = await request.json(); } catch { return json(400, { error: 'Bad JSON' }); }
+    const id = String(body.id || '');
+    if (!/^[a-z0-9]{8,40}$/.test(id)) return json(400, { error: 'Bad device id' });
+    const devices = await load(env);
+
+    if (path.endsWith('/save')) {
+      const sub = body.sub || {};
+      if (!/^https:\/\//.test(String(sub.endpoint || '')) || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) return json(400, { error: 'Bad subscription' });
+      if (!devices[id] && Object.keys(devices).length >= MAX_DEVICES) return json(400, { error: 'Too many devices' });
+      const old = devices[id] || {};
+      const lastKeys = {}; (old.reminders || []).forEach(r => { if (r.lastKey) lastKeys[r.id] = r.lastKey; });
+      devices[id] = {
+        sub: { endpoint: String(sub.endpoint).slice(0, 1000), keys: { p256dh: String(sub.keys.p256dh).slice(0, 200), auth: String(sub.keys.auth).slice(0, 100) } },
+        tz: validTz(body.tz) ? body.tz : 'UTC',
+        name: String(body.name || '').slice(0, 40),
+        flashDueAt: Number(body.flashDueAt) || 0,
+        reminders: (Array.isArray(body.reminders) ? body.reminders : []).slice(0, MAX_REMINDERS).map(r => cleanReminder(r, lastKeys)).filter(Boolean),
+        saved: Date.now()
+      };
+      await env.REMINDERS.put('devices', JSON.stringify(devices));
+      return json(200, { ok: true, reminders: devices[id].reminders.length });
+    }
+    if (path.endsWith('/delete')) {
+      delete devices[id];
+      await env.REMINDERS.put('devices', JSON.stringify(devices));
+      return json(200, { ok: true });
+    }
+    if (path.endsWith('/test')) {
+      const d = devices[id];
+      if (!d) return json(404, { error: 'This device is not saved yet' });
+      const res = await sendPush(env, d.sub, { title: '🔔 Card Hub', body: 'Reminders work! You will get them even when Card Hub is closed.', url: './cards/reminders/', tag: 'test' });
+      return json(res.ok ? 200 : 502, { ok: res.ok, status: res.status });
+    }
+    return json(404, { error: 'Unknown route' });
+  },
+
+  /** Cron Trigger: every 5 minutes – send what is due */
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runDue(env, Date.now()));
+  }
+};
+
+async function load(env) { try { return JSON.parse(await env.REMINDERS.get('devices') || '{}') || {}; } catch { return {}; } }
+const validTz = tz => { try { new Intl.DateTimeFormat('en', { timeZone: String(tz) }); return /^[A-Za-z_\/+-]{1,40}$/.test(tz); } catch { return false; } };
+
+function cleanReminder(r, lastKeys) {
+  if (!r || !/^[a-z0-9-]{1,40}$/i.test(String(r.id || ''))) return null;
+  const kind = ['daily', 'weekly', 'once', 'flash'].includes(r.kind) ? r.kind : 'daily';
+  const time = /^\d{2}:\d{2}$/.test(r.time || '') ? r.time : '18:00';
+  return {
+    id: String(r.id), kind, time,
+    title: String(r.title || 'Card Hub').slice(0, 80), body: String(r.body || '').slice(0, 200),
+    days: Array.isArray(r.days) ? r.days.map(Number).filter(n => n >= 0 && n <= 6).slice(0, 7) : [],
+    date: /^\d{4}-\d{2}-\d{2}$/.test(r.date || '') ? r.date : '',
+    url: /^\.\/[a-z0-9\/_-]*$/i.test(r.url || '') ? r.url : './',
+    lastKey: lastKeys[r.id] || ''
+  };
+}
+
+/** the local date, weekday and minutes of the day in a time zone */
+function localNow(now, tz) {
+  const p = {};
+  new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short', hourCycle: 'h23' })
+    .formatToParts(new Date(now)).forEach(x => { p[x.type] = x.value; });
+  return { day: `${p.year}-${p.month}-${p.day}`, wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday), min: Number(p.hour) * 60 + Number(p.minute) };
+}
+
+/** is reminder r due now? (its time passed less than an hour ago today, and not sent today yet) */
+function isDue(r, L, flashDueAt, now) {
+  const [h, m] = r.time.split(':').map(Number), at = h * 60 + m;
+  if (L.min < at || L.min - at >= WINDOW_MIN || r.lastKey === L.day) return false;
+  if (r.kind === 'weekly') return r.days.includes(L.wd);
+  if (r.kind === 'once') return r.date === L.day;
+  if (r.kind === 'flash') return flashDueAt > 0 && flashDueAt <= now;
+  return true;
+}
+
+async function runDue(env, now) {
+  const devices = await load(env);
+  let changed = false;
+  for (const [id, d] of Object.entries(devices)) {
+    const L = localNow(now, d.tz || 'UTC');
+    for (const r of d.reminders || []) {
+      if (!isDue(r, L, d.flashDueAt, now)) continue;
+      const res = await sendPush(env, d.sub, { title: r.title, body: r.body, url: r.url, tag: 'rm-' + r.id });
+      r.lastKey = L.day; changed = true;
+      if (res.status === 404 || res.status === 410) { delete devices[id]; break; }   // the subscription is gone
+    }
+    // one-time reminders that have passed are removed
+    if (devices[id]) { const before = d.reminders.length; d.reminders = d.reminders.filter(r => !(r.kind === 'once' && r.date < L.day)); if (d.reminders.length !== before) changed = true; }
+  }
+  if (changed) await env.REMINDERS.put('devices', JSON.stringify(devices));
+}
+
+/* ============================== Web Push ============================== */
+/*  1. VAPID (RFC 8292): a signed token (JWT, ES256) proves the push comes from the owner
+ *     of the public key the subscription was made with.
+ *  2. Encryption (RFC 8291, "aes128gcm"): the message is encrypted with a key that only the
+ *     subscribed device can work out (ECDH with its p256dh key + its auth secret).
+ */
+const te = new TextEncoder();
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => { const b = atob(String(s).replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((String(s).length + 3) % 4)); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+const concat = (...arrs) => { const n = arrs.reduce((a, x) => a + x.length, 0), out = new Uint8Array(n); let o = 0; arrs.forEach(x => { out.set(x, o); o += x.length; }); return out; };
+const hmac = async (key, data) => new Uint8Array(await crypto.subtle.sign('HMAC', await crypto.subtle.importKey('raw', key, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']), data));
+
+async function vapidJwt(env, audience) {
+  const pub = unb64u(env.VAPID_PUBLIC_KEY);                          // 65 bytes: 0x04 | x | y
+  const jwk = { kty: 'EC', crv: 'P-256', x: b64u(pub.slice(1, 33)), y: b64u(pub.slice(33, 65)), d: String(env.VAPID_PRIVATE_KEY), ext: true };
+  const key = await crypto.subtle.importKey('jwk', jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const head = b64u(te.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' })));
+  const claims = b64u(te.encode(JSON.stringify({ aud: audience, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: env.VAPID_SUBJECT || 'mailto:card-hub@example.invalid' })));
+  const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, te.encode(head + '.' + claims));   // raw r|s, as JWS wants
+  return head + '.' + claims + '.' + b64u(sig);
+}
+
+async function encrypt(sub, payload) {
+  const uaPublic = unb64u(sub.keys.p256dh), authSecret = unb64u(sub.keys.auth);
+  const local = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const asPublic = new Uint8Array(await crypto.subtle.exportKey('raw', local.publicKey));
+  const uaKey = await crypto.subtle.importKey('raw', uaPublic, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: uaKey }, local.privateKey, 256));
+  const prkKey = await hmac(authSecret, shared);
+  const ikm = await hmac(prkKey, concat(te.encode('WebPush: info\0'), uaPublic, asPublic, new Uint8Array([1])));
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const prk = await hmac(salt, ikm);
+  const cek = (await hmac(prk, concat(te.encode('Content-Encoding: aes128gcm\0'), new Uint8Array([1])))).slice(0, 16);
+  const nonce = (await hmac(prk, concat(te.encode('Content-Encoding: nonce\0'), new Uint8Array([1])))).slice(0, 12);
+  const key = await crypto.subtle.importKey('raw', cek, 'AES-GCM', false, ['encrypt']);
+  const plain = concat(te.encode(payload), new Uint8Array([2]));    // 0x02 = last (and only) record
+  const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce }, key, plain));
+  const rs = new Uint8Array([0, 0, 16, 0]);                          // record size 4096
+  return concat(salt, rs, new Uint8Array([asPublic.length]), asPublic, cipher);
+}
+
+async function sendPush(env, sub, message) {
+  try {
+    const endpoint = new URL(sub.endpoint);
+    const jwt = await vapidJwt(env, endpoint.origin);
+    const body = await encrypt(sub, JSON.stringify(message));
+    const res = await fetch(sub.endpoint, {
+      method: 'POST',
+      headers: { Authorization: `vapid t=${jwt}, k=${env.VAPID_PUBLIC_KEY}`, 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '86400', Urgency: 'normal' },
+      body
+    });
+    return { ok: res.ok, status: res.status };
+  } catch (e) { return { ok: false, status: 0, error: String(e) }; }
+}
+
+function sameText(a, b) {
+  const x = te.encode(a), y = te.encode(b);
+  let diff = x.length ^ y.length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) diff |= (x[i] || 0) ^ (y[i] || 0);
+  return diff === 0;
+}
+
+// for the tests (not used by Cloudflare)
+export const _test = { encrypt, vapidJwt, isDue, localNow, cleanReminder, runDue, sendPush };

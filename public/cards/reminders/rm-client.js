@@ -1,0 +1,117 @@
+/*
+ * ============================================================================
+ *  rm-client.js – Reminders: talks to your reminder helper (also loaded by Flashcards)
+ * ============================================================================
+ *  The reminders themselves are synced records (reminders/list.json), so PC and iPhone
+ *  share the same list:
+ *    { id, title, body, kind: 'daily'|'weekly'|'once', time 'HH:MM', days [0-6], date, url, on }
+ *    { id: 'auto', flash: { on, time }, exam: { on, time } }   the automatic reminders
+ *
+ *  Each DEVICE decides itself whether it gets them ("Turn on on this device"):
+ *    RM.enable()   asks for notification permission, makes a push subscription with the
+ *                  helper's public key and sends subscription + list to the helper (/save)
+ *    RM.disable()  removes the subscription and tells the helper (/delete)
+ *    RM.push()     sends the current list again (after every change, debounced: RM.soon())
+ *    RM.test()     the helper sends a test notification
+ *    RM.list()     what is sent: your reminders that are on + the automatic ones
+ *                    🗂️ flashcards: kind 'flash' – the helper only sends it when cards are due
+ *                       (RM.flashDueAt() = when the next flashcard is due, sent along)
+ *                    🎓 exams: one-time reminders 7, 3 and 1 day before each exam
+ *    RM.makeKeys() makes the VAPID key pair + a helper key for the Cloudflare setup
+ *
+ *  Saved on this device only (never synced, never in a backup):
+ *    hub:rmHelper  { url, key }  the helper address and its key
+ *    hub:rmDevice  { id, on }    this device's random id and whether reminders are on here
+ * ============================================================================
+ */
+window.RM = window.RM || {};
+(function (RM) {
+  'use strict';
+  RM.store = HUB.records('reminders', 'reminders/list.json');
+  RM.helper = () => Object.assign({ url: '', key: '' }, HUB.store.get('rmHelper', {}) || {});
+  RM.setHelper = h => HUB.store.set('rmHelper', { url: String(h.url || '').trim().replace(/\/+$/, ''), key: String(h.key || '').trim() });
+  RM.device = () => { let d = HUB.store.get('rmDevice', null); if (!d || !d.id) { d = { id: HUB.newId() + HUB.newId(), on: false }; HUB.store.set('rmDevice', d); } return d; };
+  RM.ready = () => { const h = RM.helper(); return /^https:\/\/[^\s/]+/.test(h.url) && h.key.length >= 24; };
+  RM.supported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  RM.auto = () => Object.assign({ id: 'auto', flash: { on: true, time: '19:00' }, exam: { on: true, time: '18:00' } }, RM.store.get('auto') || {});
+
+  const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const unb64u = s => { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+
+  async function call(path, body) {
+    const h = RM.helper();
+    if (!RM.ready()) throw new Error('Set up the reminder helper first');
+    const res = await fetch(h.url + path, { method: body ? 'POST' : 'GET', headers: Object.assign({ 'X-Helper-Key': h.key }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined, credentials: 'omit', referrerPolicy: 'no-referrer' });
+    let data = {}; try { data = await res.json(); } catch { /* not JSON */ }
+    if (!res.ok) throw new Error(data.error || `helper answered ${res.status}`);
+    return data;
+  }
+
+  RM.flashDueAt = () => {
+    const cards = (HUB.store.get('rec:flashcards', []) || []).filter(c => !c.deleted);
+    return cards.length ? Math.min(...cards.map(c => c.due || 0)) : 0;
+  };
+
+  RM.list = () => {
+    const out = RM.store.all().filter(r => r.id !== 'auto' && r.on !== false).map(r => ({ id: r.id, title: r.title, body: r.body, kind: r.kind, time: r.time, days: r.days || [], date: r.date || '', url: r.url || './' }));
+    const a = RM.auto();
+    if (a.flash.on) out.push({ id: 'auto-flash', kind: 'flash', time: a.flash.time, title: '🗂️ Flashcards are waiting', body: 'A few minutes of review keeps them in your memory.', url: './cards/flashcards/' });
+    if (a.exam.on) {
+      const today = HUB.data ? HUB.data.dayKey() : new Date().toISOString().slice(0, 10);
+      (HUB.store.get('rec:exams', []) || []).filter(e => !e.deleted && e.date && !e.result).forEach(e => [7, 3, 1].forEach(n => {
+        const d = new Date(e.date + 'T12:00'); d.setDate(d.getDate() - n);
+        const key = HUB.data ? HUB.data.dayKey(d.getTime()) : d.toISOString().slice(0, 10);
+        if (key >= today) out.push({ id: `auto-ex-${e.id}-${n}`.slice(0, 40), kind: 'once', date: key, time: a.exam.time, title: `🎓 ${e.name}: ${n === 1 ? 'tomorrow!' : n + ' days left'}`, body: n === 1 ? 'Get some sleep – you are prepared.' : 'Check your plan and readiness in Exam Planner.', url: './cards/exams/' });
+      }));
+    }
+    return out;
+  };
+
+  async function subscription(create) {
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub && create) {
+      const { publicKey } = await call('/key');
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb64u(publicKey) });
+    }
+    return sub;
+  }
+
+  RM.push = async () => {
+    const dev = RM.device();
+    if (!dev.on || !RM.ready() || !RM.supported()) return false;
+    const sub = await subscription(false);
+    if (!sub) return false;
+    const r = await call('/save', { id: dev.id, sub: sub.toJSON(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone, name: /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : 'Computer', reminders: RM.list(), flashDueAt: RM.flashDueAt() });
+    HUB.store.set('rmLastPush', Date.now());
+    return r;
+  };
+  let t = null;
+  RM.soon = () => { clearTimeout(t); t = setTimeout(() => RM.push().catch(e => console.warn('reminders:', e.message)), 3000); };
+
+  RM.enable = async () => {
+    if (!RM.supported()) throw new Error(/iPhone|iPad/.test(navigator.userAgent) ? 'On iPhone: add Card Hub to the Home Screen first (iOS 16.4+), then open it from there' : 'This browser does not support push notifications');
+    const p = await Notification.requestPermission();
+    if (p !== 'granted') throw new Error('Notifications are blocked – allow them in the settings');
+    await subscription(true);
+    const d = RM.device(); d.on = true; HUB.store.set('rmDevice', d);
+    return RM.push();
+  };
+  RM.disable = async () => {
+    const d = RM.device(); d.on = false; HUB.store.set('rmDevice', d);
+    try { const sub = await subscription(false); if (sub) await sub.unsubscribe(); } catch { /* already gone */ }
+    if (RM.ready()) await call('/delete', { id: d.id }).catch(() => null);
+  };
+  RM.test = async () => { await RM.push(); return call('/test', { id: RM.device().id }); };
+
+  /** new keys for the Cloudflare setup: VAPID pair (public: raw P-256 point, private: "d") + a helper key */
+  RM.makeKeys = async () => {
+    const k = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    const pub = b64u(await crypto.subtle.exportKey('raw', k.publicKey));
+    const jwk = await crypto.subtle.exportKey('jwk', k.privateKey);
+    return { publicKey: pub, privateKey: jwk.d, helperKey: b64u(crypto.getRandomValues(new Uint8Array(32))) };
+  };
+
+  // keep the helper up to date when reminders change on another device or here
+  RM.store.onChange(() => RM.soon());
+})(window.RM);
