@@ -1,0 +1,22 @@
+/* datenight.css – the card back you flip, the challenge card, both partners' status */
+.dn-week { margin: 12px 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.dn-back { width: min(300px, 86vw); aspect-ratio: 3 / 4; border-radius: 22px; border: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  color: #fff; font: inherit; font-size: 17px; background: repeating-linear-gradient(45deg, rgba(255, 255, 255, .08) 0 10px, transparent 10px 20px), linear-gradient(135deg, #c2255c, #e64980, #ff8787); box-shadow: 0 16px 40px rgba(230, 73, 128, .35); transition: transform .5s; }
+.dn-back span { font-size: 64px; animation: cpBeat 1.6s ease-in-out infinite; }
+.dn-back:hover { transform: translateY(-4px) rotate(-1deg); }
+.dn-back.flip { transform: rotateY(90deg); }
+.dn-card { position: relative; padding: 18px; border-radius: 20px; background: var(--hub-panel); border: 2px solid color-mix(in srgb, var(--cp-rose) 45%, var(--hub-line)); text-align: center; }
+.dn-card.big { width: min(420px, 92vw); animation: dnIn .5s cubic-bezier(.2, 1.4, .4, 1) both; box-shadow: 0 16px 40px var(--hub-shadow); }
+@keyframes dnIn { from { opacity: 0; transform: rotateY(-90deg); } to { opacity: 1; transform: none; } }
+.dn-icon { font-size: 56px; }
+.dn-card h3 { margin: 6px 0; font-size: 20px; }
+.dn-card p { margin: 0; color: var(--hub-muted); }
+.dn-kind { position: absolute; top: 10px; right: 12px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--cp-rose); }
+.dn-status { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(560px, 100%); }
+.dn-who { padding: 12px; border-radius: 14px; background: var(--hub-panel); border: 1px solid var(--hub-line); display: flex; flex-direction: column; gap: 4px; }
+.dn-who.done { border-color: #0ca678; }
+.dn-who.done span { color: #0ca678; font-weight: 700; }
+.dn-past { padding: 8px 0; border-top: 1px solid var(--hub-line); }
+.dn-past summary { cursor: pointer; }
+.dn-deck { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; max-height: 60vh; overflow: auto; margin-bottom: 10px; }
+.dn-deck .dn-card { padding: 12px; } .dn-deck .dn-icon { font-size: 30px; } .dn-deck h3 { font-size: 15px; }
