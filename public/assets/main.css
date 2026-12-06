@@ -363,7 +363,7 @@ body.fade-out { animation: fade .42s ease-in both; }
 .sl-stage { display: grid; grid-template-columns: minmax(300px, 400px) 1fr; gap: 18px; align-items: start; }
 
 /* the preview (left) */
-.sl-preview { position: sticky; top: 12px; display: grid; gap: 10px; padding: 12px; border-radius: 22px; color: var(--day-ink);
+.sl-preview { position: relative; display: grid; gap: 10px; padding: 12px; border-radius: 22px; color: var(--day-ink);
   background: var(--day-glass); border: 2px solid color-mix(in srgb, var(--accent) 45%, var(--day-line)); box-shadow: 0 14px 34px var(--day-shadow); }
 .sp-art { position: relative; height: 220px; border-radius: 16px; overflow: hidden; display: grid; place-items: center;
   background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--accent) 55%, transparent), transparent 62%), linear-gradient(150deg, var(--c1, var(--accent)), var(--c2, var(--accent)));
@@ -427,7 +427,7 @@ body.fade-out { animation: fade .42s ease-in both; }
 /* phone: compact preview on top, roster grid below */
 @media (max-width: 860px) {
   .sl-stage { grid-template-columns: 1fr; gap: 12px; }
-  .sl-preview { position: sticky; top: 6px; z-index: 6; padding: 8px; gap: 8px; border-radius: 18px; }
+  .sl-preview { position: relative; padding: 8px; gap: 8px; border-radius: 18px; }
   .sp-art { height: 116px; } .sp-bigicon { font-size: 62px; } .sp-name { font-size: 22px; } .sp-plate { padding: 4px 12px 6px; }
   .sp-tagline { font-size: 13px; } .sp-stats { display: none; }
   .sp-more { display: none; } .sp-more.open { display: block; max-height: 34vh; overflow-y: auto; }
