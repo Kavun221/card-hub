@@ -13,6 +13,9 @@
  *            and score() ranks the deck with them, plus the rating and popularity. Every like also
  *            pulls TMDB's recommendations for that title into the deck (hub:mvRecs).
  *  The batch of titles refreshes by itself every month (mv-api.js MV.batch).
+ *  🍿 Movie night (movieNight()): 3 titles from your ♥ list (random or chosen) → share them as text
+ *            for a vote, or vote right here by passing the phone around (one tap per person), or
+ *            🎲 let fate decide with a little spin. The winner opens its details.
  * ============================================================================
  */
 (function () {
@@ -72,6 +75,7 @@
       it.append(t, mv); txt.append(it);
     });
     lp.append(txt);
+    if (store.all().filter(r => r.verdict === 'like').length >= 2) lp.append(btn('🍿 Movie night', 'sm primary', movieNight));
     if (list.length) lp.append(btn('⧉ Copy list as text', 'sm', async () => { const s = `${V[tab][0]} ${V[tab][1]}:\n` + list.map(r => `- ${r.title} (${r.year || '?'}, ${r.kind === 'tv' ? 'series' : 'movie'})`).join('\n'); try { await navigator.clipboard.writeText(s); HUB.toast('Copied'); } catch { HUB.toast('Copy not allowed here'); } }));
     root.append(lp);
     // taste
@@ -141,6 +145,36 @@
     }
     function undo() { const h = history.pop(); if (!h) return; store.remove(h.id); deck.unshift(h.t); show(); }
     window.MVDECK = { verdict, deck: () => deck };
+  }
+
+  /* -------------------------------- 🍿 movie night -------------------------------- */
+  function movieNight() {
+    const liked = store.all().filter(r => r.verdict === 'like');
+    let pick = liked.slice().sort(() => Math.random() - 0.5).slice(0, 3), votes = {};
+    const d = $('#dlg'); d.classList.add('mvd');
+    const paint = () => {
+      d.textContent = ''; d.append(el('h2', '', '🍿 Movie night'));
+      d.append(el('p', 'small muted', 'Three from your ♥ list. Vote by passing the phone around, share them, or let fate decide.'));
+      const g = el('div', 'mn-grid');
+      pick.forEach((t, i) => {
+        const c = el('div', 'mn-card'); const im = el('img'); im.src = MV.img(t.poster, 'w342'); im.alt = '';
+        c.append(im, el('b', '', `${t.title} (${t.year || '?'})`), el('div', 'mn-votes', '❤️'.repeat(votes[t.id] || 0) || '–'));
+        const r = el('div', 'row'); r.append(btn('👍 Vote', 'sm primary', () => { votes[t.id] = (votes[t.id] || 0) + 1; if (window.SND) SND.play('tap'); paint(); }), btn('↻', 'sm', () => { const others = liked.filter(x => !pick.includes(x)); if (others.length) { pick[i] = others[Math.floor(Math.random() * others.length)]; paint(); } }, 'Swap for another'));
+        c.append(r); g.append(c);
+      });
+      d.append(g);
+      const total = Object.values(votes).reduce((a, b) => a + b, 0);
+      const r = el('div', 'row');
+      if (total) r.append(btn(`🏆 Show the winner (${total} vote${total === 1 ? '' : 's'})`, 'primary', () => winner(pick.slice().sort((a, b) => (votes[b.id] || 0) - (votes[a.id] || 0))[0])));
+      r.append(btn('🎲 Spin', '', spin), btn('⧉ Share for a vote', 'sm', async () => { const txt = '🍿 Movie night – vote!\n' + pick.map((t, i) => `${i + 1}. ${t.title} (${t.year || '?'})`).join('\n'); try { if (navigator.share) await navigator.share({ text: txt }); else { await navigator.clipboard.writeText(txt); HUB.toast('Copied – paste it in your group chat'); } } catch { /* share cancelled */ } }), btn('Close', '', () => d.close()));
+      d.append(r);
+    };
+    function spin() {
+      const cards = [...d.querySelectorAll('.mn-card')]; let n = 0, k = 12 + Math.floor(Math.random() * pick.length);
+      const iv = setInterval(() => { cards.forEach((c, i) => c.classList.toggle('hl', i === n % cards.length)); if (window.SND) SND.play('tap'); n++; if (n > k) { clearInterval(iv); setTimeout(() => winner(pick[(n - 1) % cards.length]), 500); } }, 120);
+    }
+    function winner(t) { d.close(); if (window.SND) SND.play('win'); HUB.toast(`🏆 Tonight: ${t.title}`); details(t); }
+    paint(); d.showModal();
   }
 
   /* --------------------------------- details --------------------------------- */

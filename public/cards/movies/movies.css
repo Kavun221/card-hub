@@ -29,3 +29,7 @@ body { --accent: #e64980; }
 .sc { font-size: 13px; padding: 3px 8px; border-radius: 8px; background: var(--hub-field); border: 1px solid var(--hub-line); }
 .sc.rt { border-color: #fa320a; }
 .tagline { font-style: italic; color: var(--hub-muted); }
+.mn-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 10px 0; }
+.mn-card { display: grid; gap: 6px; justify-items: center; text-align: center; padding: 8px; border-radius: 14px; border: 2px solid var(--hub-line); transition: border-color .1s, transform .1s; } .mn-card.hl { border-color: var(--hub-gold); transform: scale(1.04); }
+.mn-card img { width: 100%; border-radius: 10px; aspect-ratio: 2 / 3; object-fit: cover; background: var(--hub-field); } .mn-card b { font-size: 13px; } .mn-votes { min-height: 20px; }
+@media (max-width: 480px) { .mn-grid { gap: 6px; } .mn-card { padding: 4px; } }

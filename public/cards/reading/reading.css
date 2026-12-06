@@ -17,3 +17,6 @@ body { --accent: #c9792b; }
 .brow { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid var(--hub-line); }
 .bar.mini { width: 80px; flex: none; }
 .mt { margin-top: 16px !important; }
+.shelf { display: flex; align-items: flex-end; gap: 3px; min-height: 140px; padding: 0 8px; border-bottom: 10px solid #8d5a3b; border-radius: 4px; overflow-x: auto; }
+.spine { width: 30px; flex: none; color: #fff; font: 700 10px var(--hub-font); writing-mode: vertical-rl; transform: rotate(180deg); padding: 6px 2px; border-radius: 3px 3px 0 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; box-shadow: inset -3px 0 0 rgba(0, 0, 0, .15); }
+.chrow { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--hub-line); font-size: 14px; } .chrow.ok > .grow > span:first-child { text-decoration: line-through; color: var(--hub-muted); }

@@ -10,6 +10,10 @@
  *    ⏱ this week            pages and reading time of the last 7 days
  *    12-week calendar        each square = one day, darker = more pages
  *    finished this year      the list, newest first
+ *    📚 shelf               this year's finished books as coloured spines on a shelf
+ *    🏅 reading challenge   12 fun prompts for the year (a book in Norwegian, a manga, 400+ pages,
+ *                            a book about the cloud …) – tick them off, synced as the record
+ *                            { id: 'challenge-<year>', done: { promptIndex: 'book title' } } in reading/log.json
  *  ⚙ Goals: books per year, pages per day (synced, the same on all devices).
  *
  *  Note: the book list comes from the Library on THIS device (open the Library once on a
@@ -83,6 +87,26 @@
     cp.append(cal, el('p', 'muted small', 'Darker = more pages. Full colour = daily goal reached.'));
     root.append(cp);
 
+    // ---- 📚 shelf: finished books as spines ----
+    if (done.length) {
+      const sp = el('div', 'panel'); sp.append(el('h2', '', `📚 Your ${year} shelf`));
+      const shelf = el('div', 'shelf'); const hue = t => [...String(t)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
+      done.slice().reverse().forEach(b => { const sb = el('div', 'spine', b.title); sb.style.background = `hsl(${hue(b.title)} 45% 42%)`; sb.style.height = 90 + (hue(b.title) % 40) + 'px'; sb.title = b.title; shelf.append(sb); });
+      sp.append(shelf); root.append(sp);
+    }
+    // ---- 🏅 reading challenge ----
+    const PROMPTS = ['📖 A book in Norwegian', '🇱🇰 A book by a Tamil or Sri Lankan author', '🗯️ A manga or comic', '📏 A book with 400+ pages', '☁️ A book about tech or the cloud', '🧭 A book about leadership or projects', '🌍 A book set in a country you have never been to', '🎧 A book you listen to', '🏛️ A classic', '😂 A funny book', '🧠 A non-fiction book that teaches you a skill', '🎁 A book someone recommended'];
+    const cid = 'challenge-' + year, ch = RG.store.get(cid) || { id: cid, kind: 'challenge', done: {} };
+    const chp = el('div', 'panel'); const doneN = Object.keys(ch.done || {}).length;
+    chp.append(el('h2', '', `🏅 Reading challenge ${year}: ${doneN} / ${PROMPTS.length}`));
+    const cb = el('div', 'bar'); const cf = el('div'); cf.style.width = doneN / PROMPTS.length * 100 + '%'; cb.append(cf); chp.append(cb);
+    PROMPTS.forEach((pr, i) => {
+      const r = el('div', 'chrow' + (ch.done[i] ? ' ok' : ''));
+      const t = el('div', 'grow'); t.append(el('span', '', pr)); if (ch.done[i]) t.append(el('span', 'small muted', ' – ' + ch.done[i]));
+      r.append(t, btn(ch.done[i] ? '↺' : '✓', 'sm', () => { const d2 = Object.assign({}, ch.done); if (d2[i]) delete d2[i]; else { const opts = done.map(b => b.title); const v = prompt('Which book? ' + (opts.length ? '(e.g. ' + opts.slice(0, 3).join(', ') + ')' : ''), opts[0] || ''); if (!v) return; d2[i] = v.slice(0, 80); } RG.store.put(Object.assign({}, ch, { done: d2 })); draw(); }));
+      chp.append(r);
+    });
+    root.append(chp);
     // ---- finished + reading now ----
     const fp = el('div', 'panel'); fp.append(el('h2', '', `Finished in ${year}`));
     if (!done.length) fp.append(el('p', 'muted', 'No finished books this year yet. Books count when the Library marks them finished (read to the end, or “Mark as finished”).'));

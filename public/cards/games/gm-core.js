@@ -3,7 +3,7 @@
  *  gm-core.js – Mind Games card: shared tools for every game
  * ============================================================================
  *  Each game is its own file (gm-sudoku.js, gm-crossword.js …) and registers itself:
- *    GM.register({ id, name, icon, about, levels: [{ id, name }], score: 'time' | 'points',
+ *    GM.register({ id, name, icon, about, levels: [{ id, name }], score: 'time' | 'points' | 'tries',
  *                  start(box, { level, rng, daily, saved }, api) })
  *  start() draws the game into "box". "api" gives the game:
  *    api.timer       a running clock (api.timer.seconds(), .pause(), .resume())

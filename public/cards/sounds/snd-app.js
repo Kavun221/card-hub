@@ -3,6 +3,9 @@
  *   Ambient: tap a sound to play it (one at a time), volume slider, optional sleep timer.
  *   Effects: turn game sounds and phone vibration on/off, and try them.
  *   Focus can play an ambient sound automatically during focus time (Focus → ⚙ Settings).
+ *   🎵 Music for your mood: picks a mood from today's Sleep & mood check-in (or the one you tap) and
+ *   opens matching playlists on Spotify or YouTube Music (a search link – no account is connected
+ *   and nothing is sent; the music app opens in a new tab).
  */
 (function () {
   'use strict';
@@ -37,6 +40,21 @@
     const fl = el('label', 'fld'); fl.append(el('span', '', 'Effects volume'), fv); e.append(fl);
     const tr2 = el('div', 'row'); ['right', 'wrong', 'win', 'level', 'flip'].forEach(n => tr2.append(btn('▶ ' + n, 'sm', () => SND.play(n)))); e.append(tr2);
     root.append(e);
+    root.append(moodMusic());
+  }
+
+  const MOODS = { focus: ['🎯', 'Focus', 'lofi focus study'], calm: ['🌊', 'Calm', 'calm piano relax'], energy: ['⚡', 'Energy', 'upbeat workout motivation'], happy: ['😄', 'Happy', 'feel good happy hits'], sleep: ['🌙', 'Sleep', 'sleep ambient'], nordic: ['🇳🇴', 'Norsk', 'norske hits'], tamil: ['🇱🇰', 'Tamil', 'tamil hits'] };
+  let pick = null;
+  function moodMusic() {
+    const today = (HUB.store.get('rec:sleep', []) || []).find(r => !r.deleted && r.id === HUB.data.dayKey());
+    const auto = today ? (today.energy <= 2 ? 'energy' : today.mood <= 2 ? 'happy' : (today.tags || []).some(t => /stress/.test(t)) ? 'calm' : 'focus') : 'focus';
+    const m = pick || auto, [ic, name, q] = MOODS[m];
+    const p = el('div', 'panel'); p.append(el('h2', '', '🎵 Music for your mood'));
+    p.append(el('p', 'small muted', today && !pick ? `From today’s check-in (mood ${today.mood}/5, energy ${today.energy}/5) – try “${name}”.` : 'Pick a mood – the playlist opens in your music app.'));
+    const ch = el('div', 'chips'); Object.entries(MOODS).forEach(([k, [i, n]]) => { const c = el('button', 'chip' + (k === m ? ' on' : ''), `${i} ${n}`); c.type = 'button'; c.onclick = () => { pick = k; draw(); }; ch.append(c); }); p.append(ch);
+    const r = el('div', 'row');
+    [['🟢 Spotify', 'https://open.spotify.com/search/' + encodeURIComponent(q) + '/playlists'], ['🔴 YouTube Music', 'https://music.youtube.com/search?q=' + encodeURIComponent(q + ' playlist')]].forEach(([t2, u]) => { const a = el('a', 'btn', `${t2} · ${ic} ${name}`); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; r.append(a); });
+    p.append(r); return p;
   }
   t = setInterval(() => { if (stopAt && Date.now() >= stopAt) { stopAt = 0; SND.ambient.stop(); HUB.toast('Ambient sound stopped'); draw(); } }, 5000);
   draw();
