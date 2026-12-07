@@ -110,14 +110,14 @@ window.QT = window.QT || {};
 
   /** Default start settings: the whole quiz, in order. */
   QT.getSettings = async (id, total) => {
-    const s = Object.assign({ shuffleQ: false, shuffleA: false, instant: true, pass: 70, from: 1, to: total }, (await QT.db.get('set:' + id)) || {});
+    const s = Object.assign({ shuffleQ: false, shuffleA: false, instant: true, auto: false, pass: 70, from: 1, to: total }, (await QT.db.get('set:' + id)) || {});
     s.from = HUB.clamp(Number(s.from) || 1, 1, total);
     s.to = HUB.clamp(Number(s.to) || total, s.from, total);
     return s;
   };
   QT.saveSettings = async (id, s) => {
     const old = (await QT.db.get('set:' + id)) || {};
-    const same = ['from', 'to', 'shuffleQ', 'shuffleA', 'instant', 'pass'].every(k => old[k] === s[k]);
+    const same = ['from', 'to', 'shuffleQ', 'shuffleA', 'instant', 'auto', 'pass'].every(k => old[k] === s[k]);
     await QT.db.set('set:' + id, Object.assign({}, s, { updated: same ? old.updated || 0 : Date.now() }));
     if (!same) await QT.touchResults(id);
   };

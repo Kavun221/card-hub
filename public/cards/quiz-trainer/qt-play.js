@@ -4,7 +4,9 @@
  * ============================================================================
  *  The running attempt is kept in QT.session:
  *    quiz      the quiz being taken
- *    set       the settings used (from, to, shuffleQ, shuffleA, instant, pass)
+ *    set       the settings used (from, to, shuffleQ, shuffleA, instant, auto, pass)
+ *              auto = reveal the answer by itself once the needed number of options is picked
+ *              (needCount: 1 for a single answer, 2/3… for “Choose N”) or every match row is filled
  *    qs        the questions of this attempt, in the order they are asked
  *    view      per question: the (maybe shuffled) order of options / terms
  *    ans       your answers: mc -> ['A','C']   matching -> { pairIndex: 'term' }
@@ -104,7 +106,7 @@ window.QT = window.QT || {};
         vw.terms.forEach(t => sel.append(new Option(t, t)));
         sel.value = (a && a[pi]) || '';
         sel.disabled = shown;
-        sel.onchange = () => { S.ans[q.id] = Object.assign({}, S.ans[q.id], { [pi]: sel.value }); drawDots(); };
+        sel.onchange = () => { S.ans[q.id] = Object.assign({}, S.ans[q.id], { [pi]: sel.value }); if (autoReveal(q)) QT.renderQuestion(); else drawDots(); };
         r.append(sel);
         if (shown && p.answer) {
           const ok = ((a && a[pi]) || '') === p.answer;
@@ -135,7 +137,7 @@ window.QT = window.QT || {};
     }
 
     const acts = el('div', 'acts');
-    if (S.set.instant || S.finished) {
+    if (S.set.instant || S.set.auto || S.finished) {
       if (!S.finished) {
         const sb = el('button', 'show', shown ? '👁 Answer shown' : '👁 Show answer');
         sb.onclick = () => { S.shown[q.id] = true; QT.renderQuestion(); };
@@ -188,7 +190,16 @@ window.QT = window.QT || {};
     if (multi) a = a.includes(key) ? a.filter(k => k !== key) : [...a, key];
     else a = a[0] === key ? [] : [key];
     S.ans[q.id] = a;
+    autoReveal(q);
     QT.renderQuestion();
+  }
+  /** “Show the answer as soon as you have picked enough answers”: reveal when the pick count is reached */
+  function autoReveal(q) {
+    const S = QT.session, a = S.ans[q.id];
+    if (!S.set.auto || S.finished || S.shown[q.id]) return false;
+    const done = q.type === 'match' ? (q.pairs || []).every((p, i) => a && a[i]) : (a || []).length >= needCount(q);
+    if (done) S.shown[q.id] = true;
+    return done;
   }
   function go(d) { const S = QT.session; S.i = HUB.clamp(S.i + d, 0, S.qs.length - 1); QT.renderQuestion(); window.scrollTo(0, 0); }
 
@@ -221,7 +232,7 @@ window.QT = window.QT || {};
       pct: pct(right, scoredQs.length), secs: Math.round((Date.now() - S.start) / 1000),
       from: S.subset ? null : S.set.from, to: S.subset ? null : S.set.to, count: S.qs.length, total: S.total,
       full: S.full, subset: S.subset,
-      shuffleQ: S.set.shuffleQ, shuffleA: S.set.shuffleA, instant: S.set.instant,
+      shuffleQ: S.set.shuffleQ, shuffleA: S.set.shuffleA, instant: S.set.instant, auto: !!S.set.auto,
       wrongIds: scoredQs.filter(q => !isRight(q, S.ans[q.id])).map(q => q.id)
     };
     S.finished = true;
