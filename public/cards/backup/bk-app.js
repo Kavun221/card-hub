@@ -14,7 +14,8 @@
  *             'card-hub-library': { books: [[key, value]], covers: [[key, dataURL]], files: [[key, dataURL]] } } }
  *    Book FILES are optional (they can be large); covers and reading progress are always in.
  *    NEVER in a backup: the GitHub token (hub:syncToken) and the Reminders device secret
- *    (hub:rmDevice, hub:rmHelper) – so a backup file can't be used to reach your GitHub or reminders.
+ *    (hub:rmDevice, hub:rmHelper), the Couple key (hub:couple) and the movie data keys (hub:mvKeys,
+ *    hub:rec:moviekeys) – so a backup file can't be used to reach your GitHub, reminders or partner.
  *
  *  RESTORE ← a backup file
  *    1. shows what is inside and asks you to confirm
@@ -30,7 +31,7 @@
   const { $, el } = HUB;
   HUB.cardShell('backup');
   const root = $('#bk');
-  const NEVER = ['hub:syncToken', 'hub:rmDevice', 'hub:rmHelper'];
+  const NEVER = ['hub:syncToken', 'hub:rmDevice', 'hub:rmHelper', 'hub:couple', 'hub:mvKeys', 'hub:rec:moviekeys'];
   const DBS = { 'quiz-trainer': { version: 1, stores: ['kv'] }, 'card-hub-library': { version: 1, stores: ['books', 'files', 'covers'] } };
   const btn = (t, cls, fn) => { const b = el('button', 'btn ' + (cls || ''), t); b.type = 'button'; b.onclick = fn; return b; };
   const size = n => n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1) + ' MB';

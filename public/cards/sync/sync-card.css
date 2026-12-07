@@ -18,3 +18,11 @@
 code { font-family: var(--hub-mono); background: var(--hub-field); padding: 1px 5px; border-radius: 5px; font-size: 13px; }
 .stlist { display: grid; gap: 6px; margin: 8px 0; }
 .st { display: flex; justify-content: space-between; gap: 10px; background: var(--hub-field); border-radius: 9px; padding: 8px 12px; font-size: 14px; flex-wrap: wrap; }
+/* 📦 storage and 📲 connection code */
+.sbar { height: 10px; border-radius: 5px; background: var(--hub-field); overflow: hidden; margin: 6px 0 2px; }
+.sbar span { display: block; height: 100%; background: var(--accent); } .sbar span.hot { background: var(--hub-bad, #e03131); }
+.sh3 { margin: 16px 0 6px; font-size: 14px; }
+.free { padding: 10px 0; border-top: 1px solid var(--hub-line); } .free p { margin: 0 0 8px; }
+.btn.danger { border-color: var(--hub-bad, #e03131); color: var(--hub-bad, #e03131); }
+.codeout { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--hub-line); background: var(--hub-field); color: var(--hub-ink); font: 12px var(--hub-mono); margin: 8px 0; }
+.link-in { margin-top: 12px; } .link-in summary { cursor: pointer; font-weight: 700; }
