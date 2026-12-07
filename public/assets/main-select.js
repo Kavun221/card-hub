@@ -73,8 +73,19 @@ window.HUB_SELECT = function (api) {
     top.append(head, ft, mode); box.append(top);
     const tabs = el('div', 'sl-tabs'); tabs.setAttribute('role', 'tablist');
     const tab = (id, icon, name) => { const t = btn('sl-tab' + (P.tab === id ? ' on' : ''), icon, () => { P.tab = id; savePrefs(); build(); }, name); t.setAttribute('role', 'tab'); t.setAttribute('aria-selected', String(P.tab === id)); t.title = name; return t; };
-    tabs.append(tab('all', '🎮', 'All extensions'), tab('fav', '★', 'Favourites'));
-    HUB.WORLDS.forEach(w => { if (api.roster.some(c => api.groupOf(c) === w.id)) tabs.append(tab(w.id, w.icon, w.title + ' – ' + w.name)); });
+    // only the worlds you use are shown (you opened one of their extensions, or you are in it);
+    // the rest fold behind “＋N” – tap it to see every world, tap ‹ to fold again
+    const opn = opened(), favs = api.roster.some(c => api.isFav(c.id));
+    const worlds = HUB.WORLDS.filter(w => api.roster.some(c => api.groupOf(c) === w.id));
+    const used = w => P.tab === w.id || api.roster.some(c => api.groupOf(c) === w.id && opn[c.id]);
+    tabs.append(tab('all', '🎮', 'All extensions'));
+    if (favs || P.tab === 'fav' || P.tabsOpen) tabs.append(tab('fav', '★', 'Favourites'));
+    let folded = 0;
+    worlds.forEach(w => { if (P.tabsOpen || used(w)) tabs.append(tab(w.id, w.icon, w.title + ' – ' + w.name)); else folded++; });
+    if (folded || P.tabsOpen) {
+      const more = btn('sl-tab sl-more', P.tabsOpen ? '‹' : `＋${folded}`, () => { P.tabsOpen = !P.tabsOpen; savePrefs(); build(); }, P.tabsOpen ? 'Show only the worlds you use' : `Show ${folded} more world${folded === 1 ? '' : 's'}`);
+      more.setAttribute('aria-expanded', String(!!P.tabsOpen)); tabs.append(more);
+    }
     box.append(tabs);
     if (filtersOpen) {
       const bar = el('div', 'sl-bar');

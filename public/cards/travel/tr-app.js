@@ -6,6 +6,8 @@
  *    { id, name, place, flag, from: 'YYYY-MM-DD', to, lang: '' | course id (no, ta, de, fr, zh, ja),
  *      pack: [{ text, done }], docs: [{ text, done }], plan: { 'YYYY-MM-DD': [{ time, text }] },
  *      budget: number, costs: [{ text, amount }], currency, notes }
+ *  🎒 Packing lists: reusable lists (6 built in + your own, kind 'packlist') – add one to a trip,
+ *  or save a trip's packing list as a new list.
  *  Trip list → countdown (“✈️ 23 days”), progress of packing & documents.
  *  Open a trip: tabs 🎒 Packing · 📄 Documents · 🗓 Plan (one block per day) · 💰 Budget · 🗣 Phrases.
  *  📸 Journal: a short diary per day of the trip (text + a ★ rating + a highlight), and on the
@@ -23,6 +25,16 @@
   const root = $('#tr');
   const PACK = ['Passport / ID', 'Phone + charger', 'Power bank', 'Travel adapter', 'Headphones', 'Toothbrush & toiletries', 'Medicine', 'Clothes for each day', 'Underwear & socks', 'Comfortable shoes', 'Jacket / rain gear', 'Sunglasses', 'Book or e-reader', 'Water bottle', 'Snacks for the trip'];
   const DOCS = ['Passport valid 6+ months', 'Visa (if needed)', 'Flight tickets', 'Hotel booking', 'Travel insurance', 'European health card (EHIC)', 'Bank card + some cash', 'Driving licence', 'Copies of documents (photo / cloud)', 'Emergency contacts'];
+  // 🎒 reusable packing lists – built in, plus your own ({ id, kind: 'packlist', icon, name, items } in travel/trips.json)
+  const LISTS = [
+    { id: 'b-weekend', icon: '🧳', name: 'Weekend away', items: ['Phone + charger', 'Toothbrush & toiletries', '2 sets of clothes', 'Pyjamas', 'Underwear & socks', 'Comfortable shoes', 'Wallet & keys', 'Medicine'] },
+    { id: 'b-work', icon: '💼', name: 'Work trip', items: ['Laptop + charger', 'Phone + charger', 'Badge / ID card', 'Business clothes', 'Notebook & pen', 'Headphones', 'Power bank', 'Toiletries', 'Travel adapter'] },
+    { id: 'b-cabin', icon: '🏔️', name: 'Cabin (hytte)', items: ['Wool sweater', 'Hiking boots', 'Rain jacket', 'Thermos', 'Food for the first day', 'Head torch', 'Sheets & towels', 'Board games', 'Matches', 'Kvikk Lunsj'] },
+    { id: 'b-beach', icon: '🏖️', name: 'Beach holiday', items: ['Swimwear', 'Sunscreen', 'Sunglasses', 'Sun hat', 'Beach towel', 'Sandals', 'After-sun', 'Water bottle', 'A good book'] },
+    { id: 'b-winter', icon: '❄️', name: 'Winter trip', items: ['Warm jacket', 'Thermal underwear', 'Hat, scarf & gloves', 'Wool socks', 'Winter boots', 'Lip balm', 'Hand cream', 'Ski goggles'] },
+    { id: 'b-carry', icon: '✈️', name: 'Flight carry-on', items: ['Passport / ID', 'Boarding pass', 'Liquids bag (100 ml)', 'Headphones', 'Neck pillow', 'Snacks', 'Empty water bottle', 'Phone charger', 'Medicine', 'Pen for forms'] }
+  ];
+  const packLists = () => LISTS.concat(store.all().filter(x => x.kind === 'packlist').map(x => Object.assign({ mine: true }, x)));
   const PHRASE_UNITS = ['greet', 'intro', 'phrases', 'food', 'numbers', 'days', 'everyday'];
   let openId = null, tab = 'pack';
   const btn = (t, cls, fn, title) => { const b = el('button', 'btn ' + (cls || ''), t); b.type = 'button'; b.onclick = fn; if (title) { b.title = title; b.setAttribute('aria-label', title); } return b; };
@@ -37,8 +49,8 @@
     root.textContent = '';
     if (openId && store.get(openId)) return trip(store.get(openId));
     openId = null;
-    root.append(btn('+ New trip', 'primary', () => form(null)));
-    const all = store.all().filter(x => x.id !== 'visited').sort((a, b) => (a.from || '').localeCompare(b.from || ''));
+    const top = el('div', 'row'); top.append(btn('+ New trip', 'primary', () => form(null)), btn('🎒 Packing lists', '', listsManager)); root.append(top);
+    const all = store.all().filter(x => x.id !== 'visited' && x.kind !== 'packlist').sort((a, b) => (a.from || '').localeCompare(b.from || ''));
     const up = all.filter(t => daysTo(t.to || t.from) >= 0), past = all.filter(t => daysTo(t.to || t.from) < 0).reverse();
     if (!all.length) { root.append(el('div', 'empty', '✈️ Plan your next trip: countdown, packing list, documents, a day plan, budget and phrases.')); return; }
     const card = t => { const c = el('button', 'trip'); c.type = 'button'; c.onclick = () => { openId = t.id; tab = 'pack'; draw(); }; c.append(el('span', 'tflag', t.flag || '✈️'), (() => { const m = el('span', 'grow'); m.append(el('b', '', t.name), el('span', 'small muted', `${t.place ? t.place + ' · ' : ''}${nice(t.from)} – ${nice(t.to)}`), el('span', 'small', `🎒 ${pct(t.pack)} % · 📄 ${pct(t.docs)} %`)); return m; })(), el('span', 'tcount', status(t))); return c; };
@@ -73,6 +85,44 @@
     i.onkeydown = e => { if (e.key === 'Enter') go(); };
     add.append(i, btn('+', 'primary', go, 'Add')); p.append(add);
     if (list.some(x => x.done)) p.append(btn('↺ Untick all (for the trip home)', 'sm', () => { t[key] = list.map(x => Object.assign({}, x, { done: false })); save(t); }));
+    if (key === 'pack') {
+      const r = el('div', 'row');
+      r.append(btn('🎒 Add from a list', 'sm', () => pickList(t)), btn('💾 Save as a list', 'sm', () => {
+        const name = prompt('Name of the new packing list', t.name ? `Like ${t.name}` : 'My list'); if (!name) return;
+        store.put({ id: 'pl-' + HUB.newId(), kind: 'packlist', icon: t.flag || '🎒', name: name.slice(0, 40), items: list.map(x => x.text) });
+        HUB.toast('💾 Saved – find it under 🎒 Packing lists');
+      }));
+      p.append(r);
+    }
+  }
+
+  /** add the items of a packing list to a trip (items already there are skipped) */
+  function pickList(t) {
+    const d = $('#dlg'); d.textContent = '';
+    d.append(el('h2', '', '🎒 Add from a packing list'), el('p', 'small muted', 'Items you already have are skipped.'));
+    const g = el('div', 'pl-grid');
+    packLists().forEach(l => g.append(btn(`${l.icon} ${l.name} (${l.items.length})`, '', () => {
+      const have = new Set((t.pack || []).map(x => x.text.toLowerCase()));
+      const add = l.items.filter(x => !have.has(x.toLowerCase())).map(text => ({ text, done: false }));
+      t.pack = (t.pack || []).concat(add); save(t); d.close(); HUB.toast(`+ ${add.length} item${add.length === 1 ? '' : 's'}`);
+    })));
+    d.append(g, btn('Cancel', '', () => d.close())); d.showModal();
+  }
+  /** see, make and edit packing lists */
+  function listsManager() {
+    const d = $('#dlg'); d.textContent = '';
+    d.append(el('h2', '', '🎒 Packing lists'), el('p', 'small muted', 'Reusable lists – add one to any trip from its 🎒 Packing tab.'));
+    packLists().forEach(l => {
+      const det = el('details', 'pl-item'); const sum = el('summary'); sum.textContent = `${l.icon} ${l.name} · ${l.items.length} items${l.mine ? '' : ' · built in'}`; det.append(sum);
+      if (l.mine) {
+        const ta = el('textarea'); ta.rows = Math.min(12, l.items.length + 1); ta.value = l.items.join('\n'); ta.setAttribute('aria-label', 'One item per line');
+        const r = el('div', 'row'); r.append(btn('Save', 'sm primary', () => { store.put(Object.assign({}, store.get(l.id), { items: ta.value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 120) })); HUB.toast('Saved'); }), btn('Delete', 'sm danger', () => { if (confirm('Delete this list?')) { store.remove(l.id); listsManager(); } }));
+        det.append(ta, r);
+      } else det.append(el('p', 'small', l.items.join(' · ')));
+      d.append(det);
+    });
+    const r = el('div', 'row'); r.append(btn('+ New list', 'primary', () => { const name = prompt('Name of the list'); if (!name) return; store.put({ id: 'pl-' + HUB.newId(), kind: 'packlist', icon: '🎒', name: name.slice(0, 40), items: [] }); listsManager(); }), btn('Close', '', () => d.close()));
+    d.append(r); if (!d.open) d.showModal();
   }
 
   function plan(t, p) {
@@ -140,7 +190,7 @@
   /** 🌍 countries visited */
   function visited() {
     const rec = store.get('visited') || { id: 'visited', countries: [] };
-    const fromTrips = store.all().filter(x => x.name && daysTo(x.from || '9999-01-01') <= 0).map(x => `${x.flag || '✈️'} ${x.place || x.name}`);
+    const fromTrips = store.all().filter(x => x.name && x.kind !== 'packlist' && daysTo(x.from || '9999-01-01') <= 0).map(x => `${x.flag || '✈️'} ${x.place || x.name}`);
     const all = [...new Set(rec.countries.concat(fromTrips))];
     const p = el('details', 'panel'); p.append(el('summary', '', `🌍 Places I have been (${all.length})`));
     const g = el('div', 'chips'); all.forEach(c => { const ch = el('span', 'chip', c); g.append(ch); }); p.append(g);

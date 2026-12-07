@@ -1,0 +1,11 @@
+/* visit.css – the countdown units, the waiting bar and the plan list */
+.vi-hero { text-align: center; }
+.vi-where { font-weight: 800; }
+.vi-count { display: flex; justify-content: center; gap: clamp(10px, 4vw, 28px); margin: 12px 0; flex-wrap: wrap; }
+.vi-unit { display: grid; justify-items: center; } .vi-unit span { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; opacity: .9; }
+.vi-past { font-weight: 800; }
+.vi-bar { height: 10px; border-radius: 5px; background: var(--hub-field); overflow: hidden; margin: 6px 0 4px; }
+.vi-bar span { display: block; height: 100%; background: linear-gradient(90deg, #e64980, #ffa94d); }
+.vi-plan { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--hub-line); }
+.vi-plan.done .grow { text-decoration: line-through; opacity: .6; }
+.vi-plan input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--cp-rose); }

@@ -150,3 +150,19 @@ body { --accent: #7c5cf0; }
 .ar-pad { display: grid; grid-template-columns: repeat(3, 56px); gap: 6px; justify-content: center; margin: 12px auto 0; }
 .ar-key { height: 50px; border-radius: 12px; border: 1px solid var(--hub-line); background: var(--hub-field); color: var(--hub-ink); font-size: 20px; cursor: pointer; } .ar-key.empty { visibility: hidden; }
 .ar-drop { display: block; margin: 8px auto 0; }
+/* 🧩 Picture logic (nonogram) */
+.ng-wrap { display: grid; justify-items: center; gap: 12px; }
+.ng-grid { display: grid; grid-template-columns: auto repeat(var(--n), minmax(26px, 40px)); gap: 3px; align-items: end; }
+.ng-cc { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; font: 700 12px var(--hub-mono); color: var(--hub-muted); padding-bottom: 4px; }
+.ng-rc { font: 700 12px var(--hub-mono); color: var(--hub-muted); text-align: right; padding-right: 6px; white-space: nowrap; align-self: center; }
+.ng-cc.ok, .ng-rc.ok { color: #2f9e44; }
+.ng-cell { aspect-ratio: 1; border-radius: 5px; border: 1px solid var(--hub-line); background: var(--hub-field); color: var(--hub-muted); font-weight: 800; cursor: pointer; padding: 0; touch-action: manipulation; user-select: none; }
+.ng-cell.on { background: var(--hub-ink); border-color: var(--hub-ink); }
+.ng-cell.x { color: #e03131; }
+/* 📅 Daily trio */
+.gm-trio { padding: 16px; border-radius: 20px; margin: 0 0 18px; background: linear-gradient(120deg, color-mix(in srgb, #7048e8 22%, var(--hub-panel)), var(--hub-panel)); border: 1px solid var(--hub-line); }
+.gm-trio h2 { margin: 0 0 4px; font-size: 19px; }
+.gm-trio-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.gm-trio-b { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 8px; border-radius: 16px; border: 1px solid var(--hub-line); background: var(--hub-panel); color: var(--hub-ink); font: inherit; cursor: pointer; }
+.gm-trio-b.done { border-color: #2f9e44; background: color-mix(in srgb, #2f9e44 16%, var(--hub-panel)); }
+.gm-trio-b span { font-size: 28px; } .gm-trio-b small { color: var(--hub-muted); }

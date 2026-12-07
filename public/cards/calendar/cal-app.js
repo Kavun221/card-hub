@@ -80,7 +80,7 @@
     rec('exams').forEach(e => add(e.date, '🎓', `Exam: ${e.name}`, '../exams/'));
     rec('certs').forEach(c => add(c.expires, '🏅', `${c.name} expires`, '../certs/'));
     if (window.DTR) rec('dates').forEach(d => { try { add(DTR.next(d), d.icon || '📅', d.title, '../dates/'); } catch { /* bad rule */ } });
-    rec('travel').forEach(t => add(t.from, t.flag || '✈️', `Trip: ${t.name}`, '../travel/'));
+    rec('travel').filter(t => t.from && t.kind !== 'packlist').forEach(t => add(t.from, t.flag || '✈️', `Trip: ${t.name}`, '../travel/'));
     rec('budget').forEach(b => { if (b.type === 'goal') add(b.deadline, '🎯', `Savings goal: ${b.name}`, '../budget/'); if (b.type === 'sub') add(b.next, '🔁', `${b.name} renews`, '../budget/'); });
     rec('projects').forEach(p => (p.milestones || []).filter(m => !m.done).forEach(m => add(m.date, '🏁', `${p.name}: ${m.name}`, '../projects/')));
     rec('home').forEach(h => add(h.expires || h.warranty, h.expires ? '📄' : '🧾', `${h.name} ${h.expires ? 'expires' : 'warranty ends'}`, '../home/'));

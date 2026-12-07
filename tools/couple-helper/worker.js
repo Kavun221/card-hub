@@ -268,7 +268,9 @@ function wordScore(guess, word) {
 function finish(g, winner) { g.status = 'done'; g.winner = winner; g.turn = null; g.ended = Date.now(); }
 
 /* ------------------------------ the space ------------------------------ */
-const EMPTY = () => ({ v: 1, names: { owner: 'Owner', guest: '' }, memories: [], dates: {}, games: [], live: null, scores: { owner: 0, guest: 0, byType: {} }, updated: Date.now() });
+const EMPTY = () => ({ v: 1, names: { owner: 'Owner', guest: '' }, memories: [], dates: {}, games: [], live: null, scores: { owner: 0, guest: 0, byType: {} }, hugs: [], daily: {}, visit: null, watch: [], updated: Date.now() });
+const DAY = t => new Date(t).toISOString().slice(0, 10);
+const HUGS = ['❤️', '🤗', '😘', '🌙', '☀️', '🌸', '🫶', '☕'];
 const WEEK = t => { const d = new Date(t); d.setUTCHours(0, 0, 0, 0); d.setUTCDate(d.getUTCDate() + 3 - (d.getUTCDay() + 6) % 7); const y = new Date(Date.UTC(d.getUTCFullYear(), 0, 4)); return `${d.getUTCFullYear()}-W${String(1 + Math.round(((d - y) / 86400000 - 3 + (y.getUTCDay() + 6) % 7) / 7)).padStart(2, '0')}`; };
 
 export class CoupleSpace {
@@ -277,6 +279,7 @@ export class CoupleSpace {
   async load() {
     if (this.s) return this.s;
     this.s = await this.ctx.storage.get('space');
+    if (this.s) this.s = Object.assign(EMPTY(), this.s);           // older spaces get the new fields
     if (!this.s) { this.s = (await this.restore()) || EMPTY(); await this.ctx.storage.put('space', this.s); }
     return this.s;
   }
@@ -463,8 +466,14 @@ async function readJson(request) {
 
 /* the space as one player may see it (secrets removed) */
 function view(s, who) {
+  const daily = {};
+  Object.entries(s.daily || {}).forEach(([day, d]) => {                  // the partner's answer shows only after you answered
+    const mine = d.a[who], theirs = d.a[other(who)];
+    daily[day] = { q: d.q, a: { [who]: mine || null, [other(who)]: theirs ? (mine ? theirs : { hidden: true, at: theirs.at }) : null } };
+  });
   return {
-    names: s.names, memories: s.memories, dates: s.dates, scores: s.scores, week: WEEK(Date.now()),
+    names: s.names, memories: s.memories, dates: s.dates, scores: s.scores, week: WEEK(Date.now()), today: DAY(Date.now()),
+    hugs: s.hugs || [], daily, visit: s.visit || null, watch: s.watch || [],
     games: s.games.map(g => Object.assign({}, g, { data: GAMES[g.type].view(g, who) })),
     live: liveView(s.live, who)
   };
@@ -517,6 +526,58 @@ const ACTIONS = {
     d.done[who] = { at: Date.now(), note: cleanText(m.note, 400, 'note'), photo };
   },
 
+  /* 💗 thinking of you – a small heart (or hug, kiss, good-night …) with an optional note */
+  async hug(s, who, m) {
+    const kind = HUGS.includes(m.kind) ? m.kind : '❤️';
+    const recent = (s.hugs || []).filter(h => h.by === who && Date.now() - h.at < 60000).length;
+    if (recent >= 5) throw bad('That is a lot of love in one minute 🙂 – try again soon');
+    s.hugs = [{ id: newId(), by: who, kind, note: cleanText(m.note, 120, 'note'), at: Date.now() }].concat(s.hugs || []).slice(0, 60);
+  },
+
+  /* ❔ daily question – both answer; you see your partner's answer once you have answered */
+  async 'daily.answer'(s, who, m) {
+    const day = String(m.day || ''), today = DAY(Date.now());
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || Math.abs(Date.parse(day) - Date.parse(today)) > 36 * 3600000) throw bad('That day is not open');
+    const q = Number(m.q); if (!(q >= 0 && q < 1000)) throw bad('Bad question');
+    const text = cleanText(m.text, 500, 'answer'); if (!text) throw bad('Write an answer');
+    s.daily = s.daily || {};
+    const d = s.daily[day] || { q, a: {} };
+    d.a[who] = { text, at: Date.now() }; s.daily[day] = d;
+    const keys = Object.keys(s.daily).sort(); while (keys.length > 400) delete s.daily[keys.shift()];
+  },
+
+  /* ✈️ visit countdown – the next time you meet, where, and what you will do */
+  async 'visit.set'(s, who, m) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(m.date || '')) throw bad('Pick a date');
+    const v = s.visit || { plans: [] };
+    s.visit = { date: m.date, until: /^\d{4}-\d{2}-\d{2}$/.test(m.until || '') ? m.until : '', place: cleanText(m.place, 80, 'place'), note: cleanText(m.note, 300, 'note'), plans: v.plans || [], by: who, set: Date.now() };
+  },
+  async 'visit.plan'(s, who, m) {
+    if (!s.visit) throw bad('Set the visit date first');
+    const p = s.visit.plans;
+    if (m.op === 'add') { const text = cleanText(m.text, 120, 'plan'); if (!text) throw bad('Write a plan'); if (p.length >= 50) throw bad('That is a lot of plans!'); p.push({ id: newId(), text, by: who, done: false }); }
+    if (m.op === 'toggle') { const x = p.find(y => y.id === m.id); if (x) x.done = !x.done; }
+    if (m.op === 'remove') s.visit.plans = p.filter(y => y.id !== m.id);
+  },
+  async 'visit.clear'(s) { s.visit = null; },
+
+  /* 🍿 shared watch-list */
+  async 'watch.add'(s, who, m) {
+    const title = cleanText(m.title, 100, 'title'); if (!title) throw bad('Write a title');
+    s.watch = s.watch || [];
+    if (s.watch.some(w => w.title.toLowerCase() === title.toLowerCase() && !w.watched)) throw bad('Already on the list');
+    if (s.watch.length >= 500) throw bad('The list is full');
+    s.watch.unshift({ id: newId(), title, kind: m.kind === 'series' ? 'series' : 'movie', year: /^\d{4}$/.test(String(m.year || '')) ? String(m.year) : '', note: cleanText(m.note, 200, 'note'), by: who, votes: [who], watched: null, rating: {}, added: Date.now() });
+  },
+  async 'watch.vote'(s, who, m) { const w = (s.watch || []).find(x => x.id === m.id); if (!w) throw bad('Not found'); w.votes = w.votes.includes(who) ? w.votes.filter(v => v !== who) : w.votes.concat(who); },
+  async 'watch.done'(s, who, m) {
+    const w = (s.watch || []).find(x => x.id === m.id); if (!w) throw bad('Not found');
+    if (m.undo) { w.watched = null; return; }
+    w.watched = w.watched || DAY(Date.now());
+    const r = Number(m.rating); if (r >= 1 && r <= 5) w.rating[who] = r;
+  },
+  async 'watch.remove'(s, who, m) { s.watch = (s.watch || []).filter(x => x.id !== m.id); },
+
   /* 🎲 turn-based games */
   async 'game.new'(s, who, m) {
     const G = GAMES[m.game]; if (!G) throw bad('Unknown game');
@@ -542,7 +603,16 @@ const ACTIONS = {
   async 'live.open'(s, who, m) {
     if (!['trivia', 'reaction'].includes(m.game)) throw bad('Unknown live game');
     if (s.live && s.live.status === 'play' && Date.now() - s.live.updated < 120000) throw bad('A live game is running');
-    s.live = { game: m.game, status: 'lobby', ready: { [who]: true }, round: 0, rounds: m.game === 'trivia' ? 7 : 5, points: { owner: 0, guest: 0 }, log: [], updated: Date.now(), by: who };
+    let pack = null;                                               // a Trivia pack from the 🧠 Trivia packs extension
+    if (m.game === 'trivia' && Array.isArray(m.questions) && m.questions.length) {
+      pack = m.questions.slice(0, 10).map(q => {
+        const options = (Array.isArray(q.options) ? q.options : []).slice(0, 4).map(o => cleanText(o, 60, 'answer')), answer = Number(q.answer);
+        if (options.length < 2 || !(answer >= 0 && answer < options.length)) throw bad('A pack question is broken');
+        return [cleanText(q.q, 160, 'question'), options, answer];
+      });
+      if (pack.length < 3) throw bad('A pack needs at least 3 questions');
+    }
+    s.live = { pack, packName: pack ? cleanText(m.packName, 40, 'pack name') : '', game: m.game, status: 'lobby', ready: { [who]: true }, round: 0, rounds: m.game === 'trivia' ? (pack ? pack.length : 7) : 5, points: { owner: 0, guest: 0 }, log: [], updated: Date.now(), by: who };
   },
   async 'live.ready'(s, who) {
     const L = s.live; if (!L || L.status !== 'lobby') throw bad('No game is waiting');
@@ -583,7 +653,7 @@ function score(s, type, winner) {
 function nextRound(L) {
   L.round++; L.phase = 'q'; L.first = null; L.false = null;
   const now = Date.now();
-  if (L.game === 'trivia') { L.q = pick(TRIVIA.filter(q => !L.log.includes(q[0]))); L.log.push(L.q[0]); L.ans = {}; L.at = now + 3000; L.until = L.at + 12000; }
+  if (L.game === 'trivia') { L.q = L.pack ? L.pack[L.round - 1] : pick(TRIVIA.filter(q => !L.log.includes(q[0]))); L.log.push(L.q[0]); L.ans = {}; L.at = now + 3000; L.until = L.at + 12000; }
   else { L.tap = {}; L.at = now + 1500 + rint(2500); L.until = L.at + 3000; }
 }
 function reveal(L) { L.phase = 'r'; L.until = Date.now() + 3000; L.updated = Date.now(); }
@@ -606,7 +676,7 @@ function liveView(L, who) {
   const v = Object.assign({}, L);
   if (L.game === 'trivia' && L.q) v.q = { text: L.q[0], options: L.q[1], answer: L.phase === 'r' ? L.q[2] : null };
   if (L.phase === 'q' && L.game === 'trivia' && L.ans) v.ans = { [who]: L.ans[who], [other(who)]: L.ans[other(who)] !== undefined ? 'answered' : undefined };
-  delete v.log;
+  delete v.log; delete v.pack;
   return v;
 }
 

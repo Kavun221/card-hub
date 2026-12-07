@@ -1,0 +1,8 @@
+/* dailyq.css – the question card and the two answers side by side */
+.dq-day { margin: 0 0 6px !important; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.dq-q { font-size: clamp(22px, 4.6vw, 32px) !important; line-height: 1.2; margin: 0 0 10px !important; }
+.dq-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.dq-pair textarea { width: 100%; padding: 10px; border-radius: 12px; border: 1px solid var(--hub-line); background: var(--hub-field); color: var(--hub-ink); font: inherit; margin-bottom: 8px; }
+.dq-ans { font-size: 16px; white-space: pre-wrap; }
+.dq-lock { font-weight: 700; color: var(--cp-rose); }
+.dq-past { padding: 8px 0; border-top: 1px solid var(--hub-line); } .dq-past summary { cursor: pointer; }

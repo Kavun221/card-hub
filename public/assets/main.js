@@ -113,6 +113,7 @@
     $('#vWorlds').addEventListener('click', () => setView('worlds'));
     $('#vSelect').addEventListener('click', () => setView('select'));
     $('#vStore').addEventListener('click', () => setView('store'));
+    $('#vMore').addEventListener('click', () => { prefs.viewsOpen = !prefs.viewsOpen; savePrefs(); compactViews(); });
     $('#surpriseBtn').addEventListener('click', surprise);
     worlds = window.HUB_WORLDS({ roster, GROUPS, groupOf, prefs, savePrefs: () => savePrefs(), isFav: id => favs.has(id), openCard: (c, e) => openCard(c, e), toggleFav: c => toggleFav(c), query: () => query, matches: c => matches(c) });
     select = window.HUB_SELECT({ roster, groupOf, isFav: id => favs.has(id), openCard: (c, e) => openCard(c, e), toggleFav: c => toggleFav(c), query: () => query, matches: c => matches(c) });
@@ -167,6 +168,37 @@
     lv.style.setProperty('--pct', `${Math.max(0, Math.min(100, xp.pct || 0))}%`);
     chip('streak', '🔥', String(xp.streak || 0), `${xp.streak || 0} day streak`);
     chip('explored', '🧭', `${ex}/${usable.length}`, `${ex} of ${usable.length} extensions explored`);
+    // 👤 with two or more profiles on this device: the active person's emoji – tap to switch
+    if (HUB.profiles && HUB.profiles.list().length > 1) {
+      const a = HUB.profiles.active(), pb = el('button', 'cx-chip cx-prof', ''); pb.type = 'button';
+      pb.title = `${a.name} – switch person`; pb.setAttribute('aria-label', `Profile: ${a.name}. Switch person`);
+      pb.append(el('span', 'cx-chip-i', a.emoji), el('b', '', a.name));
+      pb.onclick = e => { e.stopPropagation(); profileMenu(pb); };
+      box.prepend(pb);
+    }
+  }
+  function profileMenu(anchor) {
+    const old = $('#cxProfMenu'); if (old) { old.remove(); return; }
+    const m = el('div', 'cx-prof-menu'); m.id = 'cxProfMenu'; m.setAttribute('role', 'menu');
+    HUB.profiles.list().forEach(p => {
+      const on = p.id === HUB.profiles.active().id, b = el('button', on ? 'on' : '', `${p.emoji} ${p.name}${on ? ' ✓' : ''}`); b.type = 'button'; b.setAttribute('role', 'menuitem');
+      b.onclick = () => { if (!on) HUB.profiles.switchTo(p.id); m.remove(); };
+      m.append(b);
+    });
+    const mg = el('a', '', '⚙ Manage profiles'); mg.href = 'cards/profiles/'; m.append(mg);
+    const r = anchor.getBoundingClientRect(); m.style.top = (r.bottom + 6 + scrollY) + 'px'; m.style.left = Math.max(8, Math.min(innerWidth - 220, r.left)) + 'px';
+    document.body.append(m);
+    setTimeout(() => document.addEventListener('click', function off(e) { if (!m.contains(e.target)) { m.remove(); document.removeEventListener('click', off); } }), 0);
+  }
+  /** 💗 one quick look at the Couple space: hearts your partner sent while you were away */
+  async function coupleBanner() {
+    if (!window.COUPLE || !COUPLE.ready()) return;
+    const r = await COUPLE.peek(); if (!r || !r.hugs.length) return;
+    const h = r.hugs[0], who = COUPLE.name(h.by);
+    COUPLE.burst(h.kind);
+    const b = el('a', 'cx-love'); b.href = 'cards/couple/';
+    b.append(el('span', 'cx-love-i', h.kind), el('span', '', `${who} is thinking of you${h.note ? ' – “' + h.note + '”' : ''}${r.hugs.length > 1 ? ` (+${r.hugs.length - 1})` : ''}`), el('b', '', 'Send one back ›'));
+    const nav = $('.cx-nav'); if (nav) nav.after(b);
   }
 
   /** the small footer: owner, source code, data sources, version (the visitor counter sits in it) */
@@ -198,7 +230,9 @@
     HUB.counter.registerVisit().then(r => HUB.counter.render(r));
   }
 
+  let bannerDone = false;
   function showSelect(animate) {
+    if (!bannerDone) { bannerDone = true; coupleBanner(); }   // 💗 only once the cards screen is visible (not behind the intro)
     $('#welcome').hidden = true;
     const s = $('#select');
     s.hidden = false;
@@ -281,10 +315,28 @@
   }
 
   /** four views: 🎮 select (default) · 🗺 worlds · 🎠 carousel · ▦ grid */
+  /**
+   * The view switch shows only the views you actually use (plus the one you are in); the rest fold
+   * behind ⋯ (“+3”). Tap ⋯ to show all, tap again to fold. Uses are counted in hub:viewUse.
+   */
+  function compactViews() {
+    const use = HUB.store.get('viewUse', {}) || {}, open = !!prefs.viewsOpen;
+    const ids = { select: 'vSelect', worlds: 'vWorlds', carousel: 'vCarousel', grid: 'vGrid', store: 'vStore' };
+    let hidden = 0;
+    Object.entries(ids).forEach(([v, id]) => { const show = open || v === prefs.view || (use[v] || 0) > 0; $('#' + id).hidden = !show; if (!show) hidden++; });
+    const more = $('#vMore');
+    more.hidden = !open && hidden === 0;
+    more.textContent = open ? '‹' : `⋯ +${hidden}`;
+    more.title = open ? 'Show only the views you use' : `${hidden} more view${hidden === 1 ? '' : 's'}`;
+    more.setAttribute('aria-expanded', String(open));
+  }
+
   function setView(v, first) {
     prefs.view = ['grid', 'carousel', 'worlds', 'select', 'store'].includes(v) ? v : 'select';
     if (!first) savePrefs();
+    { const use = HUB.store.get('viewUse', {}) || {}; use[prefs.view] = (use[prefs.view] || 0) + 1; HUB.store.set('viewUse', use); }   // the views you use stay visible
     const V = prefs.view;
+    compactViews();
     $('#carouselView').hidden = V !== 'carousel';
     $('#gridView').hidden = V !== 'grid';
     $('#worldsView').hidden = V !== 'worlds';

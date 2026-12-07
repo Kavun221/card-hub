@@ -5,6 +5,7 @@
  *  The reminders themselves are synced records (reminders/list.json), so PC and iPhone
  *  share the same list:
  *    { id, title, body, kind: 'daily'|'weekly'|'once', time 'HH:MM', days [0-6], date, url, on }
+ *  Also made here: 💧🧍 nudges from the Water & posture card (nudges/settings.json, id 'settings').
  *    { id: 'auto', flash: { on, time }, exam: { on, time } }   the automatic reminders
  *
  *  Each DEVICE decides itself whether it gets them ("Turn on on this device"):
@@ -90,6 +91,13 @@ window.RM = window.RM || {};
     const todayK = HUB.data ? HUB.data.dayKey() : '';
     const before = (date, days) => { const d = new Date(date + 'T12:00'); d.setDate(d.getDate() - days); return HUB.data.dayKey(d.getTime()); };
     const safeId = s => s.replace(/[^a-z0-9-]/gi, '').slice(0, 40);
+    // 💧🧍 gentle nudges (Water & posture card): one daily reminder per slot between "from" and "to"
+    const ns = recs('nudges').find(r => r.id === 'settings');
+    if (ns) [['water', '💧 Time for a glass of water', 'A few sips keep your head clear.', './cards/nudges/'], ['posture', '🧍 Posture check', 'Shoulders down, back straight – stand up and stretch for a minute.', './cards/nudges/']].forEach(([k, title, body, url]) => {
+      const c = ns[k]; if (!c || !c.on) return;
+      const m = t => +t.slice(0, 2) * 60 + +t.slice(3), every = Math.max(30, Math.min(240, Number(c.every) || 90));
+      for (let t = m(c.from || '09:00'), n = 0; t <= m(c.to || '21:00') && n < 16; t += every, n++) out.push({ id: safeId(`nd-${k}-${n}`), kind: 'daily', time: `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`, title, body, url });
+    });
     recs('meds').filter(m => m.type === 'med' && m.remind && !m.paused).forEach(m => (m.times || []).forEach((t, i) => { if (/^\d\d:\d\d$/.test(t)) out.push({ id: safeId(`md-${m.id}-${i}`), kind: 'daily', time: t, title: `💊 ${m.name}`, body: m.dose ? `Time for ${m.dose}` : 'Time for your dose', url: './cards/meds/' }); }));
     recs('home').filter(x => x.remind !== false && (x.expires || x.warranty)).forEach(x => { const d = x.expires || x.warranty; [30, 7].forEach(n => { const k = before(d, n); if (k >= todayK) out.push({ id: safeId(`hm-${x.id}-${n}`), kind: 'once', date: k, time: '12:00', title: `${x.expires ? '📄' : '🧾'} ${x.name}: ${x.expires ? 'expires' : 'warranty ends'} in ${n} days`, body: 'Open Home & documents in Cardex.', url: './cards/home/' }); }); });
     recs('car').filter(x => x.type === 'due' && x.date).forEach(x => [14, 3].forEach(n => { const k = before(x.date, n); if (k >= todayK) out.push({ id: safeId(`car-${x.id}-${n}`), kind: 'once', date: k, time: '12:00', title: `🚗 ${x.what} in ${n} days`, body: x.vehicleName || 'Vehicle log', url: './cards/car/' }); }));

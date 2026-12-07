@@ -6,6 +6,9 @@
  *  You choose which ones are IN your Cardex – the others are hidden from Select, Worlds,
  *  Carousel and Grid (nothing is deleted: their data stays, and you can add them back).
  *  At the bottom: the Extension ideas you wrote in the Select view (＋ tile), "coming next".
+ *  ⭐ Ratings: give any extension 1–5 stars (synced: store/ratings.json, one record 'ratings').
+ *  ✨ You might like: up to 4 extensions you have not really used yet, scored by how much you use
+ *     and like other extensions of the same world and category (suggest() – explained below).
  *
  *  Saved on this device: hub:hiddenCards [extension ids]   (HUB.hiddenCards() reads it)
  *
@@ -29,6 +32,36 @@
 
   window.HUB_STORE = function (api) {
     let filter = 'all', q = '';
+    const rstore = HUB.records ? HUB.records('storeratings', 'store/ratings.json') : null;
+    const ratings = () => (rstore && rstore.get('ratings') || {}).r || {};
+    const rate = (id, n) => { if (!rstore) return; const r = Object.assign({}, ratings()); if (r[id] === n) delete r[id]; else r[id] = n; rstore.put({ id: 'ratings', r }); build(); };
+    /**
+     * suggest(): for every extension you have opened fewer than 2 times (and that is in your Cardex
+     * and ready), add up "affinity": each extension you use in the SAME world counts log(1 + opens),
+     * your star rating moves that up or down ((stars − 3) × 1.5), the same category adds 1 more.
+     * The 4 highest win, with the two extensions that "pulled" them as the reason.
+     */
+    function suggest(hidden) {
+      const opened = HUB.store.get('openedCards', {}) || {}, r = ratings();
+      const used = api.all.filter(c => (opened[c.id] && opened[c.id].n >= 2) || r[c.id]);
+      if (!used.length) return [];
+      return api.all.filter(c => c.status === 'ready' && !hidden.has(c.id) && !(opened[c.id] && opened[c.id].n >= 2) && !HUB.isLocked(c)).map(c => {
+        let score = 0; const why = [];
+        used.forEach(u => {
+          const same = api.groupOf(u) === api.groupOf(c), cat = u.category === c.category;
+          if (!same && !cat) return;
+          const w = Math.log(1 + ((opened[u.id] || {}).n || 1)) + (r[u.id] ? (r[u.id] - 3) * 1.5 : 0) + (cat ? 1 : 0);
+          if (w > 0) { score += w; why.push([w, u.name]); }
+        });
+        return { c, score, why: why.sort((a, b) => b[0] - a[0]).slice(0, 2).map(x => x[1]) };
+      }).filter(x => x.score > 0.5).sort((a, b) => b.score - a.score).slice(0, 4);
+    }
+    function stars(c) {
+      const box = el('div', 'sto-stars'), cur = ratings()[c.id] || 0;
+      box.setAttribute('aria-label', `Your rating: ${cur || 'none'} of 5`);
+      for (let n = 1; n <= 5; n++) { const b = btn('sto-star' + (n <= cur ? ' on' : ''), n <= cur ? '★' : '☆', () => rate(c.id, n), `Rate ${c.name} ${n} of 5`); box.append(b); }
+      return box;
+    }
     // the ideas are written by the Select view (records 'cardideas'); read straight from storage so both views agree
     const ideaList = () => (HUB.store.get('rec:cardideas', []) || []).filter(x => x && !x.deleted);
     const btn = (cls, text, fn, label) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); if (label) b.setAttribute('aria-label', label); return b; };
@@ -56,7 +89,7 @@
       meta.append(el('span', 'sto-chip', `${w.icon || ''} ${w.name || ''}`.trim()));
       if (locked) meta.append(el('span', 'sto-chip soon', 'Coming soon'));
       if (c.private) meta.append(el('span', 'sto-chip', '🔑 Private'));
-      t.append(meta);
+      t.append(meta, stars(c));
       const row = el('div', 'sto-actions');
       if (hidden.has(c.id)) row.append(btn('sto-add', '＋ Add', () => setHidden(c.id, false), `Add ${c.name} to your Cardex`));
       else {
@@ -93,6 +126,14 @@
       });
       root.append(bar);
 
+      const tips = (filter === 'all' && !q) ? suggest(hidden) : [];
+      if (tips.length) {
+        const sec = el('section', 'sto-shelf sto-tips');
+        sec.append(el('h4', 'sto-shelf-title', '✨ You might like'));
+        const grid = el('div', 'sto-grid');
+        tips.forEach(({ c, why }) => { const t = tile(c, hidden); t.insertBefore(el('p', 'sto-why', `Because you use ${why.join(' & ')}`), t.children[1]); grid.append(t); });
+        sec.append(grid); root.append(sec);
+      }
       const list = el('div', 'sto-shelves');
       root.append(list);
       function shelves() {

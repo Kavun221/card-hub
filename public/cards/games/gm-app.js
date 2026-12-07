@@ -60,6 +60,7 @@
   function showMenu() {
     stop(); root.textContent = '';
     root.append(el('p', 'muted', 'New puzzles every time – or the same Daily puzzle on all your devices.'), aboutEl());
+    root.append(trio());
     const grid = el('div', 'gm-tiles');
     GM.games.forEach(g => {
       const st = GM.stats(g.id);
@@ -71,6 +72,34 @@
     });
     root.append(grid);
     scrollTo(0, 0);
+  }
+
+  /**
+   * 📅 Daily trio: today's mini crossword, sudoku and picture-logic puzzle (the same on every device).
+   * Done = a won Daily result today, at any level. Streak = days in a row with all three done.
+   */
+  const dk = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const TRIO = [['crossword', 'easy', '✏️', 'Mini crossword'], ['sudoku', 'easy', '🔢', 'Number puzzle'], ['nonogram', 'easy', '🧩', 'Logic grid']];
+  function trioDone(game, day) { return GM.results().some(r => r.game === game && r.daily && r.won && dk(r.at) === day); }
+  function trioStreak() {
+    let n = 0, t = Date.now();
+    const all = d => TRIO.every(([g]) => trioDone(g, d));
+    if (!all(dk(t))) t -= 86400000;
+    while (n < 999 && all(dk(t))) { n++; t -= 86400000; }
+    return n;
+  }
+  function trio() {
+    const today = dk(Date.now()), done = TRIO.filter(([g]) => trioDone(g, today)).length;
+    const box = el('section', 'gm-trio');
+    box.append(el('h2', '', `📅 Daily trio ${done === 3 ? '✓' : `· ${done}/3`}`), el('p', 'muted small', `Three small puzzles, new every day · 🔥 ${trioStreak()} day streak`));
+    const row = el('div', 'gm-trio-row');
+    TRIO.forEach(([g, lv, icon, name]) => {
+      const ok = trioDone(g, today), b = btn('', 'gm-trio-b' + (ok ? ' done' : ''), () => { if (!game(g)) return; if (ok) showGame(g); else startNew(g, lv, true); });
+      b.append(el('span', '', ok ? '✅' : icon), el('b', '', name), el('small', '', ok ? 'Done today' : 'Play'));
+      row.append(b);
+    });
+    box.append(row);
+    return box;
   }
 
   /* ------------------------------- one game ------------------------------- */

@@ -23,6 +23,9 @@
  *  COUPLE.now()              the helper's clock (live games use it so both see GO at the same time)
  *  COUPLE.me / partner / name(who) / online / state
  *  COUPLE.gate(root)         draws "connect first" with a link to 💞 Couple space; returns false then
+ *  COUPLE.hug(kind, note)    💗 "thinking of you" – your partner sees floating hearts on any Couple page
+ *                            (and a banner on the main page) the next time they open Cardex
+ *  COUPLE.peek()             main page: one quick look for new hearts (no WebSocket)
  * ============================================================================
  */
 (function () {
@@ -57,6 +60,7 @@
     if (!j || !j.state) return;
     C.me = j.me || C.me; C.state = j.state; if (j.online) C.online = j.online;
     listeners.forEach(fn => { try { fn(C.state); } catch (e) { console.error(e); } });
+    arrivals();
     tickIfLive();
   }
 
@@ -117,6 +121,33 @@
     if (live && !ticker) ticker = setInterval(() => { if (ws && ws.readyState === 1) ws.send('{"t":"tick"}'); else api('state').then(take).catch(() => {}); }, 1000);
     if (!live && ticker) { clearInterval(ticker); ticker = null; }
   }
+
+  /* --------------------------- 💗 thinking of you --------------------------- */
+  C.hug = (kind, note) => C.act({ type: 'hug', kind, note });
+  const SEEN = 'coupleHugSeen';
+  function fresh() {
+    const s = C.state; if (!s || !s.hugs || !C.me) return [];
+    const seen = Number(HUB.store.get(SEEN, 0)) || 0;
+    return s.hugs.filter(h => h.by === C.partner() && h.at > seen);
+  }
+  function arrivals() {
+    const list = fresh(); if (!list.length) return;
+    HUB.store.set(SEEN, list[0].at);
+    const h = list[0];
+    C.burst(h.kind);
+    HUB.toast(`${h.kind} ${C.name(h.by)} is thinking of you${h.note ? ' – “' + h.note + '”' : ''}${list.length > 1 ? ` (+${list.length - 1})` : ''}`);
+  }
+  /** floating hearts across the screen */
+  C.burst = (kind = '❤️') => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const box = HUB.el('div', 'cp-burst'); box.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 18; i++) { const sp = HUB.el('span', '', kind); sp.style.left = (5 + Math.random() * 90) + '%'; sp.style.animationDelay = (Math.random() * 0.9) + 's'; sp.style.fontSize = (18 + Math.random() * 26) + 'px'; box.append(sp); }
+    document.body.append(box); setTimeout(() => box.remove(), 3600);
+  };
+  C.peek = async () => {
+    if (!C.ready()) return null;
+    try { const j = await api('state'); C.me = j.me; C.state = j.state; const list = fresh(); if (list.length) HUB.store.set(SEEN, list[0].at); return { hugs: list, state: j.state }; } catch { return null; }
+  };
 
   /* -------------------------------- photos -------------------------------- */
   C.photo = async id => {

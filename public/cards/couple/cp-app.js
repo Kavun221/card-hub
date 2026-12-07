@@ -8,8 +8,9 @@
  *           A button makes a strong random key to put in Cloudflare (32 random bytes).
  *         • "I have an invite": the partner opened the invite link (#join=<helper address>),
  *           types the 6-letter code and a name → gets a device token (no GitHub needed).
- *    2. connected – hero with both names and who is online, the rivalry scoreboard,
- *       tiles to 🫙 Memory jar, 💌 Date night, 🎲 Couple games, ⚡ Live duel, and what's new.
+ *    2. connected – hero with both names, who is online and ✈️ days until you meet,
+ *       💗 Thinking of you (send a heart, a hug, a good-night … with a short note – your partner
+ *       sees floating hearts), the rivalry scoreboard and tiles to all Couple extensions.
  *    3. owner tools – Invite partner (code + link to send), Remove partner, Disconnect.
  *  All data lives in the Couple helper (tools/couple-helper) → backed up to the owner's GitHub.
  * ============================================================================
@@ -22,6 +23,7 @@
   const btn = (t, cls, fn) => { const b = el('button', 'btn ' + (cls || ''), t); b.type = 'button'; b.onclick = fn; return b; };
   const field = (label, input) => { const l = el('label', 'cp-field'); l.append(el('span', '', label), input); return l; };
   const GAME = { connect4: '🔴 Connect Four', knowme: '❓ Know me', battleship: '🚢 Battleship', wordduel: '🟩 Word duel', draw: '🎨 Draw & guess', trivia: '⚡ Speed trivia', reaction: '🎯 Reaction duel' };
+  const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
   const joinUrl = () => { const m = /#join=([A-Za-z0-9_-]+)/.exec(location.hash); if (!m) return ''; try { return atob(m[1].replace(/-/g, '+').replace(/_/g, '/')); } catch { return ''; } };
 
   function draw() {
@@ -34,7 +36,22 @@
     hero.append(el('h2', '', s.names.guest ? `${s.names.owner} 💞 ${s.names.guest}` : 'Your Couple space'),
       el('p', '', s.names.guest ? 'Memories, date nights and friendly rivalry – across any distance.' : 'Invite your partner to start.'));
     const on = el('span'); hero.append(el('div', 'cp-row'), on); COUPLE.status(on);
+    if (s.visit) { const d = Math.ceil((Date.parse(s.visit.date + 'T00:00') - Date.now()) / 86400000); hero.append(el('p', 'cp-visit-chip', d > 0 ? `✈️ ${d} day${d === 1 ? '' : 's'} until ${s.visit.place || 'you meet'}` : d === 0 ? '✈️ Today you meet! 💞' : '✈️ Set your next visit')); }
     root.append(hero);
+
+    // 💗 thinking of you
+    const hp = el('section', 'panel'); hp.append(el('h3', '', `💗 Thinking of ${COUPLE.name(you)}`));
+    const note = el('input'); note.maxLength = 120; note.placeholder = 'A short note (optional)'; note.className = 'cp-note';
+    const hugs = el('div', 'cp-hugs');
+    [['❤️', 'Love'], ['🤗', 'Hug'], ['😘', 'Kiss'], ['🌙', 'Good night'], ['☀️', 'Good morning'], ['🌸', 'Thinking of you'], ['🫶', 'Proud of you'], ['☕', 'Coffee together?']].forEach(([k, t]) => {
+      const b = el('button', 'cp-hug', k); b.type = 'button'; b.title = t; b.setAttribute('aria-label', `Send ${t}`);
+      b.onclick = async () => { try { await COUPLE.hug(k, note.value.trim() || t); note.value = ''; COUPLE.burst(k); HUB.toast(`${k} sent to ${COUPLE.name(you)}`); } catch (e) { HUB.toast(e.message); } };
+      hugs.append(b);
+    });
+    hp.append(hugs, note);
+    const last = (s.hugs || []).slice(0, 4);
+    if (last.length) { const ul = el('p', 'muted small'); ul.textContent = last.map(h => `${h.kind} ${h.by === me ? 'you' : COUPLE.name(h.by)}${h.note ? ': ' + h.note : ''} · ${ago(h.at)}`).join('  ·  '); hp.append(ul); }
+    root.append(hp);
 
     // scoreboard
     const sb = el('section', 'panel');
@@ -53,6 +70,9 @@
     const g = el('div', 'cp-grid');
     [['memoryjar', '🫙', 'Memory jar', `${s.memories.length} ${s.memories.length === 1 ? 'memory' : 'memories'}`], ['datenight', '💌', 'Date night', dateTxt],
      ['couplegames', '🎲', 'Couple games', turns ? `${turns} game${turns > 1 ? 's' : ''} waiting for you` : 'Start a game'], ['coupleduel', '⚡', 'Live duel', s.live && s.live.status === 'lobby' && !s.live.ready[me] ? `${COUPLE.name(you)} challenged you!` : 'Play live together']]
+      .concat([['dailyq', '❔', 'Daily question', (() => { const d = s.daily && s.daily[s.today]; return d && d.a[me] ? (d.a[you] ? '✓ Both answered today' : `Waiting for ${COUPLE.name(you)}`) : 'Today’s question is waiting'; })()],
+        ['visit', '✈️', 'Visit countdown', s.visit ? `${Math.max(0, Math.ceil((Date.parse(s.visit.date + 'T00:00') - Date.now()) / 86400000))} days to go` : 'When do you meet next?'],
+        ['watchlist', '🍿', 'Watch-list', `${(s.watch || []).filter(w => !w.watched).length} to watch together`]])
       .forEach(([id, icon, name, sub]) => { const a = el('a', 'cp-tile'); a.href = `../${id}/`; a.append(el('span', 'big', icon), el('b', '', name), el('small', '', sub)); g.append(a); });
     root.append(g);
 
