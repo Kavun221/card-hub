@@ -21,7 +21,7 @@
  */
 'use strict';
 
-const VERSION = 'cardex-v28';
+const VERSION = 'cardex-v29';
 
 // Files saved on install so the app works offline right away (paths relative to this file)
 const CORE = [

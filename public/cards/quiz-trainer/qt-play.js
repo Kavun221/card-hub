@@ -5,6 +5,9 @@
  *  The running attempt is kept in QT.session:
  *    quiz      the quiz being taken
  *    set       the settings used (from, to, shuffleQ, shuffleA, instant, auto, pass)
+ *              score = running score bar above the question (right · wrong · % of the checked ones)
+ *              autoNext / nextDelay = go to the next question by itself, nextDelay seconds after the
+ *              answer is shown (exam mode: after enough answers are picked); a “Stay” button cancels
  *              auto = reveal the answer by itself once the needed number of options is picked
  *              (needCount: 1 for a single answer, 2/3… for “Choose N”) or every match row is filled
  *    qs        the questions of this attempt, in the order they are asked
@@ -79,6 +82,7 @@ window.QT = window.QT || {};
     QT.setTop(S.quiz.title + (S.subset ? ' – practice' : S.full ? '' : ` – Q${S.set.from}–${S.set.to}`), true);
     const v = $('#view'); v.textContent = '';
     const pr = el('div', 'progress'); const bar = el('div'); bar.style.width = pct(S.i + 1, S.qs.length) + '%'; pr.append(bar); v.append(pr);
+    if (S.set.score && !S.finished) v.append(scoreBar(S));
 
     const c = el('div', 'qcard');
     const h = el('div', 'qhead');
@@ -168,7 +172,50 @@ window.QT = window.QT || {};
     nav.append(prev, next, el('div', 'sp'), fin);
     v.append(nav);
     const dots = el('div', 'dots'); dots.id = 'dots'; v.append(dots); drawDots();
+    autoNext(S, q, shown, acts);
   };
+
+  /** 📊 running score: counts only questions whose answer has been shown (so it is never a spoiler) */
+  function scoreBar(S) {
+    let right = 0, wrong = 0, open = 0;
+    S.qs.forEach(q => {
+      const a = S.ans[q.id];
+      if (S.shown[q.id]) { const r = isRight(q, a); if (r === true) right++; else if (r === false) wrong++; }
+      else if (answered(q, a)) open++;
+    });
+    const done = right + wrong, box = el('div', 'scorebar');
+    box.setAttribute('aria-live', 'polite');
+    box.append(el('span', 'sb-g', `✓ ${right}`), el('span', 'sb-r', `✗ ${wrong}`),
+      el('span', 'sb-p', done ? `${Math.round(right / done * 100)} %` : '– %'),
+      el('span', 'sb-m', `${done} checked${open ? ` · ${open} answered, not checked` : ''} · ${S.qs.length - done - open} to go`));
+    if (done) { const m = el('div', 'sb-bar'); const f = el('span'); f.style.width = (right / done * 100) + '%'; m.append(f); box.append(m); }
+    return box;
+  }
+
+  /** ⏭ jump to the next question by itself (once per question – going back never jumps again).
+   *  A redraw of the same question (e.g. you change a pick in exam mode) keeps the countdown. */
+  let pending = null;            // { q, end, timer }
+  function autoNext(S, q, shown, acts) {
+    if (!S.set.autoNext || S.finished || S.i >= S.qs.length - 1) return;
+    S.jumped = S.jumped || {};
+    const info = el('span', 'nextin'), stay = el('button', 'stay', 'Stay'); stay.type = 'button';
+    const show = () => {
+      const paint = () => { if (!pending || pending.q !== q) return; info.textContent = `⏭ Next in ${Math.max(0, Math.ceil((pending.end - Date.now()) / 1000))} s`; if (Date.now() < pending.end) setTimeout(paint, 250); };
+      acts.append(info, stay); paint();
+      stay.onclick = () => { if (pending) clearTimeout(pending.timer); pending = null; info.remove(); stay.remove(); };
+    };
+    if (pending && pending.q === q && pending.end > Date.now()) return show();
+    if (S.jumped[q.id]) return;
+    const exam = !S.set.instant && !S.set.auto;
+    const a = S.ans[q.id];
+    const ready = shown || (exam && (q.type === 'match' ? (q.pairs || []).every((p, i) => a && a[i]) : (a || []).length >= needCount(q)));
+    if (!ready) return;
+    S.jumped[q.id] = true;
+    if (pending) clearTimeout(pending.timer);
+    const ms = (Number(S.set.nextDelay) || 2) * 1000;
+    pending = { q, end: Date.now() + ms, timer: setTimeout(() => { const p = pending; pending = null; if (QT.session === S && p && S.qs[S.i] === p.q) go(1); }, ms) };
+    show();
+  }
 
   function drawDots() {
     const S = QT.session, d = $('#dots'); if (!d) return;
@@ -232,7 +279,7 @@ window.QT = window.QT || {};
       pct: pct(right, scoredQs.length), secs: Math.round((Date.now() - S.start) / 1000),
       from: S.subset ? null : S.set.from, to: S.subset ? null : S.set.to, count: S.qs.length, total: S.total,
       full: S.full, subset: S.subset,
-      shuffleQ: S.set.shuffleQ, shuffleA: S.set.shuffleA, instant: S.set.instant, auto: !!S.set.auto,
+      shuffleQ: S.set.shuffleQ, shuffleA: S.set.shuffleA, instant: S.set.instant, auto: !!S.set.auto, score: !!S.set.score, autoNext: !!S.set.autoNext, nextDelay: S.set.nextDelay || 2,
       wrongIds: scoredQs.filter(q => !isRight(q, S.ans[q.id])).map(q => q.id)
     };
     S.finished = true;

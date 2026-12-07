@@ -23,6 +23,13 @@
   const { $, el } = HUB;
   HUB.cardShell('movies');
   const store = HUB.records('movies', 'movies/list.json');
+  // the keys, only when you choose to keep them in your private data repo (see setup())
+  const keyStore = HUB.records('moviekeys', 'movies/keys.json');
+  keyStore.onChange(() => {
+    const d = $('#dlg');
+    if (d.open && d.dataset.kind === 'keys' && MV.ready()) { d.close(); HUB.toast('🔑 Your key arrived from your other device'); }   // synced in while the key window was open
+    if (!d.open && !$('#deckOv')) home();
+  });
   const root = $('#mv');
   const LANGS = [['', 'Any language'], ['en', 'English'], ['no', 'Norwegian'], ['sv', 'Swedish'], ['da', 'Danish'], ['ta', 'Tamil'], ['hi', 'Hindi'], ['te', 'Telugu'], ['ml', 'Malayalam'], ['ko', 'Korean'], ['ja', 'Japanese'], ['zh', 'Chinese'], ['fr', 'French'], ['de', 'German'], ['es', 'Spanish'], ['it', 'Italian'], ['tr', 'Turkish']];
   const COUNTRIES = [['', 'Any country'], ['US', 'USA'], ['GB', 'United Kingdom'], ['NO', 'Norway'], ['SE', 'Sweden'], ['DK', 'Denmark'], ['IN', 'India'], ['LK', 'Sri Lanka'], ['KR', 'South Korea'], ['JP', 'Japan'], ['FR', 'France'], ['DE', 'Germany'], ['ES', 'Spain'], ['IT', 'Italy'], ['CA', 'Canada'], ['AU', 'Australia']];
@@ -41,10 +48,17 @@
   const matches = t => (f.type === 'both' || t.kind === f.type) && (!f.lang || t.lang === f.lang) && (!f.country || (t.country || []).includes(f.country) || t.rec) && (!f.from || t.year >= String(f.from)) && (!f.to || t.year <= String(f.to));
 
   /* ---------------------------------- home ---------------------------------- */
+  // home() waits for the genre list, so two calls close together (sync arriving, the key dialog
+  // closing, coming back to the app) could both draw – the screen then showed everything twice.
+  // Each call takes a number; only the newest one draws.
+  let homeRun = 0;
   async function home() {
+    const run = ++homeRun;
     root.textContent = '';
     if (!MV.ready()) { setup(true); return; }
     try { genres = await MV.genres(); } catch { genres = {}; }
+    if (run !== homeRun) return;
+    root.textContent = '';
     const p = el('div', 'panel');
     p.append(el('h2', '', 'What do you want to watch?'));
     const types = el('div', 'chips');
@@ -86,16 +100,27 @@
   const save = () => HUB.store.set('mvFilters', f);
 
   function setup(first) {
-    const d = $('#dlg'); d.textContent = ''; const k = MV.keys();
+    const d = $('#dlg'); d.textContent = ''; d.dataset.kind = 'keys'; const k = MV.keys();
     d.append(el('h2', '', '🔑 Movie data keys'));
-    d.append(el('p', 'small muted', 'Cardex gets films and series from TMDB, a big free film database. You need your own free key – it takes two minutes and is saved only on this device.'));
+    d.append(el('p', 'small muted', 'Cardex gets films and series from TMDB, a big free film database. You need your own free key – it takes two minutes. It is saved on this device and, if you tick ☁ below, in your private data repo for your other devices.'));
     const ol = el('ol', 'small'); ['Make a free account on themoviedb.org.', 'Settings → API → “Create” → Developer, accept, fill in (personal use).', 'Copy the “API Key” (or the “API Read Access Token”) and paste it below.', 'Optional – Rotten Tomatoes / IMDb scores: get a free key at omdbapi.com/apikey.aspx and paste it too.'].forEach(t => ol.append(el('li', '', t))); d.append(ol);
     const f1 = el('input'); f1.type = 'password'; f1.autocomplete = 'off'; f1.placeholder = k.tmdb ? 'saved – paste a new one to replace' : 'TMDB API key or read access token'; const w1 = el('label', 'fld'); w1.append(el('span', '', 'TMDB key'), f1); d.append(w1);
     const f2 = el('input'); f2.type = 'password'; f2.autocomplete = 'off'; f2.placeholder = k.omdb ? 'saved – paste a new one to replace' : 'optional'; const w2 = el('label', 'fld'); w2.append(el('span', '', 'OMDb key (for Rotten Tomatoes scores)'), f2); d.append(w2);
+    const sl = el('label', 'fld chk'); const sc = el('input'); sc.type = 'checkbox'; sc.checked = MV.keysSynced() || !k.tmdb;
+    sl.append(sc, el('span', '', '☁ Keep my keys in my private GitHub data repo, so my other devices (phone, PC) get them by themselves'));
+    d.append(sl, el('p', 'small muted', 'The repo is private and only your devices with GitHub Sync can read it. Untick to keep the keys on this device only. The keys are never put in a backup file.'));
     const r = el('div', 'row');
-    r.append(btn('Save', 'primary', async () => { MV.setKeys({ tmdb: f1.value.trim() || k.tmdb, omdb: f2.value.trim() || k.omdb }); d.close(); try { await MV.genres(); HUB.toast('Connected to TMDB 🎬'); } catch (e) { HUB.toast(e.message); } home(); }), btn(first ? 'Later' : 'Cancel', '', () => d.close()));
+    r.append(btn('Save', 'primary', async () => {
+      const nk = { tmdb: f1.value.trim() || k.tmdb, omdb: f2.value.trim() || k.omdb };
+      MV.setKeys(nk);
+      if (sc.checked && nk.tmdb) keyStore.put({ id: 'keys', tmdb: nk.tmdb, omdb: nk.omdb }); else if (keyStore.get('keys')) keyStore.remove('keys');
+      d.close(); try { await MV.genres(); HUB.toast('Connected to TMDB 🎬'); } catch (e) { HUB.toast(e.message); } home(); }), btn(first ? 'Later' : 'Cancel', '', () => d.close()));
     d.append(r); d.showModal();
-    if (first) root.append(el('div', 'empty', '🎬 Add your free TMDB key (⚙) to start swiping.'), btn('🔑 Add key', 'primary', () => setup(true)));
+    if (first && !$('#mvNoKey')) {                       // only once – pressing “Add key” again just reopens the window
+      const box = el('div'); box.id = 'mvNoKey';
+      box.append(el('div', 'empty', '🎬 Add your free TMDB key (⚙) to start swiping.'), el('p', 'small muted', 'Already added it on another device? Turn on ☁ there (⚙ → Keep my keys…) and set up GitHub Sync here – the key arrives by itself.'), btn('🔑 Add key', 'primary', () => setup(true)));
+      root.append(box);
+    }
   }
 
   /* ---------------------------------- play ---------------------------------- */
@@ -207,10 +232,10 @@
     r.append(el('span', 'grow'), btn('Close', 'primary', () => d.close()));
     d.append(r);
   }
-  $('#dlg').addEventListener('close', () => $('#dlg').classList.remove('mvd'));
+  $('#dlg').addEventListener('close', () => { $('#dlg').classList.remove('mvd'); delete $('#dlg').dataset.kind; });
 
   $('#syncSlot').append(store.badge());
   store.onChange(() => { if (!$('#deckOv') && !$('#dlg').open) home(); });
-  store.syncNow();
+  store.syncNow(); keyStore.syncNow();
   home();
 })();

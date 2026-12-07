@@ -8,7 +8,9 @@
  *          (themoviedb.org → Settings → API). Required notice: "This product uses the TMDB API
  *          but is not endorsed or certified by TMDB."
  *    OMDb  omdbapi.com – optional free key; adds the Rotten Tomatoes, IMDb and Metacritic scores.
- *  Keys are saved only on this device (hub:mvKeys) – never synced, never in a backup.
+ *  Keys are saved on this device (hub:mvKeys). If you tick “☁ Keep my keys in my private data repo”
+ *  they are ALSO saved as the synced record { id: 'keys', tmdb, omdb } in movies/keys.json, so your
+ *  other devices (with GitHub Sync set up) get them by themselves. Never in a backup file.
  *
  *  MV.keys() / MV.setKeys({ tmdb, omdb }) · MV.ready()
  *  MV.discover(filters, page)   → [title]   (filters: type movie|tv|both, lang, country, from, to)
@@ -25,7 +27,10 @@ window.MV = window.MV || {};
 (function (MV) {
   'use strict';
   const API = 'https://api.themoviedb.org/3', IMG = 'https://image.tmdb.org/t/p/';
-  MV.keys = () => Object.assign({ tmdb: '', omdb: '' }, HUB.store.get('mvKeys', {}) || {});
+  const synced = () => ((HUB.store.get('rec:moviekeys', []) || []).find(r => r.id === 'keys' && !r.deleted)) || {};
+  /** this device's keys; a key missing here is taken from the synced copy (other device) */
+  MV.keys = () => { const l = HUB.store.get('mvKeys', {}) || {}, s = synced(); return { tmdb: String(l.tmdb || s.tmdb || ''), omdb: String(l.omdb || s.omdb || '') }; };
+  MV.keysSynced = () => !!synced().tmdb;
   MV.setKeys = k => HUB.store.set('mvKeys', { tmdb: String(k.tmdb || '').trim(), omdb: String(k.omdb || '').trim() });
   MV.ready = () => MV.keys().tmdb.length >= 20;
   MV.img = (path, size = 'w500') => (path && /^\/[A-Za-z0-9._-]+$/.test(path) ? IMG + size + path : '');

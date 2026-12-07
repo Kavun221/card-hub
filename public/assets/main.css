@@ -656,3 +656,12 @@ body.fade-out { animation: fade .42s ease-in both; }
 @media (max-width: 720px) { .cx-prof b { display: none; } }
 @media (max-width: 520px) { .view-switch { justify-content: flex-start; gap: 4px; } .view-switch .v-more { margin-left: auto; } }
 @media (max-width: 430px) { .sl-title { font-size: 18px; } .sl-ftoggle { padding: 0 9px; font-size: 12.5px; } }
+
+/* ============ folded parts keep their size (8.4) ============
+   When views or worlds are folded away the bar shrinks to what is left – the free space stays
+   empty instead of the remaining buttons stretching across the screen. */
+.search-row .view-switch, .view-switch { flex: 0 0 auto; width: auto; justify-content: flex-start; gap: 2px; }
+.view-switch button { flex: none; min-width: 46px; }
+.view-switch .v-more { margin-left: 0; }
+@media (max-width: 560px) { .search-row .view-switch { flex: 0 0 auto; } .view-switch { justify-content: flex-start; } .view-switch .v-more { margin-left: 0; } }
+.sl-tabs { justify-content: flex-start; }

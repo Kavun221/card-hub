@@ -33,3 +33,4 @@ body { --accent: #e64980; }
 .mn-card { display: grid; gap: 6px; justify-items: center; text-align: center; padding: 8px; border-radius: 14px; border: 2px solid var(--hub-line); transition: border-color .1s, transform .1s; } .mn-card.hl { border-color: var(--hub-gold); transform: scale(1.04); }
 .mn-card img { width: 100%; border-radius: 10px; aspect-ratio: 2 / 3; object-fit: cover; background: var(--hub-field); } .mn-card b { font-size: 13px; } .mn-votes { min-height: 20px; }
 @media (max-width: 480px) { .mn-grid { gap: 6px; } .mn-card { padding: 4px; } }
+.fld.chk { display: flex; gap: 10px; align-items: flex-start; } .fld.chk input { width: 20px; height: 20px; flex: none; margin-top: 2px; }

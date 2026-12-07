@@ -42,7 +42,18 @@
         <button id="forget" class="btn" type="button">Forget on this device</button>
       </div>
       <div id="msg" class="msg" role="status" aria-live="polite"></div>
+      <details class="link-in">
+        <summary>📲 Got a connection code from your other device?</summary>
+        <label class="fld"><span>Connection code (starts with cardex-link:)</span><input id="linkCode" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="cardex-link:…"></label>
+        <button id="linkUse" class="btn primary" type="button">Connect with the code</button>
+      </details>
     </section>
+
+    <!-- 📦 storage: how much is synced, GitHub's limits, freeing space (sync-card.js storage()) -->
+    <section class="box" id="storageBox"></section>
+
+    <!-- 📲 connect another device: a one-time copy of this device's connection (sync-card.js linkOut()) -->
+    <section class="box" id="linkBox"></section>
 
     <section class="box">
       <h2>First time? Make the repository and the token (5 minutes, on your PC)</h2>
@@ -62,6 +73,7 @@
   <script src="../../assets/common.js"></script>
   <script src="../../assets/worlds.js"></script>
   <script src="../../assets/sync.js"></script>
+  <script src="../../assets/records.js"></script>
   <script src="sync-card.js"></script>
 </body>
 </html>

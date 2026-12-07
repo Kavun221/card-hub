@@ -22,10 +22,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  # Two jobs (GitHub's recommended layout):
+  #   build  – checks out the code, removes private cards, uploads public/ ONCE as "github-pages"
+  #   deploy – publishes that upload. If only this step fails (a GitHub hiccup such as
+  #            "Fetching artifact metadata failed"), press "Re-run failed jobs": the upload from
+  #            the build job is reused, so there is never a missing or a duplicate artifact.
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Get the code
@@ -35,16 +37,18 @@ jobs:
         run: rm -rf public/cards/converter
       - name: Set up Pages
         uses: actions/configure-pages@v5
-      # Each attempt uploads under its own name (github-pages-1, -2 …). Without this, pressing
-      # "Re-run jobs" left two uploads called "github-pages" in the same run and Publish failed
-      # with "Multiple artifacts named github-pages were unexpectedly found".
       - name: Upload the public folder
         uses: actions/upload-pages-artifact@v4
         with:
           path: './public'
-          name: github-pages-${{ github.run_attempt }}
+
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Publish
         id: deployment
         uses: actions/deploy-pages@v4
-        with:
-          artifact_name: github-pages-${{ github.run_attempt }}
