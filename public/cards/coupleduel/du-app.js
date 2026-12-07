@@ -8,6 +8,7 @@
  *    🎯 Reaction duel 5 rounds: wait for GO (a random 1.5–4 s), tap as fast as you can; tapping
  *                    too early gives your partner the point. Both phones show GO at the same
  *                    moment because the page uses the helper's clock (COUPLE.now()).
+ *  A 🧠 Trivia pack can be played here too (Trivia packs › ⚡ Duel sends its questions).
  *  Flow: lobby (one opens a game, both press Ready) → rounds → result (+1 on the scoreboard).
  *  The page sends a 'tick' every second (couple.js) so the helper can move on when time is up.
  * ============================================================================
@@ -52,7 +53,7 @@
   }
   function waiting(L) {
     const box = el('section', 'du-stage');
-    box.append(el('div', 'du-big', L.game === 'trivia' ? '⚡' : '🎯'), el('h3', '', L.game === 'trivia' ? 'Speed trivia' : 'Reaction duel'));
+    box.append(el('div', 'du-big', L.game === 'trivia' ? '⚡' : '🎯'), el('h3', '', L.game === 'trivia' ? (L.packName ? `🧠 ${L.packName} – trivia pack` : 'Speed trivia') : 'Reaction duel'));
     const r = el('div', 'du-ready');
     [me(), you()].forEach(w => r.append(el('span', 'cp-badge' + (L.ready[w] ? ' cp-turn' : ''), `${COUPLE.name(w)}: ${L.ready[w] ? 'ready ✓' : 'not ready'}`)));
     box.append(r);

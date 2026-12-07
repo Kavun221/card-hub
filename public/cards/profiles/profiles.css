@@ -1,0 +1,11 @@
+/* profiles.css – one card per person */
+.pf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; margin: 12px 0; }
+.pf-card { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px 14px; border-radius: 20px; background: var(--hub-panel); border: 1px solid var(--hub-line); color: var(--hub-ink); font: inherit; text-align: center; }
+.pf-card.on { border-color: var(--hub-accent, #7c7ff7); box-shadow: 0 0 0 2px var(--hub-accent, #7c7ff7); }
+.pf-add { border-style: dashed; cursor: pointer; justify-content: center; }
+.pf-emoji { font-size: 46px; }
+.pf-pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.pf-e { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--hub-line); background: var(--hub-field); font-size: 22px; cursor: pointer; }
+.pf-e.on { border-color: var(--hub-accent, #7c7ff7); box-shadow: 0 0 0 2px var(--hub-accent, #7c7ff7); }
+#dlg form > input { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--hub-line); background: var(--hub-field); color: var(--hub-ink); font: inherit; }
+.cp-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }

@@ -202,6 +202,8 @@
     const r = el('div', 'row');
     const a = el('a', 'btn sm', 'TMDB ↗'); a.href = x.tmdbUrl; a.target = '_blank'; a.rel = 'noopener noreferrer'; r.append(a);
     if (x.imdb) { const b = el('a', 'btn sm', 'IMDb ↗'); b.href = `https://www.imdb.com/title/${x.imdb}/`; b.target = '_blank'; b.rel = 'noopener noreferrer'; r.append(b); }
+    // 💞 add to the shared Watch-list (when a Couple space is connected on this device)
+    if (window.COUPLE && COUPLE.ready()) r.append(btn('💞 Watch together', 'sm', async () => { try { await COUPLE.act({ type: 'watch.add', title: x.title, kind: x.kind === 'tv' ? 'series' : 'movie', year: (x.date || '').slice(0, 4), note: x.providers.length ? 'Stream: ' + x.providers.slice(0, 3).join(', ') : '' }); HUB.toast('💞 Added to your Watch-list'); } catch (e) { HUB.toast(e.message); } }));
     r.append(el('span', 'grow'), btn('Close', 'primary', () => d.close()));
     d.append(r);
   }

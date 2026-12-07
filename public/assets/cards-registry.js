@@ -192,7 +192,7 @@ window.HUB_CARDS = [
     name: 'Mind Games',
     icon: '🧩',
     tagline: 'Sudoku, crosswords and more – new every time',
-    description: "Puzzles to train your brain, generated fresh every time: Sudoku (4 levels, always one solution), crosswords, word search, memory and a mental-math sprint – plus 🟩 Ordet (guess the 5-letter word in Norwegian or English) and three retro break games: 🐍 Snake, 🔢 2048 and 🧱 Blocks. A Daily puzzle that is the same on all your devices, statistics and best times.",
+    description: "Sudoku, crosswords, word search, memory, maths, Ordet, Snake, 2048, blocks and 🧩 Picture logic – new every time. 📅 Daily trio: today’s mini crossword, number puzzle and logic grid, the same on all your devices, with a streak.",
     howTo: [
       'Pick a game, then a level and “▶ New game” – or “📅 Daily” for today’s puzzle.',
       'Sudoku: tap a cell, then a number. ✎ Notes for pencil marks, 💡 Hint if you are stuck.',
@@ -897,7 +897,7 @@ window.HUB_CARDS = [
     name: "Sleep & mood",
     icon: '😴',
     tagline: "Daily check-in: sleep, mood, energy",
-    description: "A 20-second morning check-in: bedtime, wake-up time, sleep quality, mood and energy, plus tags like “late coffee” or “stress”. Week, month and 3-month charts, averages, and insights such as how your mood changes after 7 h+ of sleep.",
+    description: "Daily check-in in seconds: bedtime, wake time, sleep quality, mood and energy. See the week, month or 3 months as bars, 📈 trends of sleep, quality, mood and focus minutes side by side, and insights like “after 7 h+ you focus 25 minutes more”.",
     howTo: [
       "Tap “Check in now” every morning.",
       "Add tags for things that might affect your sleep.",
@@ -954,7 +954,7 @@ window.HUB_CARDS = [
     name: "Travel planner",
     icon: '✈️',
     tagline: "Trips, packing, plans & phrases",
-    description: "Plan trips with a countdown, ready-made packing and document checklists, a day-by-day plan, a travel budget and phrases with read-aloud from your language courses. New: 📸 a journal per trip day with highlights and stars, and 🌍 the places you have been.",
+    description: "Plan every trip: countdown, packing and document lists, a day plan, budget, phrases and a journal. 🎒 Reusable packing lists (weekend, work, cabin, beach, winter, carry-on – or your own) fill a trip in one tap.",
     howTo: [
       "+ New trip: name, place, dates, budget.",
       "Tick off 🎒 packing and 📄 documents.",
@@ -1277,7 +1277,7 @@ window.HUB_CARDS = [
     name: "Couple space",
     icon: '💞',
     tagline: "You two, any distance",
-    description: "The start of the Couple extensions: connect with your partner – they only need this site and a one-time code, no GitHub. See who is online, the rivalry scoreboard and what is waiting for you. Everything is kept by your Couple helper and backed up to your private GitHub.",
+    description: "The start of the Couple extensions: connect with your partner – they only need this site and a one-time code, no GitHub. 💗 Send a heart, hug or good-night they feel as floating hearts, see the visit countdown, who is online and the rivalry scoreboard.",
     howTo: [
       "Owner: set up the Couple helper once (private docs: couple-helper.md), then connect with the helper address and owner key.",
       "Press 💌 Invite partner and send the link and the code.",
@@ -1366,5 +1366,157 @@ window.HUB_CARDS = [
     added: '2026-12-06',
     accent: '#f59f00',
     files: ['cards/coupleduel/index.html', 'du-app.js', 'coupleduel.css']
+  },
+  {
+    id: 'convo',
+    name: "Conversation partner",
+    icon: '🗣️',
+    tagline: "Role-play in 6 languages",
+    description: "Short everyday conversations in Norwegian, French, German, Japanese, Chinese and Tamil – at the café, meeting someone, asking the way, talking about the weekend. Beginner: read, hear and pick the answer. Intermediate: listen first. Fluent: say or type your own answer and compare with a natural one.",
+    howTo: [
+      "Pick a language and a level.",
+      "Choose a scene – the partner speaks.",
+      "Answer; climb a level when you score 80 %+."
+    ],
+    status: 'ready',
+    path: 'cards/convo/index.html',
+    category: 'Learning',
+    version: '1.0',
+    added: '2026-12-07',
+    accent: '#12b886',
+    files: ['cards/convo/index.html', 'cv-data.js', 'cv-app.js', 'convo.css']
+  },
+  {
+    id: 'meetings',
+    name: "Meeting notes",
+    icon: '📝',
+    tagline: "Agenda, notes, decisions, actions",
+    description: "Notes for every meeting from a template (1:1, stand-up, project status, retro, workshop): tick off the agenda, write notes, record decisions and action items with owner and due date. Send actions to your Quick capture inbox, put the meeting in the Calendar or copy a summary for e-mail.",
+    howTo: [
+      "＋ New from a template.",
+      "Fill in agenda, notes, decisions and actions.",
+      "📥 Actions → Inbox or 📋 Copy summary."
+    ],
+    status: 'ready',
+    path: 'cards/meetings/index.html',
+    category: 'Productivity',
+    version: '1.0',
+    added: '2026-12-07',
+    accent: '#4263eb',
+    files: ['cards/meetings/index.html', 'mt-app.js', 'meetings.css']
+  },
+  {
+    id: 'nudges',
+    name: "Water & posture",
+    icon: '💧',
+    tagline: "Gentle nudges, daily water goal",
+    description: "Gentle reminders through your reminder helper: a glass of water every hour or two and a posture check while you work, between the times you choose. Track today’s glasses towards your goal (shared with Fitness) and tick off posture breaks – with a stretch idea every time.",
+    howTo: [
+      "Turn on 💧 Water and/or 🧍 Posture and pick how often.",
+      "Tap + glass when you drink.",
+      "Tap ✓ when you sat up or stretched."
+    ],
+    status: 'ready',
+    path: 'cards/nudges/index.html',
+    category: 'Health',
+    version: '1.0',
+    added: '2026-12-07',
+    accent: '#1c7ed6',
+    files: ['cards/nudges/index.html', 'nd-app.js', 'nudges.css']
+  },
+  {
+    id: 'trivia',
+    name: "Trivia packs",
+    icon: '🧠',
+    tagline: "Themed quizzes – solo or duel",
+    description: "Quiz packs about Norway, movies, cloud & IT, science, geography and music – or make your own. Play solo against the clock for a high score, or play a pack live against your partner in ⚡ Live duel.",
+    howTo: [
+      "Pick a pack.",
+      "▶ Solo for a high score, ⚡ Duel to play your partner live.",
+      "＋ Make your own pack."
+    ],
+    status: 'ready',
+    path: 'cards/trivia/index.html',
+    category: 'Fun',
+    version: '1.0',
+    added: '2026-12-07',
+    accent: '#7048e8',
+    files: ['cards/trivia/index.html', 'tv-data.js', 'tv-app.js', 'trivia.css']
+  },
+  {
+    id: 'profiles',
+    name: "Profiles",
+    icon: '👤',
+    tagline: "One device, several people",
+    description: "Share a phone or PC: every person gets their own Cardex – own extensions, progress, settings and their own GitHub sync. Switch from here or from the emoji in the main page navbar.",
+    howTo: [
+      "＋ Add a person (name + emoji).",
+      "Switch ▶ – Cardex reloads with their data.",
+      "Each person sets up their own sync."
+    ],
+    status: 'ready',
+    path: 'cards/profiles/index.html',
+    category: 'Tools',
+    version: '1.0',
+    added: '2026-12-07',
+    accent: '#868e96',
+    files: ['cards/profiles/index.html', 'pf-app.js', 'profiles.css', 'assets/profiles.js']
+  },
+  {
+    id: 'dailyq',
+    name: "Daily question",
+    icon: '❔',
+    tagline: "One question a day for you two",
+    description: "A new question every day for the two of you. Write your answer – your partner’s answer stays locked until you have answered too. Keep a streak of days you both answered and look back at earlier answers.",
+    howTo: [
+      "Read today’s question.",
+      "Write your answer.",
+      "See your partner’s answer once you have both answered."
+    ],
+    status: 'ready',
+    path: 'cards/dailyq/index.html',
+    category: 'Couple',
+    version: '1.0',
+    added: '2026-12-07',
+    accent: '#e64980',
+    files: ['cards/dailyq/index.html', 'dq-data.js', 'dq-app.js', 'dailyq.css']
+  },
+  {
+    id: 'visit',
+    name: "Visit countdown",
+    icon: '✈️',
+    tagline: "Days until you meet again",
+    description: "The next time you meet: date, place and a live countdown to the second – plus a shared list of what you will do together. Shown on the Couple space too.",
+    howTo: [
+      "📅 Set the visit (date and place).",
+      "Watch the countdown together.",
+      "Add plans and tick them off when you are together."
+    ],
+    status: 'ready',
+    path: 'cards/visit/index.html',
+    category: 'Couple',
+    version: '1.0',
+    added: '2026-12-07',
+    accent: '#f76707',
+    files: ['cards/visit/index.html', 'vi-app.js', 'visit.css']
+  },
+  {
+    id: 'watchlist',
+    name: "Watch-list",
+    icon: '🍿',
+    tagline: "Movies & series to watch together",
+    description: "A shared list of movies and series for your date nights. Vote for the ones you want – titles you both want float to the top – let 🎲 pick for tonight, and rate what you watched.",
+    howTo: [
+      "＋ Add a title.",
+      "👍 Vote – both votes = 💞.",
+      "🎲 Pick for tonight, then ✓ and rate it."
+    ],
+    status: 'ready',
+    path: 'cards/watchlist/index.html',
+    category: 'Couple',
+    version: '1.0',
+    added: '2026-12-07',
+    accent: '#f03e3e',
+    files: ['cards/watchlist/index.html', 'wl-app.js', 'watchlist.css']
   }
 ];

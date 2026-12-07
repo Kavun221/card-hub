@@ -1,0 +1,8 @@
+/* watchlist.css – the bar, the list items (titles you both want glow) */
+.wl-bar { margin: 0 0 14px; }
+.wl-list { display: grid; gap: 10px; }
+.wl-item { display: flex; gap: 8px; align-items: center; padding: 12px 14px; border-radius: 16px; background: var(--hub-panel); border: 1px solid var(--hub-line); }
+.wl-item.both { border-color: var(--cp-rose); box-shadow: 0 0 0 1px var(--cp-rose); }
+.wl-item p { margin: 4px 0 0; }
+.wl-pick { text-align: center; font-size: 26px; }
+.mj-pop { text-align: center; font-weight: 800; color: var(--cp-rose); }

@@ -1,0 +1,14 @@
+/* nudges.css – the water ring, posture counter and the settings rows */
+.nd-today { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.nd-card { padding: 18px; border-radius: 20px; background: var(--hub-panel); border: 1px solid var(--hub-line); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.nd-card h3 { margin: 0; }
+.nd-ring { --p: 0%; width: 140px; height: 140px; border-radius: 50%; display: grid; place-content: center; text-align: center;
+  background: radial-gradient(closest-side, var(--hub-panel) 78%, transparent 80% 100%), conic-gradient(#339af0 var(--p), var(--hub-field) 0); }
+.nd-ring b { font: 900 30px var(--hub-mono); } .nd-ring span { font-size: 12px; color: var(--hub-muted); }
+.nd-big { font: 900 56px var(--hub-mono); line-height: 1; }
+.nd-tip { margin: 0; font-size: 14px; }
+.nd-set { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 0; border-top: 1px solid var(--hub-line); }
+.nd-set select, .nd-set input[type=time] { padding: 7px 9px; border-radius: 10px; border: 1px solid var(--hub-line); background: var(--hub-field); color: var(--hub-ink); font: inherit; }
+.nd-on { display: flex; gap: 8px; align-items: center; min-width: 8.5em; cursor: pointer; } .nd-on input { width: 20px; height: 20px; }
+.nd-slots { margin: 0 0 6px; font: 12px var(--hub-mono); color: var(--hub-muted); }
+.cp-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }

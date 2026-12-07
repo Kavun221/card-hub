@@ -63,7 +63,7 @@
       ['speed1', '⚡', 'Play a speed round', 'speed', () => [act('speed'), 1]], ['movie5', '🎬', 'Swipe 5 movies or series', 'movies', () => [rec('movies').filter(r => isToday(r.at)).length, 5]]],
     play: [['puzzle1', '🧩', 'Solve a puzzle in Mind Games', 'games', () => [(HUB.data.gameResults ? HUB.data.gameResults() : []).filter(r => r.won && isToday(r.at)).length, 1]]],
     couple: [['memory1', '🫙', 'Add a memory to the Memory jar', 'memoryjar', () => [act('memory'), 1]], ['duel1', '⚡', 'Play a Live duel', 'coupleduel', () => [act('coupleDuel'), 1]],
-      ['games1', '🎲', 'Check your Couple games', 'couplegames', () => [opened('couplegames'), 1]], ['date1', '💌', 'Look at this week’s Date night', 'datenight', () => [opened('datenight'), 1]]],
+      ['games1', '🎲', 'Check your Couple games', 'couplegames', () => [opened('couplegames'), 1]], ['date1', '💌', 'Look at this week’s Date night', 'datenight', () => [opened('datenight'), 1]], ['dq1', '❔', 'Answer the Daily question', 'dailyq', () => [act('dailyq'), 1]]],
     tools: [['sounds', '🎧', 'Study with a sound from Sounds', 'sounds', () => [opened('sounds'), 1]], ['voice', '🎙', 'Try a voice in the Voice pack', 'voice', () => [opened('voice'), 1]]],
     info: [['about', '👤', 'Visit About me', 'about-me', () => [opened('about-me'), 1]]]
   };

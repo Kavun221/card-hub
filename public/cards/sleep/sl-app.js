@@ -8,6 +8,8 @@
  *
  *  Screens: today's check-in (big emoji buttons, quick) · the last 7 / 30 days as bars
  *  (sleep hours, mood line) · averages · simple insights: “on nights with 7 h+ your mood is 0.8 higher”.
+ *  📈 Trends: sleep hours, sleep quality, mood and focus minutes (Study Timer / Focus via
+ *  HUB.data.studySecs) as lines on one time axis, with “after good nights you focus N min more”.
  *  SL.hours(bed, wake) · SL.avg(list, key) · SL.insights(list) are exported for tests and other cards
  *  (Weekly reflection and the Coach read the log via HUB.records('sleep')).
  * ============================================================================
@@ -74,6 +76,7 @@
       .forEach(([v, k]) => { const x = el('div', 'stat'); x.append(el('b', '', v), el('span', '', k)); st.append(x); });
     cp.append(st);
     root.append(cp);
+    root.append(trends(days));
     const ins = insights(list.filter(x => x.id >= days[0] || range < 30 && x.id >= lastDays(60)[0]));
     const ip = el('div', 'panel'); ip.append(el('h2', '', '💡 What your data says'));
     if (ins.length) ins.forEach(t => ip.append(el('p', '', t))); else ip.append(el('p', 'muted', 'Check in for about a week and Cardex will spot patterns between sleep, mood and your days.'));
@@ -82,6 +85,34 @@
     const hp = el('details', 'panel'); hp.append(el('summary', '', `📜 All check-ins (${list.length})`));
     list.sort((a, b) => b.id.localeCompare(a.id)).slice(0, 60).forEach(x => { const row = el('button', 'hist'); row.type = 'button'; row.textContent = `${new Date(x.id + 'T12:00').toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })} · ${x.hours || '?'} h · ${FACES.quality[(x.quality || 3) - 1]} ${FACES.mood[(x.mood || 3) - 1]} ${FACES.energy[(x.energy || 3) - 1]}${x.note ? ' · ' + x.note.slice(0, 40) : ''}`; row.onclick = () => form(x.id); hp.append(row); });
     root.append(hp);
+  }
+
+  /** 📈 four small lines on one time axis: sleep hours, quality, mood, focus minutes */
+  function trends(days) {
+    const focusMin = k => { try { const t0 = new Date(k + 'T00:00').getTime(); return Math.round((HUB.data.studySecs(t0, t0 + 86400000) || 0) / 60); } catch { return 0; } };
+    const rows = days.map(k => { const x = store.get(k) || {}; return { k, hours: x.hours || null, quality: x.quality || null, mood: x.mood || null, focus: focusMin(k) }; });
+    const p = el('div', 'panel'); p.append(el('h2', '', '📈 Trends – sleep, mood & focus'));
+    const W = 600, H = 56, n = rows.length;
+    const line = (key, max, color, label, fmt) => {
+      const wrap = el('div', 'tr-row'); wrap.append(el('span', 'tr-lbl', label));
+      const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('preserveAspectRatio', 'none'); svg.classList.add('tr-svg');
+      let d = '', pen = false;
+      rows.forEach((r, i) => { const v = r[key]; const x = n > 1 ? i / (n - 1) * W : W / 2; if (v == null || (key === 'focus' && v === 0 && !r.hours)) { pen = false; return; } const y = H - 4 - Math.min(1, v / max) * (H - 8); d += `${pen ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)} `; pen = true; });
+      const path = document.createElementNS(ns, 'path'); path.setAttribute('d', d.trim()); path.setAttribute('fill', 'none'); path.setAttribute('stroke', color); path.setAttribute('stroke-width', '2.5'); path.setAttribute('stroke-linejoin', 'round'); path.setAttribute('vector-effect', 'non-scaling-stroke');
+      svg.append(path);
+      const vals = rows.map(r => r[key]).filter(v => v != null && (key !== 'focus' || v > 0));
+      const av = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+      wrap.append(svg, el('span', 'tr-val', vals.length ? fmt(av) : '–'));
+      return wrap;
+    };
+    p.append(line('hours', 11, '#4dabf7', '😴 Sleep', v => v.toFixed(1) + ' h'), line('quality', 5, '#9775fa', '🌟 Quality', v => v.toFixed(1) + '/5'), line('mood', 5, '#ffa94d', '🙂 Mood', v => v.toFixed(1) + '/5'), line('focus', Math.max(60, ...rows.map(r => r.focus)), '#51cf66', '🎯 Focus', v => Math.round(v) + ' min'));
+    p.append(el('p', 'small muted', 'Averages on the right · focus = minutes in Study Timer and Focus that day.'));
+    const good = rows.filter(r => r.hours >= 7), bad = rows.filter(r => r.hours && r.hours < 7);
+    if (good.length >= 2 && bad.length >= 2) {
+      const f = arr => arr.reduce((a, r) => a + r.focus, 0) / arr.length, diff = Math.round(f(good) - f(bad));
+      if (Math.abs(diff) >= 5) p.append(el('p', 'tr-ins', diff > 0 ? `🎯 After nights with 7 h+ you focus about ${diff} minutes more.` : `🤔 You focus ${-diff} minutes more after shorter nights – interesting!`));
+    }
+    return p;
   }
 
   function form(day) {
