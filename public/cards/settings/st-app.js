@@ -170,6 +170,12 @@
   async function uptime() {
     const p = panel('⏱ Uptime – last 7 days', 'The Reminder helper opens the website every 15 minutes and writes down the answer (status, time, CDN node). Needs the 8.7 helper.');
     if (!rm()) { p.append(el('p', '', 'Set up 🔔 Reminders (its helper does the watching), then come back.')); return; }
+    // 🔔 push when the site is down ~30 min (and when it is back) – needs the 8.8 helper and reminders on this device
+    const al = el('label', 'st-alert'); const ac = el('input'); ac.type = 'checkbox'; ac.checked = HUB.store.get('siteAlerts', false) === true;
+    const dev = HUB.store.get('rmDevice', null), on = !!(dev && dev.on);
+    ac.onchange = async () => { HUB.store.set('siteAlerts', ac.checked); if (window.RM && on) { try { await RM.push(); HUB.toast(ac.checked ? '🔔 You will get a push if Cardex is down for 30 minutes' : 'Down alerts off on this device'); } catch (e) { HUB.toast(e.message); } } };
+    al.append(ac, ' 🔔 Alert me on this device when the site is down for 30 minutes (and when it is back)');
+    p.append(al); if (!on) { const a = el('a', '', 'turn on reminders on this device'); a.href = R + 'cards/reminders/'; const x = el('p', 'small muted'); x.append('Push messages need 🔔 Reminders – ', a, ' first.'); p.append(x); }
     const out = el('div', '', 'Loading…'); p.append(out);
     let j; try { j = await helperGet('/uptime?days=7'); } catch (e) { out.textContent = `⚠ ${e.message} – redeploy the Reminder helper with the 8.7 worker.js to start watching.`; return; }
     out.textContent = '';
@@ -311,6 +317,42 @@
     }));
   }
 
+  /**
+   * 🧹 storage cleaner: what this device keeps, grouped, with safe clean-up buttons.
+   *   Logs & measurements → cleared at once · offline cache → refilled on the next visit ·
+   *   synced data → only “this device's copy”, and only while ☁ Sync is on (it comes back from GitHub) ·
+   *   keys → managed in 🔐 Key vault (never here) · big databases (Library, Quiz Trainer) → inside the extension.
+   */
+  async function cleaner() {
+    const p = panel('🧹 Storage on this device', 'What Cardex keeps in this browser, biggest first. Cleaning here never touches your GitHub data repo.');
+    const size = k => { try { return (k.length + (localStorage.getItem(k) || '').length) * 2; } catch { return 0; } };
+    const kb = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+    let keys = []; try { keys = Object.keys(localStorage).filter(k => k.startsWith('hub:') || k.startsWith('qt:')); } catch { keys = []; }
+    const LOGS = ['hub:perfLog', 'hub:errLog', 'hub:scamLog', 'hub:stLive', 'hub:secLast', 'hub:libLast', 'hub:goliveLast', 'hub:issuesExport', 'hub:rmLastPush'];
+    const KEYS = new Set((HUB.vault ? HUB.vault.SEALABLE : []).concat(['hub:rmDevice', 'hub:vaultLock', 'hub:vaultSealed', 'hub:vaultSeen', 'hub:pcKey', 'hub:statsKey', 'hub:ghTrafficToken']));
+    const rec = keys.filter(k => k.startsWith('hub:rec:'));
+    const logs = keys.filter(k => LOGS.includes(k));
+    const other = keys.filter(k => !rec.includes(k) && !logs.includes(k) && !KEYS.has(k));
+    let est = null; try { est = navigator.storage && await navigator.storage.estimate(); } catch { est = null; }
+    const local = keys.reduce((n, k) => n + size(k), 0);
+    const t = el('div', 'st-tiles'); t.append(tile(kb(local), 'small storage (settings, data)'), tile(est ? kb(est.usage) : '–', 'everything incl. books & offline copy'), tile(est && est.quota ? Math.round(est.usage / est.quota * 100) + ' %' : '–', 'of what the browser allows'));
+    p.append(t);
+    const row = (label, bytes, note, action) => { const r = el('div', 'st-clean'); const tx = el('div'); tx.append(el('b', '', label), el('span', 'small muted', `${kb(bytes)}${note ? ' · ' + note : ''}`)); r.append(tx); if (action) r.append(action); p.append(r); };
+    row('📈 Logs & measurements', logs.reduce((n, k) => n + size(k), 0), 'speed, errors, last check results', btn('Clear', '', () => { if (!confirm('Clear the speed log, error log, scam history and the last check results on this device?')) return; logs.forEach(k => localStorage.removeItem(k)); HUB.toast('🧹 Logs cleared'); draw(); }));
+    let cacheN = 0; try { for (const c of await caches.keys()) { if (/^cardex-|^card-hub-/.test(c)) cacheN += (await (await caches.open(c)).keys()).length; } } catch { cacheN = 0; }
+    row('📦 Offline copy of the app', 0, `${cacheN} files – refilled on the next visit`, btn('Clear', '', async () => { if (!confirm('Delete the offline copy? Cardex downloads it again next time you are online.')) return; try { for (const c of await caches.keys()) if (/^cardex-|^card-hub-/.test(c)) await caches.delete(c); } catch { /* ignore */ } HUB.toast('🧹 Offline copy cleared'); draw(); }));
+    const syncOn = HUB.sync && HUB.sync.isOn();
+    const recs = rec.map(k => [k, size(k)]).sort((a, b) => b[1] - a[1]);
+    const d = el('details', 'st-clean-d'); d.append(el('summary', '', `☁ Synced data – ${recs.length} lists, ${kb(recs.reduce((n, x) => n + x[1], 0))}`));
+    d.append(el('p', 'small muted', syncOn ? 'Clearing a list removes only this device’s copy – it comes back from your data repo at the next sync.' : 'GitHub Sync is off: these lists exist only on this device, so they can’t be cleared here (that would lose them).'));
+    recs.slice(0, 40).forEach(([k, n]) => { const name = k.slice(8), r = el('div', 'st-clean'); r.append(el('span', 'small', `${name} – ${kb(n)}`)); if (syncOn) r.append(btn('Clear copy', '', () => { if (!confirm(`Clear this device’s copy of “${name}”? It is fetched again from GitHub.`)) return; localStorage.removeItem(k); HUB.toast('Cleared – it comes back at the next sync'); draw(); })); d.append(r); });
+    p.append(d);
+    row('⚙️ Settings and small data', other.reduce((n, k) => n + size(k), 0), `${other.length} entries – kept`);
+    row('🔑 Access keys', [...KEYS].filter(k => keys.includes(k)).reduce((n, k) => n + size(k), 0), 'managed in 🔐 Key vault', (() => { const a = el('a', 'btn', '🔐 Key vault'); a.href = R + 'cards/vault/'; return a; })());
+    let dbs = []; try { dbs = indexedDB.databases ? await indexedDB.databases() : []; } catch { dbs = []; }
+    if (dbs.length) row('📚 Big databases', 0, dbs.map(x => x.name).join(', ') + ' – clean up inside Library / Quiz Trainer');
+  }
+
   /* ------------------------------ ⚙ app ------------------------------ */
   async function app() {
     const R0 = (window.HUB_RELEASES || [])[0];
@@ -323,6 +365,10 @@
       try { const reg = await navigator.serviceWorker.getRegistration(R || './'); if (reg) await reg.update(); const keys = await caches.keys(); await Promise.all(keys.filter(k => /^cardex-|^card-hub-/.test(k)).map(k => caches.delete(k))); } catch { /* ignore */ }
       HUB.toast('Getting the newest version…'); setTimeout(() => location.reload(), 600);
     }), el('p', 'small muted', 'Fetches the newest files – use it if something still looks old after an update (like a card that should be open). Your data is not touched.'));
+    // 🧭 tour again
+    const tp = panel('🧭 Tour'); tp.append(el('p', 'small muted', 'A 4-step walk through the main page: search, views, Store and the round buttons.'));
+    const ta = el('a', 'btn', '🧭 Show the tour again'); ta.href = R + 'index.html?tour=1#cards'; ta.onclick = () => { try { localStorage.removeItem('hub:tourDone'); } catch { /* ignore */ } }; tp.append(ta);
+    await cleaner();
     const l = panel('🔗 Related');
     [['vault', 'Keys on this device'], ['security', 'Security problems and go-live checklist'], ['privacy', 'What is stored and how to delete it'], ['backup', 'Download or restore your data'], ['sync', 'GitHub Sync'], ['golive', 'Own domain'], ['install', 'Install as an app'], ['releases', 'What is new']].forEach(([id, t2]) => { const c = HUB.card(id); if (!c) return; const a = el('a', 'st-link'); a.href = R + c.path; a.append(el('span', '', c.icon), el('b', '', c.name), el('small', 'muted', t2)); l.append(a); });
   }

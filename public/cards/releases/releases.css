@@ -2,3 +2,4 @@
 .rn-rel h3 { margin: 0; display: flex; gap: 8px; align-items: center; } .rn-rel ul { padding-left: 1.2em; margin: 6px 0 0; } .rn-rel li { margin: 4px 0; }
 .rn-rel.latest { border-color: var(--hub-accent, #7048e8); }
 .rn-new { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: #e03131; color: #fff; }
+.rn-mail { display: grid; gap: 8px; } .rn-mail h3 { margin: 0; } .rn-to { width: 100%; font: inherit; padding: 8px; border-radius: 10px; }

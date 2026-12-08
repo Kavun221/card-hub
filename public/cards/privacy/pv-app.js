@@ -40,7 +40,8 @@
       '🔔 Reminders (optional): the reminder helper keeps your push subscription and reminder times so it can send notifications.',
       'Visitor statistics (only on Cloudflare Pages): one anonymous count per person per day with the approximate place – no IP address and no cookie are stored, and Do Not Track / Global Privacy Control are respected. Only the owner can see the numbers.',
       '📡 Speed measurements and script errors (for ⚙ Settings) are kept in this browser only – the last 300 page loads and 80 errors; keys in error messages are masked.',
-      '🕵️ Messages you check in Scam inbox never leave the device; a short history is kept only if you tick it.']),
+      '🕵️ Messages you check in Scam inbox never leave the device; a short history is kept only if you tick it.',
+      '📬 E-mail addresses you add for “Tell people what’s new” stay on this device; Cardex only opens your own mail app with them.']),
     h('Services that receive data'),
     p('Only when you use the feature in question:', 'small muted'));
   const t = el('table', 'pv-table'); const hr = el('tr'); ['Service', 'What it gets', 'Only when', 'Where'].forEach(x => hr.append(el('th', '', x))); t.append(hr);
