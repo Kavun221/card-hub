@@ -1,0 +1,8 @@
+/* privacy.css – readable text column, the services table scrolls sideways on phones, clean print */
+#pvx { max-width: 760px; line-height: 1.55; }
+#pvx h3 { margin: 22px 0 6px; } #pvx ul { padding-left: 1.2em; } #pvx li { margin: 4px 0; }
+.pv-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.pv-scroll { overflow-x: auto; }
+.pv-table { border-collapse: collapse; width: 100%; font-size: 13px; min-width: 560px; }
+.pv-table th, .pv-table td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--hub-line); }
+@media print { .pv-row, .pv-dev, header, nav, .hub-crumbs { display: none !important; } body { background: #fff; color: #000; } }

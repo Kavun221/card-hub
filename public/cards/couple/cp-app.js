@@ -80,6 +80,7 @@
     const tools = el('section', 'panel'); tools.append(el('h3', '', me === 'owner' ? '🔑 Owner tools' : '⚙️ This device'));
     const row = el('div', 'cp-row');
     if (me === 'owner') row.append(btn('💌 Invite partner', 'primary', invite), btn('Remove partner', 'danger', revoke));
+    if (me === 'guest') row.append(btn('🚪 Leave and delete my data', 'danger', forget));
     row.append(btn('✎ My name', '', rename), btn('Disconnect this device', '', () => { if (confirm('Disconnect this device from the Couple space? (Nothing is deleted.)')) { COUPLE.leave(); draw(); } }));
     tools.append(row, el('p', 'muted small', me === 'owner' ? 'Everything is backed up to your private GitHub repo (folder couple/) by the helper. Your partner never sees your GitHub token.' : 'You joined with an invite code. Your data is kept by your partner’s Couple helper.'));
     root.append(tools);
@@ -136,8 +137,16 @@
     } catch (e) { HUB.toast(e.message); }
   }
   async function revoke() {
-    if (!confirm('Remove your partner’s devices and cancel open invite codes? Your shared memories and games stay.')) return;
-    try { await COUPLE.revoke(); HUB.toast('Partner removed – send a new invite to let them back in'); } catch (e) { HUB.toast(e.message); }
+    if (!confirm('Remove your partner’s devices and cancel open invite codes?')) return;
+    const purge = confirm('Also DELETE everything your partner added (their memories and photos, answers, hugs, watch-list items, games and scores)?\n\nOK = delete their data · Cancel = keep it');
+    try { await COUPLE.revoke(purge); HUB.toast(purge ? 'Partner removed and their data deleted' : 'Partner removed – send a new invite to let them back in'); } catch (e) { HUB.toast(e.message); }
+  }
+  /** 🚪 the partner leaves: the helper deletes everything they added (also their photos in the backup) */
+  async function forget() {
+    const t = prompt('This deletes everything YOU added to the Couple space – memories and photos, daily answers, hugs, watch-list items, games and scores – and disconnects all your devices. It cannot be undone.\n\nType DELETE to continue.');
+    if (t === null) return;
+    if (t.trim().toUpperCase() !== 'DELETE') { HUB.toast('Nothing deleted'); return; }
+    try { await COUPLE.forget(); HUB.toast('🚪 You left – your data was deleted'); draw(); } catch (e) { HUB.toast(e.message); }
   }
   async function rename() {
     const n = prompt('Your name', COUPLE.name(COUPLE.me)); if (!n) return;
