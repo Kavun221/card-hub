@@ -123,7 +123,7 @@ window.RM = window.RM || {};
     if (!dev.on || !RM.ready() || !RM.supported()) return false;
     const sub = await subscription(false);
     if (!sub) return false;
-    const r = await call('/save', { id: dev.id, sub: sub.toJSON(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone, name: /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : 'Computer', reminders: RM.list(), flashDueAt: RM.flashDueAt() });
+    const r = await call('/save', { id: dev.id, sub: sub.toJSON(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone, name: /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : 'Computer', reminders: RM.list(), flashDueAt: RM.flashDueAt(), siteAlerts: HUB.store.get('siteAlerts', false) === true });
     HUB.store.set('rmLastPush', Date.now());
     return r;
   };

@@ -108,7 +108,8 @@
 
     // toolbar
     const s = $('#search');
-    s.addEventListener('input', () => { query = s.value.trim().toLowerCase(); refresh(); });
+    s.addEventListener('input', () => { query = s.value.trim().toLowerCase(); refresh(); savedSearches(); });
+    savedSearches();
     $('#vCarousel').addEventListener('click', () => setView('carousel'));
     $('#vGrid').addEventListener('click', () => setView('grid'));
     $('#vWorlds').addEventListener('click', () => setView('worlds'));
@@ -263,7 +264,7 @@
 
   let bannerDone = false;
   function showSelect(animate) {
-    if (!bannerDone) { bannerDone = true; coupleBanner(); releaseBanner(); vaultBanner(); setTimeout(() => window.HUB.issues && HUB.issues.maybeExport(), 6000); setTimeout(restoreReturn, 0); }   // 💗 + ◀ back – once the cards screen is visible
+    if (!bannerDone) { bannerDone = true; coupleBanner(); releaseBanner(); vaultBanner(); setTimeout(() => window.HUB.issues && HUB.issues.maybeExport(), 6000); if (HUB.tour) HUB.tour.maybe(); setTimeout(restoreReturn, 0); }   // 💗 + ◀ back – once the cards screen is visible
     $('#welcome').hidden = true;
     const s = $('#select');
     s.hidden = false;
@@ -287,6 +288,30 @@
   }
 
   /** Rebuild both views. keepId: the card that should stay in the middle (if still visible). */
+  /**
+   * 📌 saved searches (hub:savedSearches, this device, max 8): a 📌 appears in the search box while you
+   * type; saved ones are small chips under the search row (only when there are any – no empty row).
+   * Tap a chip to search again, ✕ to remove it.
+   */
+  function savedSearches() {
+    const s = $('#search'), list = (HUB.store.get('savedSearches', []) || []).filter(Boolean).slice(0, 8);
+    let pin = $('#pinSearch');
+    if (!pin) { pin = el('button', 'pin-search', '📌'); pin.id = 'pinSearch'; pin.type = 'button'; pin.title = 'Save this search'; pin.setAttribute('aria-label', 'Save this search'); s.parentElement.append(pin);
+      pin.onclick = () => { const q = s.value.trim(); if (!q) return; const l = [q].concat((HUB.store.get('savedSearches', []) || []).filter(x => x.toLowerCase() !== q.toLowerCase())).slice(0, 8); HUB.store.set('savedSearches', l); HUB.toast('📌 Search saved'); savedSearches(); }; }
+    const q = s.value.trim();
+    pin.hidden = !q || list.some(x => x.toLowerCase() === q.toLowerCase());
+    let row = $('#savedRow');
+    if (!list.length) { if (row) row.remove(); return; }
+    if (!row) { row = el('div', 'saved-row'); row.id = 'savedRow'; row.setAttribute('aria-label', 'Saved searches'); $('.search-row').after(row); }
+    row.textContent = '';
+    list.forEach(x => {
+      const c = el('span', 'saved-chip' + (x.toLowerCase() === q.toLowerCase() ? ' on' : ''));
+      const go = el('button', 'saved-go', '🔎 ' + x); go.type = 'button'; go.onclick = () => { const same = s.value.trim().toLowerCase() === x.toLowerCase(); s.value = same ? '' : x; query = s.value.trim().toLowerCase(); refresh(); savedSearches(); };
+      const del = el('button', 'saved-x', '✕'); del.type = 'button'; del.setAttribute('aria-label', 'Remove saved search ' + x); del.onclick = () => { HUB.store.set('savedSearches', list.filter(y => y !== x)); savedSearches(); };
+      c.append(go, del); row.append(c);
+    });
+  }
+
   function refresh(keepId) {
     const keep = keepId !== undefined ? keepId : (visible[current] && visible[current].id);
     visible = filtered();

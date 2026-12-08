@@ -23,6 +23,8 @@
  *    GET  /health                             → { ok, colo, time }   which Cloudflare data centre answered
  *    GET  /uptime?days=7                      → the site's uptime samples (📡 Site monitor, 8.7)
  *  Site watch (8.7): every 15 minutes the cron also opens the Cardex site once and keeps
+ *    (8.8) after 2 failed checks in a row (≈ 30 min) every device that asked for it (⚙️ Settings → Uptime)
+ *    gets one push “Cardex is down”, and one “back up” when it answers again (KV key up:alert).
  *    { time, HTTP status, milliseconds, CDN node } – one KV write per sample (96 a day), kept 40 days.
  *    SITE_URL (optional variable) = the address to watch; default: the GitHub Pages site.
  *                           (only if the secrets AZURE_SPEECH_KEY and AZURE_SPEECH_REGION are set)
@@ -119,6 +121,7 @@ export default {
         tz: validTz(body.tz) ? body.tz : 'UTC',
         name: String(body.name || '').slice(0, 40),
         flashDueAt: Number(body.flashDueAt) || 0,
+        siteAlerts: body.siteAlerts === true,                        // 📡 push me when the site is down (8.8)
         reminders: (Array.isArray(body.reminders) ? body.reminders : []).slice(0, MAX_REMINDERS).map(r => cleanReminder(r, lastKeys)).filter(Boolean),
         saved: Date.now()
       };
@@ -166,6 +169,22 @@ async function watchSite(env, t) {
   if (list.some(x => Math.abs(x.t - t) < 600000)) return;            // already sampled this quarter
   list.push({ t, s, ms: Date.now() - t0, n: node, c: cache });
   await env.REMINDERS.put(key, JSON.stringify(list.slice(-110)), { expirationTtl: 40 * 86400 });
+  await siteAlert(env, list, t);
+}
+
+/** 📡 down for 2 checks in a row → one push; up again after an alert → one “back up” push */
+async function siteAlert(env, today, t) {
+  const ok = x => x.s >= 200 && x.s < 400;
+  let recent = today.slice(-2);
+  if (recent.length < 2) { try { const y = JSON.parse(await env.REMINDERS.get('up:' + new Date(t - 86400000).toISOString().slice(0, 10)) || '[]'); recent = y.slice(-1).concat(today).slice(-2); } catch { /* first day */ } }
+  const alerted = await env.REMINDERS.get('up:alert');
+  const down = recent.length === 2 && recent.every(x => !ok(x)), up = recent.length && ok(recent[recent.length - 1]);
+  if (!(down && !alerted) && !(up && alerted)) return;
+  const msg = down
+    ? { title: '🔴 Cardex is down', body: `The site has not answered for about 30 minutes (${recent.map(x => x.s || 'no answer').join(', ')}). ⚙️ Settings → Uptime has the details.`, url: './cards/settings/', tag: 'site-down' }
+    : { title: '🟢 Cardex is back up', body: `The site answers again after about ${Math.max(30, Math.round((t - Number(alerted)) / 60000) + 30)} minutes.`, url: './cards/settings/', tag: 'site-down' };
+  if (down) await env.REMINDERS.put('up:alert', String(t)); else await env.REMINDERS.delete('up:alert');
+  for (const id of await deviceIds(env)) { const d = await getDevice(env, id); if (d && d.siteAlerts && d.sub) { try { await sendPush(env, d.sub, msg); } catch { /* one device failing must not stop the others */ } } }
 }
 
 /* ------------------------- storage: one KV key per device ------------------------- */

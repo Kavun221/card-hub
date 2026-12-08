@@ -4,6 +4,12 @@
  * Add a new entry at the TOP with every update; keep each line short and about what users see.
  */
 window.HUB_RELEASES = [
+  { v: '8.8', date: '2026-12-08', items: [
+    '🧭 A short tour of the main page the first time you open it (again from ⚙️ Settings → App)',
+    '📌 Saved searches: pin a search and it stays as a chip under the search box',
+    '🔔 Down alerts: a push when the site has been down for 30 minutes – and when it is back',
+    '🧹 Storage cleaner in ⚙️ Settings → App: see what this device keeps and clean up safely',
+    '📬 Tell people what’s new: write the release notes as an e-mail in your own mail app'] },
   { v: '8.7', date: '2026-12-08', items: [
     '⚙️ New: Settings & site monitor – uptime and downtime, CDN nodes, speed, logs, issues, traffic and handy commands',
     '🔐 New: Key vault – every key on this device, masked and dated, with an optional passphrase lock',
