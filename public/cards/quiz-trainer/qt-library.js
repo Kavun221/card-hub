@@ -239,9 +239,14 @@ window.QT = window.QT || {};
     st.append(seg, ch); draw('full');
 
     if (atts.length) {
+      // 📄 5 / 10 / 15 / 20 rows per page (your choice, kept on this device: hub:qtHistPer), newest first;
+      // the page you were on is remembered per quiz for this visit
+      const PER = [5, 10, 15, 20].includes(HUB.store.get('qtHistPer', 10)) ? HUB.store.get('qtHistPer', 10) : 10, rows = atts.slice().reverse(), pages = Math.ceil(rows.length / PER);
+      QT.histPage = QT.histPage || {};
+      const pageNo = Math.min(Math.max(1, QT.histPage[id] || 1), pages);
       const tb = el('table', 'hist');
       tb.innerHTML = '<tr><th>Date</th><th>Questions</th><th>Score</th><th>Right</th><th>Wrong</th><th>Time</th><th>Settings</th><th>Redo</th></tr>';
-      atts.slice().reverse().forEach(a => {
+      rows.slice((pageNo - 1) * PER, pageNo * PER).forEach(a => {
         const tr = el('tr');
         const td = (txt, cls) => { const c = el('td', cls || '', txt); tr.append(c); return c; };
         td(fmtDate(a.at));
@@ -258,6 +263,21 @@ window.QT = window.QT || {};
         tb.append(tr);
       });
       st.append(tb);
+      const perSel = el('select', 'hist-per'); perSel.setAttribute('aria-label', 'Rows per page');
+      [5, 10, 15, 20].forEach(n => { const o = el('option', '', `${n} rows per page`); o.value = String(n); perSel.append(o); }); perSel.value = String(PER);
+      perSel.onchange = () => { HUB.store.set('qtHistPer', Number(perSel.value)); QT.histPage[id] = 1; QT.route(); };
+      const go = n => { QT.histPage[id] = n; const y = tb.getBoundingClientRect().top + scrollY - 80; QT.route(); requestAnimationFrame(() => window.scrollTo(0, y)); };
+      if (pages <= 1 && rows.length > 5) { const pg = el('nav', 'hist-pager'); pg.append(perSel); st.append(pg); }
+      if (pages > 1) {
+        const pg = el('nav', 'hist-pager'); pg.setAttribute('aria-label', 'History pages');
+        const b = (t, n, on, lab) => { const x = el('button', 'btn sm' + (on ? ' on' : ''), t); x.type = 'button'; x.disabled = n < 1 || n > pages || on; if (lab) x.setAttribute('aria-label', lab); x.onclick = () => go(n); return x; };
+        pg.append(b('‹', pageNo - 1, false, 'Newer attempts'));
+        // page numbers: all when few, otherwise first, last and the ones around the current page
+        const show = [...new Set([1, pages, pageNo - 1, pageNo, pageNo + 1].filter(n => n >= 1 && n <= pages))].sort((x, y) => x - y);
+        show.forEach((n, i) => { if (i && n - show[i - 1] > 1) pg.append(el('span', 'muted', '…')); pg.append(b(String(n), n, n === pageNo, `Page ${n}`)); });
+        pg.append(b('›', pageNo + 1, false, 'Older attempts'), el('span', 'small muted', `Page ${pageNo} of ${pages} · ${rows.length} attempts`), perSel);
+        st.append(pg);
+      }
     }
     v.append(st);
 

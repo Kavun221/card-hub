@@ -72,7 +72,10 @@ kbd { font: 600 12px var(--hub-mono); border: 1px solid currentColor; border-bot
 .hub-back:hover .hub-logo { transform: rotate(-8deg) scale(1.08); }
 /* breadcrumb: › World › Extension */
 .hub-crumb-sep { margin: 0 7px; opacity: .5; }
-.hub-crumb-world { font-weight: 600; }
+.hub-crumb-world { font-weight: 600; color: inherit; text-decoration: none; border-radius: 8px; padding: 4px 6px; margin: -4px -6px; }
+.hub-crumb-world:hover, .hub-crumb-world:focus-visible { background: var(--hub-field); text-decoration: underline; }
+.hub-prev { flex: none; width: 36px; height: 36px; border-radius: 12px; border: 1px solid var(--hub-line); background: var(--hub-field); color: var(--hub-ink); font: 800 22px/1 system-ui, sans-serif; cursor: pointer; display: grid; place-items: center; padding: 0 0 3px; }
+.hub-prev:hover { filter: brightness(1.15); }
 .hub-crumb-card { color: var(--hub-ink); }
 @media (max-width: 560px) { .hub-crumb-world, .hub-crumb-world + .hub-crumb-sep, .hub-back-text { display: none; } }
 /* ⌂ back to all cards – bottom-right on every card page (common.js HUB.backHelpers) */
@@ -86,6 +89,8 @@ body.has-pet, body:has(.hub-home) { padding-bottom: 84px; }
 /* ☀ / 🌙 button on the right of the top bar (theme.js + HUB.cardShell) */
 .hub-theme { border: 1px solid var(--hub-line); background: var(--hub-field); color: var(--hub-ink); border-radius: 50%; width: 36px; height: 36px; padding: 0; flex: none; font: 600 12.5px var(--hub-font); cursor: pointer; white-space: nowrap; }
 .hub-theme:hover { border-color: var(--hub-accent); }
+.hub-set { display: inline-grid; place-items: center; text-decoration: none; font-size: 16px; margin-right: -6px; transition: transform .2s; }
+.hub-set:hover { transform: rotate(40deg); }
 
 /* Toast */
 .hub-toast { position: fixed; left: 50%; bottom: 64px; transform: translate(-50%, 10px); background: #23263a; color: #fff;
@@ -108,3 +113,6 @@ body.has-pet, body:has(.hub-home) { padding-bottom: 84px; }
 .app-mode button { -webkit-tap-highlight-color: transparent; }
 .app-mode body { -webkit-touch-callout: none; }
 .hub-bar-title .hub-crumb-sep:first-child { margin-left: -6px; }
+
+/* 🆕 update bar (a new version took over while this page was open) */
+.hub-update { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 200; padding: 12px 18px; border-radius: 99px; border: 0; background: var(--hub-accent, #7048e8); color: #fff; font-weight: 700; box-shadow: 0 8px 24px #0006; cursor: pointer; }

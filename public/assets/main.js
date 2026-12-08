@@ -132,6 +132,8 @@
     let lastId = null;
     try { lastId = sessionStorage.getItem(LAST); } catch { /* ignore */ }
     refresh(lastId);
+    { const m = /^#world=([a-z0-9-]+)$/i.exec(location.hash);              // breadcrumb “🌍 World” → that world
+      if (m && GROUPS.some(g => g.id === m[1])) { prefs.view = 'worlds'; prefs.world = m[1]; savePrefs(); history.replaceState(null, '', '#cards'); try { sessionStorage.setItem(ENTERED, '1'); sessionStorage.removeItem(BACK); } catch { /* ignore */ } } }
     setView(prefs.view, true);
 
     let entered = false;
@@ -196,6 +198,14 @@
    * 🧾 “What's new” – once after an update. A first-time visitor just gets the current version marked
    * as seen (nothing to compare with). Tapping opens 🧾 Release notes; ✕ hides it until the next version.
    */
+  /** 🔒 the Key vault lock is closed – a quiet note with a way to unlock */
+  function vaultBanner() {
+    if (!HUB.vault || !HUB.vault.lock() || !HUB.vault.sealed().length) return;
+    const a = el('a', 'cx-news cx-lockbar'); a.href = 'cards/vault/';
+    a.append(el('b', '', '🔒 Your keys are locked'), el('span', '', 'Sync and helpers wait until you unlock · Unlock ›'));
+    const nav = $('.cx-nav'); if (nav) nav.after(a);
+  }
+
   function releaseBanner() {
     const R = window.HUB_RELEASES || []; if (!R[0]) return;
     const seen = HUB.store.get('seenRelease', '');
@@ -249,7 +259,7 @@
 
   let bannerDone = false;
   function showSelect(animate) {
-    if (!bannerDone) { bannerDone = true; coupleBanner(); releaseBanner(); setTimeout(restoreReturn, 0); }   // 💗 + ◀ back – once the cards screen is visible
+    if (!bannerDone) { bannerDone = true; coupleBanner(); releaseBanner(); vaultBanner(); setTimeout(restoreReturn, 0); }   // 💗 + ◀ back – once the cards screen is visible
     $('#welcome').hidden = true;
     const s = $('#select');
     s.hidden = false;

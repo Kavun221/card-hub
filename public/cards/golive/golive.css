@@ -1,0 +1,6 @@
+/* golive.css – header rows, steps, file preview */
+.gl-hero { padding: 18px; border-radius: 20px; background: var(--hub-panel); border: 1px solid var(--hub-line); margin-bottom: 12px; } .gl-hero h2 { margin: 0 0 4px; }
+.gl-h { display: grid; gap: 2px; padding: 8px 0; border-top: 1px solid var(--hub-line); } .gl-h code { font: 12px var(--hub-mono); color: var(--hub-muted); overflow-wrap: anywhere; }
+.gl-h.no b { color: #e8590c; }
+.gl-step { display: grid; grid-template-columns: auto 1fr; gap: 10px; padding: 8px 0; border-top: 1px solid var(--hub-line); cursor: pointer; } .gl-step > span { display: grid; gap: 2px; } .gl-step input { width: 18px; height: 18px; margin-top: 2px; }
+.gl-pre { font: 12px var(--hub-mono); background: var(--hub-field); padding: 10px; border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }

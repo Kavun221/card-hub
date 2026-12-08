@@ -4,6 +4,16 @@
  * Add a new entry at the TOP with every update; keep each line short and about what users see.
  */
 window.HUB_RELEASES = [
+  { v: '8.7', date: '2026-12-08', items: [
+    '⚙️ New: Settings & site monitor – uptime and downtime, CDN nodes, speed, logs, issues, traffic and handy commands',
+    '🔐 New: Key vault – every key on this device, masked and dated, with an optional passphrase lock',
+    '🕵️ New: Scam inbox – paste a message and see the warning signs',
+    '📊 New: Weekly digest – your week across Cardex, with a weekly reminder',
+    '🌐 New: Go-live helper and 📲 Install check – own domain with security headers, and installing as an app',
+    '‹ Back button and a clickable world in the top bar of every extension; swipe back goes to the page you came from',
+    '🧠 Quiz Trainer: the history shows 10 attempts per page',
+    '🆕 Cardex reloads itself (or offers to) when a new version arrives – no more old cached pages',
+    '📚 Library: syncing the helper key is now optional (off by default)'] },
   { v: '8.6', date: '2026-12-08', items: [
     '🔐 New: Privacy policy – what is stored, where, which services, and how to delete it',
     '📦 New: Library updates – checks our code libraries for changes, known security holes and newer versions',

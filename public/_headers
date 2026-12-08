@@ -1,0 +1,15 @@
+# _headers – security headers for hosts that read this file (Cloudflare Pages, Netlify).
+# GitHub Pages ignores it (and cannot send headers). Explained in 🌐 Go-live helper.
+# frame-ancestors / X-Frame-Options: other sites may not show Cardex inside a frame (clickjacking).
+# The pages' own <meta> Content-Security-Policy still applies on top of this one.
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'none'
+  X-Frame-Options: SAMEORIGIN
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), geolocation=(), payment=(), usb=(), microphone=(self)
+  Cross-Origin-Opener-Policy: same-origin
+
+/sw.js
+  Cache-Control: no-cache

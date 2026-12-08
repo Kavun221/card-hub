@@ -1,0 +1,5 @@
+# Security contact for Cardex (RFC 9116). Renew “Expires” every year (🌐 Go-live helper makes a new one).
+Contact: https://github.com/Kavun221/card-hub/security/advisories/new
+Expires: 2027-12-08T00:00:00.000Z
+Preferred-Languages: en, no
+Policy: https://kavun221.github.io/card-hub/cards/privacy/

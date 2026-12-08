@@ -98,6 +98,9 @@ window.RM = window.RM || {};
       const m = t => +t.slice(0, 2) * 60 + +t.slice(3), every = Math.max(30, Math.min(240, Number(c.every) || 90));
       for (let t = m(c.from || '09:00'), n = 0; t <= m(c.to || '21:00') && n < 16; t += every, n++) out.push({ id: safeId(`nd-${k}-${n}`), kind: 'daily', time: `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`, title, body, url });
     });
+    // 📊 Weekly digest: one weekly reminder on the day and time chosen in that card
+    const dg = recs('digest').find(r => r.id === 'settings');
+    if (dg && dg.remind && /^\d\d:\d\d$/.test(dg.time || '')) out.push({ id: 'digest-weekly', kind: 'weekly', time: dg.time, days: [Number(dg.day) || 0], title: '📊 Your week in Cardex', body: 'Your weekly digest is ready – see how the week went.', url: './cards/digest/' });
     recs('meds').filter(m => m.type === 'med' && m.remind && !m.paused).forEach(m => (m.times || []).forEach((t, i) => { if (/^\d\d:\d\d$/.test(t)) out.push({ id: safeId(`md-${m.id}-${i}`), kind: 'daily', time: t, title: `💊 ${m.name}`, body: m.dose ? `Time for ${m.dose}` : 'Time for your dose', url: './cards/meds/' }); }));
     recs('home').filter(x => x.remind !== false && (x.expires || x.warranty)).forEach(x => { const d = x.expires || x.warranty; [30, 7].forEach(n => { const k = before(d, n); if (k >= todayK) out.push({ id: safeId(`hm-${x.id}-${n}`), kind: 'once', date: k, time: '12:00', title: `${x.expires ? '📄' : '🧾'} ${x.name}: ${x.expires ? 'expires' : 'warranty ends'} in ${n} days`, body: 'Open Home & documents in Cardex.', url: './cards/home/' }); }); });
     recs('car').filter(x => x.type === 'due' && x.date).forEach(x => [14, 3].forEach(n => { const k = before(x.date, n); if (k >= todayK) out.push({ id: safeId(`car-${x.id}-${n}`), kind: 'once', date: k, time: '12:00', title: `🚗 ${x.what} in ${n} days`, body: x.vehicleName || 'Vehicle log', url: './cards/car/' }); }));

@@ -52,7 +52,13 @@ window.SC = window.SC || {};
     pagesNoCsp.length ? add(csp, 'fail', `${pagesNoCsp.length} page(s) without a Content Security Policy`, pagesNoCsp.join(', '), 'Add the CSP <meta> tag from cards/_template/index.html.') : add(csp, 'pass', `All ${pages.length} pages have a Content Security Policy`, 'Scripts can only come from Cardex itself.');
     unsafeEval.length ? add(csp, 'fail', "'unsafe-eval' is allowed", unsafeEval.join(', '), "Remove 'unsafe-eval' from script-src.") : add(csp, 'pass', "No page allows 'unsafe-eval'");
     inlineScript.length ? add(csp, 'warn', 'Inline scripts allowed or used', inlineScript.join(', '), 'Move inline code to a .js file and keep script-src \'self\'.') : add(csp, 'pass', 'No inline scripts – script-src stays \'self\'');
-    add(csp, 'warn', 'Clickjacking protection needs a server header', 'GitHub Pages cannot send HTTP headers, and frame-ancestors / X-Frame-Options do not work in a <meta> tag – another site could show Cardex inside a frame.', 'When you go live on your own domain, host it where you can set headers (e.g. Cloudflare Pages, Netlify) and add: Content-Security-Policy frame-ancestors \'none\', X-Content-Type-Options nosniff, Referrer-Policy strict-origin-when-cross-origin, Permissions-Policy, Strict-Transport-Security.');
+    let hd = null; try { const r = await fetch(ROOT + 'index.html?sc=' + Date.now(), { cache: 'no-store' }); hd = n => r.headers.get(n) || ''; } catch { hd = null; }
+    const frame = hd && (/frame-ancestors/.test(hd('content-security-policy')) || /deny|sameorigin/i.test(hd('x-frame-options'))), hsts = hd && /max-age=\d{7,}/.test(hd('strict-transport-security'));
+    frame && hsts ? add(csp, 'pass', 'Security headers are sent (HSTS, frame protection)', 'From public/_headers on this host.')
+      : add(csp, 'warn', 'Clickjacking protection and HSTS need server headers', 'Not sent on this host. GitHub Pages cannot send HTTP headers, and frame-ancestors / X-Frame-Options do not work in a <meta> tag – another site could show Cardex inside a frame.', 'Go live on Cloudflare Pages with the public/_headers file – step by step in 🌐 Go-live helper.');
+    const stx = await get('.well-known/security.txt'), exp = stx && (/^Expires:\s*(.+)$/m.exec(stx) || [])[1];
+    stx && /^Contact:/m.test(stx) && exp && new Date(exp) > new Date() ? add('App & go-live', 'pass', 'security.txt tells people where to report security problems', 'Expires ' + exp.slice(0, 10))
+      : add('App & go-live', 'warn', stx ? 'security.txt is expired or incomplete' : 'No /.well-known/security.txt', '', 'Make a new one in 🌐 Go-live helper.');
 
     // ---------- 🔑 secrets in the published code ----------
     say('Looking for secrets in the code…');
@@ -107,9 +113,13 @@ window.SC = window.SC || {};
     add('Accessibility', 'info', 'Full accessibility test (WCAG 2.1 AA) is manual', 'Automatic checks find only part of the problems. The EU Accessibility Act (in force since June 2025) applies to e-commerce, banking, transport and similar services – a personal app is not covered, but WCAG is still the standard to follow when you publish.', 'Test with the keyboard only, a screen reader (VoiceOver / TalkBack) and 200 % zoom.');
 
     // ---------- 📱 this device ----------
-    const secretsHere = ['hub:syncToken', 'hub:rmHelper', 'hub:rmDevice', 'hub:couple', 'hub:pcKey', 'hub:mvKeys', 'hub:libHelper'].filter(k => { try { const v = localStorage.getItem(k); return v && v !== '""' && v !== 'null' && v !== '{}'; } catch { return false; } });
-    add('This device', secretsHere.length ? 'info' : 'pass', secretsHere.length ? `${secretsHere.length} access key(s) stored on this device` : 'No access keys stored on this device', secretsHere.map(k => k.replace('hub:', '')).join(', '), secretsHere.length ? 'They are needed for sync and helpers. Lock this device with a code; on a shared device use 👤 Profiles or ☁ GitHub Sync → Forget.' : '');
-    try { const lib = JSON.parse(localStorage.getItem('hub:libHelper') || 'null'); if (lib && lib.key) add('Secrets', 'warn', 'The Library download-helper key is synced to your data repo', 'It is stored in plain text in library/progress.json (private repo).', 'Change the key on the helper now and then; a later version will make syncing it optional.'); } catch { /* ignore */ }
+    const secretsHere = (window.VAULT_KEYS || []).map(d => d.store).filter(k => { try { const v = localStorage.getItem(k); return v && v !== '""' && v !== 'null' && v !== '{}'; } catch { return false; } });   // list from 🔐 Key vault
+    add('This device', secretsHere.length ? 'info' : 'pass', secretsHere.length ? `${secretsHere.length} access key(s) stored on this device` : 'No access keys stored on this device', secretsHere.map(k => k.replace('hub:', '')).join(', '), secretsHere.length ? 'They are needed for sync and helpers. Keep a screen lock; see and manage them in 🔐 Key vault.' : '');
+    const VL = HUB.vault && HUB.vault.lock();
+    VL ? add('This device', 'pass', 'Key vault passphrase lock is on', VL.autoMin ? `Locks by itself after ${VL.autoMin} minutes away.` : 'Locks only when you press “Lock now”.', VL.autoMin ? '' : 'Choose an auto-lock time in 🔐 Key vault.')
+      : add('This device', 'info', 'Key vault passphrase lock is off', 'Optional extra protection for the keys on this device.', 'Turn it on in 🔐 Key vault if others can reach this device.');
+    try { const S = HUB.store.get('vaultSeen', {}) || {}; const old = (window.VAULT_KEYS || []).filter(d => d.rotateDays && S[d.store] && secretsHere.includes(d.store) && (Date.now() - S[d.store].first) / 86400000 >= d.rotateDays); if (old.length) add('Secrets', 'warn', `${old.length} key(s) are due for a change`, old.map(d => d.name).join(', '), 'Make new keys at the service (🔐 Key vault has the links).'); } catch { /* ignore */ }
+    try { const lib = JSON.parse(localStorage.getItem('hub:libHelper') || 'null'); if (lib && lib.key && HUB.store.get('libKeySync', false) === true) add('Secrets', 'warn', 'The Library download-helper key is synced to your data repo', 'It is stored in plain text in library/progress.json (private repo).', 'You chose to sync it – untick in 🔐 Key vault or Library if you do not need it.'); } catch { /* ignore */ }
     return { version, at: Date.now(), findings: F, processors: procs, files: Object.keys(src).length, pages: pages.length };
   };
 
