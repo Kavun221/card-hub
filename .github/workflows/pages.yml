@@ -32,9 +32,8 @@ jobs:
     steps:
       - name: Get the code
         uses: actions/checkout@v4
-      - name: Leave private cards out of the public site
-        # add more folders here if you make more private cards
-        run: rm -rf public/cards/converter
+      # (No private cards any more since 8.5 – the Converter is published too. To keep a card off
+      #  the public site again, add a step here:  run: rm -rf public/cards/<folder>)
       - name: Set up Pages
         uses: actions/configure-pages@v5
       - name: Upload the public folder

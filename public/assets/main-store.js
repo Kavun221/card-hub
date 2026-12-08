@@ -166,6 +166,7 @@
       shelves();
       if (hidden.size) root.append(btn('sto-reset link', `Add all ${hidden.size} hidden back`, () => { HUB.store.set(KEY, []); api.changed(); build(); }));
     }
-    return { build };
+    // ◀ back: main.js keeps the store's filter and search while you are in an extension
+    return { build, state: () => ({ filter, q }), setState: x => { if (x) { filter = x.filter || 'all'; q = x.q || ''; } } };
   };
 })();

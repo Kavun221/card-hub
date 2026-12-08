@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <!--
-  Converter card (private: the server asks for your password before this page loads).
-  Everything is converted in the browser – files never leave this computer.
+  Converter card – open to everyone on the web page and in the app (no password since 8.5).
+  Everything is converted in the browser – files never leave this device. Files are kept only in
+  this tab's memory: nothing is written to storage, synced or uploaded, and a reload forgets them.
 
   Scripts (load order matters):
     vendor/*.js     third-party libraries, checked with Subresource Integrity (integrity="sha384-…"):
@@ -40,7 +41,7 @@
       <div class="cv-brand">🔁 Converter</div>
       <input id="toolSearch" type="search" placeholder="Find a tool… (e.g. webp)" aria-label="Find a tool">
       <nav id="toolNav" aria-label="Tools"></nav>
-      <p class="privacy">🔒 Files are converted on this computer and never uploaded.</p>
+      <p class="privacy">🔒 Converted on this device, never uploaded or saved. Reload = every file is forgotten.</p>
     </aside>
     <main id="toolPanel" class="cv-panel" tabindex="-1"></main>
   </div>

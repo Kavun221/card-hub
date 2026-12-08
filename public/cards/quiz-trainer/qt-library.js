@@ -36,7 +36,7 @@ window.QT = window.QT || {};
   }
 
   QT.rangeText = (a, total) => {
-    if (a.subset) return `Wrong-only practice (${a.count})`;
+    if (a.subset) return `${a.kind === 'right' ? 'Redo of right ones' : 'Redo of wrong ones'}${a.round ? ' · round ' + a.round : ''} (${a.count})`;
     if (a.full) return `Full quiz (${a.count})`;
     if (a.from) return `Q${a.from}–${a.to} (${a.count})`;
     return `${a.count} questions`;
@@ -183,9 +183,10 @@ window.QT = window.QT || {};
     opt('instant', 'Show the answer after each question (like the quiz site). Off = exam mode, answers at the end');
     opt('auto', 'Show the answer as soon as you have picked enough answers (1 for a single answer, all of them for “Choose 2/3…”) – no need to press Show answer');
     opt('score', 'Show a running score while you play (right · wrong · % so far)');
+    opt('remember', 'Remember the questions I got wrong – offer “🔁 Redo the wrong ones” here and after each attempt, round after round');
     // jump to the next question by itself, after a pause you choose
     const an = el('label'); const ac = el('input'); ac.type = 'checkbox'; ac.checked = !!set.autoNext;
-    const ad = el('select'); [[1, '1 s'], [2, '2 s'], [3, '3 s'], [5, '5 s'], [8, '8 s']].forEach(([v, t]) => ad.append(new Option(t, v))); ad.value = String(set.nextDelay || 2); ad.disabled = !ac.checked; ad.setAttribute('aria-label', 'Pause before the next question');
+    const ad = el('select'); [[0, '0 s (at once)'], [0.25, '0.25 s'], [0.5, '0.5 s'], [0.75, '0.75 s'], [1, '1 s'], [2, '2 s'], [3, '3 s'], [5, '5 s'], [8, '8 s']].forEach(([v, t]) => ad.append(new Option(t, v))); ad.value = String(set.nextDelay ?? 2); ad.disabled = !ac.checked; ad.setAttribute('aria-label', 'Pause before the next question');
     ac.onchange = () => { set.autoNext = ac.checked; ad.disabled = !ac.checked; };
     ad.onchange = () => { set.nextDelay = Number(ad.value); };
     an.append(ac, document.createTextNode(' Jump to the next question automatically after '), ad, document.createTextNode(' (after the answer is shown – in exam mode: once you have picked enough answers)'));
@@ -197,6 +198,13 @@ window.QT = window.QT || {};
     const go = el('button', 'btn primary', '▶ Start quiz');
     go.onclick = async () => { await QT.saveSettings(id, set); QT.startSession(quiz, Object.assign({}, set), null); };
     p.append(go);
+    // 🔁 remember the last attempt's wrong questions (start option “Remember …”)
+    const lastA = atts.length ? atts[atts.length - 1] : null;
+    if (set.remember && lastA && (lastA.wrongIds || []).length) {
+      const rd = el('button', 'btn', `🔁 Redo the ${lastA.wrongIds.length} wrong from your last attempt${lastA.subset && lastA.round ? ` (round ${lastA.round + 1})` : ''}`);
+      rd.onclick = async () => { await QT.saveSettings(id, set); QT.startSession(quiz, Object.assign({}, set), lastA.wrongIds, { round: lastA.subset ? (lastA.round || 1) + 1 : 1, kind: 'wrong' }); };
+      p.append(rd);
+    }
     v.append(p);
 
     // ---- results panel ----
@@ -232,7 +240,7 @@ window.QT = window.QT || {};
 
     if (atts.length) {
       const tb = el('table', 'hist');
-      tb.innerHTML = '<tr><th>Date</th><th>Questions</th><th>Score</th><th>Right</th><th>Wrong</th><th>Time</th><th>Settings</th></tr>';
+      tb.innerHTML = '<tr><th>Date</th><th>Questions</th><th>Score</th><th>Right</th><th>Wrong</th><th>Time</th><th>Settings</th><th>Redo</th></tr>';
       atts.slice().reverse().forEach(a => {
         const tr = el('tr');
         const td = (txt, cls) => { const c = el('td', cls || '', txt); tr.append(c); return c; };
@@ -242,6 +250,11 @@ window.QT = window.QT || {};
         td(String(a.right), 'right'); td(String(a.wrong), 'wrong');
         td(QT.fmtDur(a.secs || 0));
         td([a.shuffleQ ? 'random Qs' : 'in order', a.shuffleA ? 'random answers' : '', a.instant === false ? 'exam' : '', a.auto ? 'auto-reveal' : '', a.autoNext ? 'auto-next' : ''].filter(Boolean).join(', '), 'small muted');
+        // 🔁 redo the wrong – or the right – questions of exactly this attempt
+        const rc = td('', 'redo');
+        const redoBtn = (ids, kind, label) => { const b = el('button', 'btn sm ' + (kind === 'wrong' ? 'rw' : 'rr'), label); b.title = kind === 'wrong' ? 'Redo the questions you got wrong in this attempt' : 'Redo the questions you got right in this attempt'; b.onclick = async () => { await QT.saveSettings(id, set); QT.startSession(quiz, Object.assign({}, set), ids, { round: 1, kind }); }; rc.append(b); };
+        if ((a.wrongIds || []).length) redoBtn(a.wrongIds, 'wrong', `✗ ${a.wrongIds.length}`);
+        if ((a.rightIds || []).length) redoBtn(a.rightIds, 'right', `✓ ${a.rightIds.length}`);
         tb.append(tr);
       });
       st.append(tb);

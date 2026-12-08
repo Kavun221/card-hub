@@ -90,15 +90,13 @@ window.HUB_CARDS = [
     name: 'Converter',
     icon: '🔁',
     tagline: 'Word → PDF, WEBP → JPG and more',
-    description: 'Convert files in the browser – nothing is uploaded: images (WEBP/PNG/JPG/GIF/BMP/AVIF/SVG → JPG/PNG/WEBP, images → PDF), PDF (merge, split, rotate, to images, to text), Word (.docx → PDF/HTML/text), text/Markdown → PDF/HTML, Excel/CSV/JSON, plus unit and colour converters. Private: needs your password and the server on your PC.',
+    description: 'Convert files in the browser – nothing is uploaded: images (WEBP/PNG/JPG/GIF/BMP/AVIF/SVG → JPG/PNG/WEBP, images → PDF), PDF (merge, split, rotate, to images, to text), Word (.docx → PDF/HTML/text), text/Markdown → PDF/HTML, Excel/CSV/JSON, plus unit and colour converters. Works on the web page and in the app – no password. Your files stay in this tab only: nothing is saved, synced or uploaded, and everything is forgotten when you reload.',
     howTo: [
-      'Set your password once: in the card-hub folder run  node server/set-password.js',
-      'Start the server (start-windows.bat) and open the Converter card – log in with your password.',
-      'Pick a tool on the left, drop your files, press Convert, download the result.',
-      '🔒 Lock (top right) logs you out. On GitHub Pages this card is locked and not published.'
+      'Pick a tool on the left (or search, e.g. “webp”).',
+      'Drop or choose your files and press Convert.',
+      'Download the result – reload the page and every file is forgotten.'
     ],
     status: 'ready',
-    private: true,
     path: 'cards/converter/index.html',
     category: 'Tools',
     version: '1.0',
@@ -1518,5 +1516,43 @@ window.HUB_CARDS = [
     added: '2026-12-07',
     accent: '#f03e3e',
     files: ['cards/watchlist/index.html', 'wl-app.js', 'watchlist.css']
+  },
+  {
+    id: 'phonecheck',
+    name: "Number check",
+    icon: '📞',
+    tagline: "Is this number a person or a scam?",
+    description: "Check a Norwegian or UK phone number that called or texted you: mobile, landline, freephone, premium rate or a personal 070 number, whether it is valid, and typical scam signs (wangiri “one ring”, spoofing, premium lines). Optional online check with your own free Veriphone key (valid, carrier, line type), quick look-ups on 1881, Telefonterror, Who-called and Tellows – and your own synced list of numbers marked OK or scam.",
+    howTo: [
+      "Paste or type the number and press Check.",
+      "Read what kind of number it is and the risk tips – or tap a look-up site.",
+      "Mark it ✅ OK or ⚠️ Scam so you recognise it next time."
+    ],
+    status: 'ready',
+    path: 'cards/phonecheck/index.html',
+    category: 'Tools',
+    version: '1.0',
+    added: '2026-12-08',
+    accent: '#0ca678',
+    files: ['cards/phonecheck/index.html', 'pc-rules.js', 'pc-app.js', 'phonecheck.css']
+  },
+  {
+    id: 'security',
+    name: "Security check",
+    icon: '🛡',
+    tagline: "Is this version safe – and ready to go live?",
+    description: "Security maintenance for Cardex: checks every published page and script of the current version (Content Security Policy, secrets in the code, library integrity, unsafe HTML, HTTPS, app manifest and icons, privacy policy, accessibility basics, keys on this device), a go-live checklist for a domain or an app (GDPR, cookies, Apple App Store, Google Play, security headers, WCAG) and a PDF report whenever you want it. Guidance, not legal advice.",
+    howTo: [
+      "Press ▶ Run the check.",
+      "Open each finding to see why it matters and how to fix it.",
+      "Tick the go-live checklist and press 📄 Download PDF report."
+    ],
+    status: 'ready',
+    path: 'cards/security/index.html',
+    category: 'Tools',
+    version: '1.0',
+    added: '2026-12-08',
+    accent: '#2f9e44',
+    files: ['cards/security/index.html', 'sc-checks.js', 'sc-app.js', 'security.css']
   }
 ];

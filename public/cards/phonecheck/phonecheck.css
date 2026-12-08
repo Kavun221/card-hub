@@ -1,0 +1,13 @@
+/* phonecheck.css – the number field, the result card (green / amber / red) and my numbers */
+.pc-form { display: flex; gap: 8px; margin: 0 0 14px; }
+.pc-in { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--hub-line); background: var(--hub-field); color: var(--hub-ink); font: 700 18px var(--hub-mono); }
+.pc-res { border-left: 6px solid #2f9e44; } .pc-res.care { border-left-color: #f08c00; } .pc-res.high { border-left-color: #e03131; }
+.pc-head { display: flex; gap: 12px; align-items: center; } .pc-head h2 { margin: 0; font-family: var(--hub-mono); }
+.pc-risk { font-size: 40px; }
+.pc-warn { font-weight: 700; color: #e03131; }
+.pc-my { font-weight: 700; } .pc-my.scam { color: #e03131; } .pc-my.ok { color: #2f9e44; }
+.pc-online, .pc-links, .pc-mark { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+.pc-row { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--hub-line); }
+.pc-num { border: 0; background: none; color: var(--hub-ink); font: 700 14px var(--hub-mono); cursor: pointer; padding: 4px 0; }
+.pc-tips summary { cursor: pointer; font-weight: 700; }
+#dlg input { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--hub-line); background: var(--hub-field); color: var(--hub-ink); font: inherit; margin: 8px 0; }

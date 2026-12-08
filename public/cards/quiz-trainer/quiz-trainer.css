@@ -151,3 +151,7 @@ table.hist td.right { color: var(--g-ink); } table.hist td.wrong { color: var(--
 .acts .nextin { font-weight: 700; color: var(--hub-muted); margin-left: 8px; }
 .acts .stay { border: 1px solid var(--line); background: none; color: inherit; border-radius: 10px; padding: 4px 12px; cursor: pointer; font: inherit; }
 .settings select { margin: 0 2px; padding: 2px 6px; border-radius: 8px; }
+/* 🔁 redo rounds */
+.roundbar { margin: 0 0 10px; padding: 8px 14px; border-radius: 12px; font-weight: 700; background: color-mix(in srgb, var(--accent, #7c7ff7) 16%, var(--card)); border: 1px solid var(--line); }
+table.hist td.redo { white-space: nowrap; } table.hist td.redo .btn { margin: 0 4px 0 0; padding: 3px 9px; }
+table.hist .btn.rw { color: var(--r-ink, #c92a2a); } table.hist .btn.rr { color: var(--g-ink, #2b8a3e); }

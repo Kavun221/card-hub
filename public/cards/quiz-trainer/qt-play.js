@@ -6,7 +6,8 @@
  *    quiz      the quiz being taken
  *    set       the settings used (from, to, shuffleQ, shuffleA, instant, auto, pass)
  *              score = running score bar above the question (right · wrong · % of the checked ones)
- *              autoNext / nextDelay = go to the next question by itself, nextDelay seconds after the
+ *              autoNext / nextDelay = go to the next question by itself, nextDelay seconds (0, 0.25, 0.5,
+ *              0.75, 1, 2, 3, 5 or 8) after the
  *              answer is shown (exam mode: after enough answers are picked); a “Stay” button cancels
  *              auto = reveal the answer by itself once the needed number of options is picked
  *              (needCount: 1 for a single answer, 2/3… for “Choose N”) or every match row is filled
@@ -18,7 +19,9 @@
  *    finished  true after "Finish"
  *
  *  Functions
- *    QT.startSession(quiz, set, onlyIds)  build an attempt. Questions = the chosen range
+ *    QT.startSession(quiz, set, onlyIds, redo)  build an attempt. redo = { round, kind: 'wrong'|'right' }
+ *                         for 🔁 redo rounds (wrong ones again and again until you are happy).
+ *                         Questions = the chosen range
  *                         (from–to, counted in question-number order); shuffled only if
  *                         shuffleQ is on. onlyIds = practise just these (wrong ones).
  *    QT.renderQuestion()  draw the current question card
@@ -37,7 +40,7 @@ window.QT = window.QT || {};
   const LET = 'ABCDEFGH';
   const WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
 
-  QT.startSession = (quiz, set, onlyIds) => {
+  QT.startSession = (quiz, set, onlyIds, redo) => {
     const ordered = QT.ordered(quiz);
     const N = ordered.length;
     let qs = onlyIds ? ordered.filter(q => onlyIds.includes(q.id)) : ordered.slice(set.from - 1, set.to);
@@ -54,7 +57,7 @@ window.QT = window.QT || {};
     });
     QT.session = {
       quiz, set, qs, view, i: 0, ans: {}, shown: {}, start: Date.now(), finished: false,
-      subset: !!onlyIds, total: N,
+      subset: !!onlyIds, total: N, round: onlyIds ? (redo && redo.round) || 1 : 0, kind: onlyIds ? (redo && redo.kind) || 'wrong' : null,
       full: !onlyIds && set.from === 1 && set.to === N
     };
     QT.renderQuestion();
@@ -79,9 +82,10 @@ window.QT = window.QT || {};
 
   QT.renderQuestion = () => {
     const S = QT.session, q = S.qs[S.i], a = S.ans[q.id], shown = !!S.shown[q.id] || S.finished;
-    QT.setTop(S.quiz.title + (S.subset ? ' – practice' : S.full ? '' : ` – Q${S.set.from}–${S.set.to}`), true);
+    QT.setTop(S.quiz.title + (S.subset ? ` – 🔁 redo round ${S.round}` : S.full ? '' : ` – Q${S.set.from}–${S.set.to}`), true);
     const v = $('#view'); v.textContent = '';
     const pr = el('div', 'progress'); const bar = el('div'); bar.style.width = pct(S.i + 1, S.qs.length) + '%'; pr.append(bar); v.append(pr);
+    if (S.subset && !S.finished) { const left = S.qs.filter(x => !S.shown[x.id] && !answered(x, S.ans[x.id])).length; v.append(el('div', 'roundbar', `🔁 Round ${S.round} · ${S.kind === 'right' ? 'questions you got right' : 'questions you got wrong'} · ${left} of ${S.qs.length} left`)); }
     if (S.set.score && !S.finished) v.append(scoreBar(S));
 
     const c = el('div', 'qcard');
@@ -200,7 +204,7 @@ window.QT = window.QT || {};
     S.jumped = S.jumped || {};
     const info = el('span', 'nextin'), stay = el('button', 'stay', 'Stay'); stay.type = 'button';
     const show = () => {
-      const paint = () => { if (!pending || pending.q !== q) return; info.textContent = `⏭ Next in ${Math.max(0, Math.ceil((pending.end - Date.now()) / 1000))} s`; if (Date.now() < pending.end) setTimeout(paint, 250); };
+      const paint = () => { if (!pending || pending.q !== q) return; const left = Math.max(0, pending.end - Date.now()); info.textContent = `⏭ Next in ${left < 1000 ? (left / 1000).toFixed(1) : Math.ceil(left / 1000)} s`; if (Date.now() < pending.end) setTimeout(paint, 250); };
       acts.append(info, stay); paint();
       stay.onclick = () => { if (pending) clearTimeout(pending.timer); pending = null; info.remove(); stay.remove(); };
     };
@@ -212,7 +216,8 @@ window.QT = window.QT || {};
     if (!ready) return;
     S.jumped[q.id] = true;
     if (pending) clearTimeout(pending.timer);
-    const ms = (Number(S.set.nextDelay) || 2) * 1000;
+    // 0 s = as soon as the answer is on screen: one short beat (90 ms) so the colours are painted first
+    const d = Number(S.set.nextDelay), ms = Number.isFinite(d) && d >= 0 ? Math.max(90, d * 1000) : 2000;
     pending = { q, end: Date.now() + ms, timer: setTimeout(() => { const p = pending; pending = null; if (QT.session === S && p && S.qs[S.i] === p.q) go(1); }, ms) };
     show();
   }
@@ -278,8 +283,9 @@ window.QT = window.QT || {};
       at: Date.now(), right, wrong: scoredQs.length - right, skipped: unanswered, unscored: S.qs.length - scoredQs.length,
       pct: pct(right, scoredQs.length), secs: Math.round((Date.now() - S.start) / 1000),
       from: S.subset ? null : S.set.from, to: S.subset ? null : S.set.to, count: S.qs.length, total: S.total,
-      full: S.full, subset: S.subset,
-      shuffleQ: S.set.shuffleQ, shuffleA: S.set.shuffleA, instant: S.set.instant, auto: !!S.set.auto, score: !!S.set.score, autoNext: !!S.set.autoNext, nextDelay: S.set.nextDelay || 2,
+      full: S.full, subset: S.subset, round: S.round || 0, kind: S.kind || null,
+      rightIds: scoredQs.filter(q => isRight(q, S.ans[q.id]) === true).map(q => q.id),
+      shuffleQ: S.set.shuffleQ, shuffleA: S.set.shuffleA, instant: S.set.instant, auto: !!S.set.auto, score: !!S.set.score, autoNext: !!S.set.autoNext, nextDelay: S.set.nextDelay ?? 2,
       wrongIds: scoredQs.filter(q => !isRight(q, S.ans[q.id])).map(q => q.id)
     };
     S.finished = true;
@@ -293,7 +299,7 @@ window.QT = window.QT || {};
     const v = $('#view'); v.textContent = '';
     const p = el('div', 'panel');
     const passed = r.pct >= (S.set.pass || 0);
-    p.innerHTML = `<h2>${S.subset ? 'Practice round finished' : 'Attempt finished'}</h2>
+    p.innerHTML = `<h2>${S.subset ? `Redo round ${S.round} finished` : 'Attempt finished'}</h2>
       <div class="big ${passed ? 'pass' : 'fail'}">${r.pct}%</div>
       <p class="muted">${passed ? 'Passed' : 'Below the pass mark of ' + Number(S.set.pass) + '%'} · ${esc(QT.rangeText(r, S.total))} · time ${QT.fmtDur(r.secs)}</p>`;
     const st = el('div', 'stats');
@@ -306,7 +312,9 @@ window.QT = window.QT || {};
     const again = el('button', 'btn primary', '↻ New attempt');
     again.onclick = () => { QT.session = null; location.hash = '#quiz/' + encodeURIComponent(S.quiz.id); QT.route(); };
     row.append(rev);
-    if (r.wrongIds.length) { const w = el('button', 'btn', `Practise the ${r.wrongIds.length} wrong`); w.onclick = () => QT.startSession(S.quiz, S.set, r.wrongIds); row.append(w); }
+    // 🔁 redo rounds: the wrong ones of THIS round, again and again until you are happy
+    if (r.wrongIds.length) { const w = el('button', 'btn primary', `🔁 Redo the ${r.wrongIds.length} wrong${S.subset ? ` (round ${S.round + 1})` : ''}`); w.onclick = () => QT.startSession(S.quiz, S.set, r.wrongIds, { round: S.subset ? S.round + 1 : 1, kind: 'wrong' }); row.append(w); }
+    else if (S.subset) row.append(el('span', 'trend up', `🎉 All right in round ${S.round}!`));
     row.append(again);
     p.append(row);
     v.append(p);
