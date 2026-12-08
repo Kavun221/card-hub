@@ -11,7 +11,11 @@ window.HUB_RELEASES = [
     '📊 New: Weekly digest – your week across Cardex, with a weekly reminder',
     '🌐 New: Go-live helper and 📲 Install check – own domain with security headers, and installing as an app',
     '‹ Back button and a clickable world in the top bar of every extension; swipe back goes to the page you came from',
-    '🧠 Quiz Trainer: the history shows 10 attempts per page',
+    '🧠 Quiz Trainer: history in pages of 5–20 rows, newest or oldest first',
+    '🌍 Visitor statistics in ⚙️ Settings (on Cloudflare Pages): how many people visit and from where – no IP addresses, no cookies; the footer counter is gone',
+    '🐞 Report a problem: reports sync to your private repo, with a readable issues/README.md every day',
+    '🛍 Store: turn views on or off (the Store always stays)',
+    '🎲 Surprise me moved to the top bar; the search row now fits every screen',
     '🆕 Cardex reloads itself (or offers to) when a new version arrives – no more old cached pages',
     '📚 Library: syncing the helper key is now optional (off by default)'] },
   { v: '8.6', date: '2026-12-08', items: [

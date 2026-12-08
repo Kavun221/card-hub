@@ -159,4 +159,5 @@ table.hist .btn.rw { color: var(--r-ink, #c92a2a); } table.hist .btn.rr { color:
 /* 📄 history pages (10 rows each) */
 .hist-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 4px; }
 .hist-pager .btn.on { background: var(--hub-accent, #7048e8); color: #fff; border-color: transparent; opacity: 1; }
-\n.hist-per { margin-left: auto; }
+.hist-sort { margin-left: auto; }
+@media (max-width: 560px) { .hist-sort { margin-left: 0; } .hist-pager select { flex: 1 1 140px; } }

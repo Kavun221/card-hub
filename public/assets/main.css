@@ -677,3 +677,35 @@ body.fade-out { animation: fade .42s ease-in both; }
 a.round-btn { display: inline-grid; place-items: center; text-decoration: none; color: inherit; }
 .cx-set { margin-right: -4px; }
 .cx-set:hover { transform: rotate(40deg) scale(1.06); }
+
+/* 👁 Store: turn views on/off – one quiet row of chips under the Store header */
+.sto-views { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -4px 0 14px; }
+.sto-views-t { font: 700 13px var(--hub-font); color: var(--day-muted); margin-right: 4px; }
+.sto-view { border: 1px solid var(--day-line); background: transparent; color: var(--day-muted); font: 600 13px var(--hub-font); padding: 6px 12px; border-radius: 999px; cursor: pointer; text-decoration: line-through; }
+.sto-view.on { background: var(--day-glass); color: var(--day-ink); text-decoration: none; border-color: var(--day-violet); }
+.sto-view:disabled { cursor: default; opacity: .9; } .sto-view small { color: var(--day-muted); font-weight: 500; }
+
+/* 🔍 search row (8.7) – just two things: the search box and the view switch, spanning the same width
+   as the top bar. The view switch is only as long as the views you have turned on (Store alone at the
+   least); the search box takes the rest. When the search box would get narrower than 200 px, the views
+   move to their own line – still only as long as they need, and never wider than the page (they scroll). */
+.toolbar { max-width: none; }
+.search-row { width: 100%; display: flex; flex-wrap: wrap; gap: 10px; }
+.search-row .search { flex: 1 1 200px; min-width: 0; }
+.search-row .view-switch, .search-row .view-switch:only-child { flex: 0 1 auto; max-width: 100%; min-width: 0; overflow-x: auto; scrollbar-width: none; justify-content: flex-start; }
+.search-row .view-switch::-webkit-scrollbar { display: none; }
+.view-switch button { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
+/* 🎲 now sits in the top bar with ⚙️ and ☀/🌙 */
+.cx-nav .cx-dice { font-size: 20px; transition: transform .3s; }
+.cx-nav .cx-dice:hover { transform: rotate(-20deg) scale(1.06); }
+/* top bar spacing: brand on the left, progress chips, then the three round buttons as one group */
+.cx-nav { gap: 14px; }
+.cx-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.cx-set { margin-right: 0; }
+@media (max-width: 430px) {
+  .cx-nav { gap: 10px; }
+  .cx-chip.lv { display: none; }                                  /* phones: room to breathe – the level is in 🏆 Achievements */
+  .cx-actions { gap: 6px; }
+  .cx-nav .round-btn { width: 38px; height: 38px; font-size: 17px; }
+}
+@media (max-width: 560px) { .search-row .search { flex-basis: 150px; } }

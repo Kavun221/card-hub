@@ -31,7 +31,7 @@
   const { $, el } = HUB;
   HUB.cardShell('backup');
   const root = $('#bk');
-  const NEVER = ['hub:syncToken', 'hub:rmDevice', 'hub:rmHelper', 'hub:couple', 'hub:mvKeys', 'hub:rec:moviekeys', 'hub:pcKey', 'hub:libHelper', 'hub:vaultLock', 'hub:vaultSealed', 'hub:vaultSeen', 'hub:ghTrafficToken'];   // 🔐 keys never go into a backup file
+  const NEVER = ['hub:syncToken', 'hub:rmDevice', 'hub:rmHelper', 'hub:couple', 'hub:mvKeys', 'hub:rec:moviekeys', 'hub:pcKey', 'hub:libHelper', 'hub:vaultLock', 'hub:vaultSealed', 'hub:vaultSeen', 'hub:ghTrafficToken', 'hub:statsKey'];   // 🔐 keys never go into a backup file
   const DBS = { 'quiz-trainer': { version: 1, stores: ['kv'] }, 'card-hub-library': { version: 1, stores: ['books', 'files', 'covers'] } };
   const btn = (t, cls, fn) => { const b = el('button', 'btn ' + (cls || ''), t); b.type = 'button'; b.onclick = fn; return b; };
   const size = n => n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1) + ' MB';

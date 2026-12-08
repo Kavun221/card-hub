@@ -91,7 +91,7 @@ window.SC = window.SC || {};
     const coupleJs = await get('assets/couple.js') || '';
     /C\.forget\s*=/.test(coupleJs) ? add('Privacy & GDPR', 'pass', 'Couple partners can leave and delete their own data', '🚪 Leave and delete my data (GDPR art. 17, App Store 5.1.1). The helper must run the 8.6 version or newer.')
       : add('Privacy & GDPR', 'warn', 'Partners in the Couple space cannot delete their own data in the app', 'App stores require in-app account deletion when an app lets people create an account.', 'Add “Leave and delete my data” for the partner.');
-    add('Privacy & GDPR', 'pass', 'No tracking cookies or analytics', 'Cardex uses browser storage only for your own data and settings (strictly necessary – no consent banner needed for that). The visitor counter only counts on the local server or in this browser.');
+    add('Privacy & GDPR', 'pass', 'No tracking cookies', 'Cardex uses browser storage only for your own data and settings (strictly necessary – no consent banner needed). Visitor statistics (Cloudflare Pages only) store no IP address and no cookie, and respect Do Not Track / Global Privacy Control.');
     const procs = ((window.PRIVACY && PRIVACY.PROCESSORS) || []).map(p => [p.name, p.what, `only when ${p.when}; ${p.where}`]);   // the same list as 🔐 Privacy policy
     add('Privacy & GDPR', 'info', `${conn.size} outside services can be contacted`, [...conn].join(' '), 'Every one must be listed in 🔐 Privacy policy (cards/privacy/pv-data.js) – see “Services that receive data” in the report.');
     // 📦 the library check (run in its own extension – it needs OSV.dev and npm)

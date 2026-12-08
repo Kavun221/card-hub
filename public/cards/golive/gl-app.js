@@ -37,6 +37,7 @@
     ['Check the copy', 'Open the *.pages.dev address and run 🌐 Check this site – all six headers should be ✅ (from public/_headers).'],
     ['Custom domain', 'Pages project → Custom domains → add your domain (Cloudflare adds DNS and the HTTPS certificate).'],
     ['Helpers', 'Add the new address to ALLOWED_ORIGINS of the Couple, Reminder and Library helpers (Worker → Settings → Variables), then redeploy them.'],
+    ['Visitor statistics', 'Workers & Pages → D1 → Create database “cardex-visits”. In the Pages project: Settings → Bindings → D1 → variable VISITS; Settings → Variables → secret STATS_KEY (make it in ⚙️ Settings → Traffic). Redeploy.'],
     ['Sync & keys', 'Open Cardex on the new address once per device: browser storage is per address, so set up ☁ GitHub Sync (and keys) again – or use 💾 Backup.'],
     ['Old address', 'Keep GitHub Pages for a while, then add a note pointing to the new address (or turn Pages off in the repo settings).'],
     ['security.txt', 'Renew .well-known/security.txt before it expires (make a new one below), and run 🛡 Security check.'],

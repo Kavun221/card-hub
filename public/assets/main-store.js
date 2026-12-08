@@ -115,6 +115,20 @@
       hero.append(h);
       root.append(hero);
 
+      // 👁 which views show in the view switch (Store always stays – you turn the others back on here)
+      if (api.views) {
+        const vw = el('div', 'sto-views'); vw.append(el('span', 'sto-views-t', '👁 Views'));
+        const off = api.views.off();
+        api.views.list.forEach(([id, icon, name]) => {
+          const on = !off.includes(id), b = btn('sto-view' + (on ? ' on' : ''), `${icon} ${name}`, () => { api.views.toggle(id); build(); });
+          b.setAttribute('aria-pressed', String(on));
+          if (id === 'store') { b.disabled = true; b.title = 'The Store always stays – turn other views back on here'; b.append(el('small', '', ' · always')); }
+          else b.title = on ? `Hide ${name} from the view switch` : `Show ${name} again`;
+          vw.append(b);
+        });
+        root.append(vw);
+      }
+
       const bar = el('div', 'sto-bar');
       const s = el('input'); s.type = 'search'; s.placeholder = 'Search the store…'; s.value = q; s.setAttribute('aria-label', 'Search the store');
       s.addEventListener('input', () => { q = s.value.trim().toLowerCase(); shelves(); });
