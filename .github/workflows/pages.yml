@@ -40,6 +40,7 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: './public'
+          include-hidden-files: true   # publish .well-known/security.txt (.git/.github are always left out)
 
   deploy:
     needs: build

@@ -20,6 +20,11 @@
  *    POST /delete           { id }            remove this device
  *    POST /test             { id }            send a test notification now
  *    POST /tts              { text, voice, rate }  → audio/mpeg   Azure neural voice for the Voice pack
+ *    GET  /health                             → { ok, colo, time }   which Cloudflare data centre answered
+ *    GET  /uptime?days=7                      → the site's uptime samples (📡 Site monitor, 8.7)
+ *  Site watch (8.7): every 15 minutes the cron also opens the Cardex site once and keeps
+ *    { time, HTTP status, milliseconds, CDN node } – one KV write per sample (96 a day), kept 40 days.
+ *    SITE_URL (optional variable) = the address to watch; default: the GitHub Pages site.
  *                           (only if the secrets AZURE_SPEECH_KEY and AZURE_SPEECH_REGION are set)
  *
  *  A reminder: { id, title, body, kind: 'daily'|'weekly'|'once'|'flash', time: 'HH:MM',
@@ -85,7 +90,13 @@ export default {
     if (wait) return new Response(JSON.stringify({ error: 'Too many requests – try again soon' }), { status: 429, headers: Object.assign({ 'Content-Type': 'application/json', 'Retry-After': String(wait) }, cors) });
     if (Number(request.headers.get('Content-Length') || 0) > MAX_BODY) return json(413, { error: 'Request too large' });
     if (route === 'tts') return tts(request, env, cors, json);
+    if (request.method === 'GET' && route === 'health') return json(200, { ok: true, colo: (request.cf && request.cf.colo) || '', country: (request.cf && request.cf.country) || '', time: Date.now() });
     if (!env.REMINDERS) return json(500, { error: 'Helper not set up: bind a KV namespace called REMINDERS' });
+    if (request.method === 'GET' && route === 'uptime') {
+      const n = Math.min(30, Math.max(1, Number(new URL(request.url).searchParams.get('days')) || 7)), days = [];
+      for (let i = n - 1; i >= 0; i--) { const day = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10); let samples = []; try { samples = JSON.parse(await env.REMINDERS.get('up:' + day) || '[]'); } catch { samples = []; } days.push({ day, samples }); }
+      return json(200, { site: siteUrl(env), every: 15, days });
+    }
     if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) return json(500, { error: 'Helper not set up: add VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY' });
 
     const path = new URL(request.url).pathname.replace(/\/+$/, '');
@@ -131,8 +142,31 @@ export default {
   /** Cron Trigger: every 5 minutes – send what is due */
   async scheduled(event, env, ctx) {
     ctx.waitUntil(runDue(env, Date.now()));
+    const t = event.scheduledTime || Date.now();
+    if (env.REMINDERS && new Date(t).getUTCMinutes() % 15 < 5) ctx.waitUntil(watchSite(env, t));   // 📡 once per quarter hour
   }
 };
+
+/* ------------------------- 📡 site watch (uptime) ------------------------- */
+const DEFAULT_SITE = 'https://kavun221.github.io/card-hub/';
+function siteUrl(env) { const u = String(env.SITE_URL || DEFAULT_SITE); return /^https:\/\//.test(u) ? u : DEFAULT_SITE; }
+/** open the site once: status, time and which CDN node answered; append to today's KV key */
+async function watchSite(env, t) {
+  const t0 = Date.now(); let s = 0, node = '', cache = '';
+  try {
+    const c = new AbortController(), timer = setTimeout(() => c.abort(), 10000);
+    const r = await fetch(siteUrl(env) + (siteUrl(env).includes('?') ? '&' : '?') + 'watch=' + t, { signal: c.signal, headers: { 'User-Agent': 'cardex-site-watch' }, cf: { cacheTtl: 0 } });
+    clearTimeout(timer); s = r.status;
+    node = String(r.headers.get('x-served-by') || r.headers.get('cf-ray') || '').split(',').pop().trim().slice(0, 40);
+    cache = String(r.headers.get('x-cache') || r.headers.get('cf-cache-status') || '').split(',').pop().trim().slice(0, 12);
+    await r.arrayBuffer();
+  } catch { s = 0; }
+  const day = new Date(t).toISOString().slice(0, 10), key = 'up:' + day;
+  let list = []; try { list = JSON.parse(await env.REMINDERS.get(key) || '[]'); } catch { list = []; }
+  if (list.some(x => Math.abs(x.t - t) < 600000)) return;            // already sampled this quarter
+  list.push({ t, s, ms: Date.now() - t0, n: node, c: cache });
+  await env.REMINDERS.put(key, JSON.stringify(list.slice(-110)), { expirationTtl: 40 * 86400 });
+}
 
 /* ------------------------- storage: one KV key per device ------------------------- */
 async function getDevice(env, id) { try { return JSON.parse(await env.REMINDERS.get('dev:' + id) || 'null'); } catch { return null; } }

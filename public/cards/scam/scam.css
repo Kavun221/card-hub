@@ -1,0 +1,9 @@
+/* scam.css – input, verdict colours, signs by weight */
+.sx-hero { padding: 18px; border-radius: 20px; background: var(--hub-panel); border: 1px solid var(--hub-line); margin-bottom: 12px; display: grid; gap: 8px; } .sx-hero h2 { margin: 0; }
+.sx-ta { width: 100%; font: inherit; padding: 10px; border-radius: 12px; }
+.sx-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.sx-res { border-left: 6px solid #2f9e44; } .sx-res.care { border-left-color: #f08c00; } .sx-res.high { border-left-color: #e03131; }
+.sx-res h3 { margin: 0 0 4px; font-size: 22px; }
+.sx-sign { display: grid; gap: 2px; padding: 8px 0; border-top: 1px solid var(--hub-line); } .sx-sign.w3 b { color: #e03131; } .sx-sign.w2 b { color: #e8590c; }
+.sx-sign code { font: 12px var(--hub-mono); color: var(--hub-muted); overflow-wrap: anywhere; }
+.sx-report ul { padding-left: 1.2em; } .sx-report li { margin: 4px 0; }

@@ -20,5 +20,8 @@ window.SITE_CONFIG = Object.freeze({
   counterApi: '/api/visits',
 
   // How many digits the counter shows (000123)
-  counterDigits: 6
+  counterDigits: 6,
+
+  // The public GitHub repository of the app (📡 Site monitor reads its deploys and issues)
+  repo: 'Kavun221/card-hub'
 });

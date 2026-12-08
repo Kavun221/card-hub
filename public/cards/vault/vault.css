@@ -1,0 +1,10 @@
+/* vault.css – key rows, masks, tags, lock panel */
+.vt-hero { padding: 18px; border-radius: 20px; background: var(--hub-panel); border: 1px solid var(--hub-line); margin-bottom: 12px; } .vt-hero h2 { margin: 0 0 4px; }
+.vt-key { padding: 12px 0; border-top: 1px solid var(--hub-line); } .vt-key:first-of-type { border-top: 0; }
+.vt-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .vt-ic { font-size: 20px; }
+.vt-tag { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--hub-field); color: var(--hub-muted); } .vt-tag.warn { background: #f08c0022; color: #e8590c; }
+.vt-mask { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; } .vt-mask code { font: 13px var(--hub-mono); padding: 3px 8px; border-radius: 8px; background: var(--hub-field); }
+.vt-key.old { box-shadow: inset 4px 0 0 #f08c00; padding-left: 10px; }
+.vt-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.vt-lock { display: grid; gap: 8px; } .vt-lock h3 { margin: 0; } .vt-in { max-width: 340px; } .vt-lock details { display: grid; gap: 8px; } .vt-lock details > * { margin-top: 8px; }
+.vt-lab { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }

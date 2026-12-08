@@ -1610,5 +1610,119 @@ window.HUB_CARDS = [
     added: '2026-12-08',
     accent: '#7048e8',
     files: ['cards/releases/index.html', '../../assets/releases.js', 'rn-app.js', 'releases.css']
+  },
+  {
+    id: 'settings',
+    name: "Settings & site monitor",
+    icon: '⚙️',
+    tagline: "Traffic, uptime, speed, logs and commands",
+    description: "How Cardex is doing: live check (response time, CDN node, GitHub and Cloudflare status, helpers), uptime and downtime over 7 days (the Reminder helper checks the site every 15 minutes), speed in your browser (LCP, TTFB, CLS), script errors, sync and deploy logs, open issues, GitHub repository traffic (optional token), recommended terminal commands plus your own, and app settings with 🔄 Update now.",
+    howTo: [
+      "Start on 📊 Overview and press ↻ Check now.",
+      "⏱ Uptime needs the Reminder helper (redeploy it once with the new version).",
+      "💻 Commands: copy a command into a terminal, or add your own."
+    ],
+    status: 'ready',
+    path: 'cards/settings/index.html',
+    category: 'Tools',
+    version: '1.0',
+    added: '2026-12-08',
+    accent: '#495057',
+    files: ['cards/settings/index.html', 'st-data.js', 'st-app.js', 'settings.css']
+  },
+  {
+    id: 'vault',
+    name: "Key vault",
+    icon: '🔐',
+    tagline: "Every key on this device – masked, dated, under control",
+    description: "One place for the access keys Cardex keeps on this device (GitHub Sync, helpers, Couple space, Veriphone, movie keys, Library helper, traffic token): shown masked only, with their age and a reminder when it is time to make a new one, links to change or cancel them at the service, and ✕ remove. Optional passphrase lock (ECDH + AES-GCM) with auto-lock. Keys are never synced or put in backups.",
+    howTo: [
+      "See which keys are on this device.",
+      "Use ↗ to make a new key at the service when 🔁 says so.",
+      "Optional: turn on the passphrase lock and choose an auto-lock time."
+    ],
+    status: 'ready',
+    path: 'cards/vault/index.html',
+    category: 'Tools',
+    version: '1.0',
+    added: '2026-12-08',
+    accent: '#5f3dc4',
+    files: ['cards/vault/index.html', 'vt-data.js', 'vt-lock.js', 'vt-app.js', 'vault.css']
+  },
+  {
+    id: 'golive',
+    name: "Go-live helper",
+    icon: '🌐',
+    tagline: "Your own domain, with proper security headers",
+    description: "Step by step from GitHub Pages to your own domain on Cloudflare Pages (free), with the security headers GitHub Pages cannot send (public/_headers: HSTS, frame protection, nosniff, Referrer- and Permissions-Policy). Checks the headers and security.txt of the site you are on, and makes a fresh security.txt.",
+    howTo: [
+      "Press 🔎 Check this site.",
+      "Follow the steps and tick them off.",
+      "Check again on the new address – all headers should be ✅."
+    ],
+    status: 'ready',
+    path: 'cards/golive/index.html',
+    category: 'Tools',
+    version: '1.0',
+    added: '2026-12-08',
+    accent: '#1098ad',
+    files: ['cards/golive/index.html', 'gl-app.js', 'golive.css']
+  },
+  {
+    id: 'install',
+    name: "Install check",
+    icon: '📲',
+    tagline: "Can Cardex be installed here – and how would it look?",
+    description: "Checks that Cardex can be installed as an app on this device (HTTPS, manifest, icons at the right size, maskable icon, screenshots, shortcuts, offline), offers 📲 Install now where the browser allows it or shows the steps (iPhone: Share → Add to Home Screen), previews the Home Screen icon and a store listing, and explains the way into Google Play, Microsoft Store and the App Store.",
+    howTo: [
+      "Press 🔎 Check if it can be installed.",
+      "Install with the button or the steps shown.",
+      "Look at the previews before going to the app stores."
+    ],
+    status: 'ready',
+    path: 'cards/install/index.html',
+    category: 'Tools',
+    version: '1.0',
+    added: '2026-12-08',
+    accent: '#0b7285',
+    files: ['cards/install/index.html', 'ia-app.js', 'install.css']
+  },
+  {
+    id: 'scam',
+    name: "Scam inbox",
+    icon: '🕵️',
+    tagline: "Paste a message – is it a scam?",
+    description: "Paste an SMS, e-mail or chat message and see the warning signs: requests for codes or BankID, gift cards or crypto, urgency, threats, parcel fees, prizes, “hi mum, new number”, look-alike links (fake DNB, Posten, Vipps, Royal Mail, HMRC …) and risky phone numbers. Verdict with every reason, what to do and where to report it in Norway and the UK. Checked on this device only.",
+    howTo: [
+      "Paste the message and press 🔍 Check.",
+      "Read the reasons – never tap links in a suspicious message.",
+      "Report it with the links shown."
+    ],
+    status: 'ready',
+    path: 'cards/scam/index.html',
+    category: 'Tools',
+    version: '1.0',
+    added: '2026-12-08',
+    accent: '#c92a2a',
+    files: ['cards/scam/index.html', 'sc-rules.js', 'sc-app.js', 'scam.css']
+  },
+  {
+    id: 'digest',
+    name: "Weekly digest",
+    icon: '📊',
+    tagline: "Your week across Cardex, at a glance",
+    description: "How your week went compared with the week before: XP and where it came from, study time, focus sessions, quizzes and average score, habit ticks, sleep, pages read and active days, with XP per day. Browse earlier weeks and get an optional weekly reminder through 🔔 Reminders.",
+    howTo: [
+      "Open it on Sunday (or any day) to see the week.",
+      "Use ‹ › to compare earlier weeks.",
+      "Turn on the weekly reminder at the bottom."
+    ],
+    status: 'ready',
+    path: 'cards/digest/index.html',
+    category: 'Productivity',
+    version: '1.0',
+    added: '2026-12-08',
+    accent: '#4263eb',
+    files: ['cards/digest/index.html', 'dg-app.js', 'digest.css']
   }
 ];

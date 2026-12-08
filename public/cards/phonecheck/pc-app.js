@@ -129,4 +129,6 @@
   }
   $('#syncSlot') && $('#syncSlot').append(store.badge());
   draw();
+  // opened from 🕵️ Scam inbox with a number: …/phonecheck/#<number> → check it at once
+  { const h = decodeURIComponent(location.hash.slice(1)); if (/^[+\d][\d \-]{5,20}$/.test(h)) check(h); }
 })();

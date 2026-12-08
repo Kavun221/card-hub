@@ -1,0 +1,22 @@
+/* settings.css – tabs, tiles, bar charts (one hue, red for problems), logs, commands */
+.st-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; position: sticky; top: 56px; z-index: 5; background: var(--hub-bg, transparent); }
+.st-tab { flex: none; border: 1px solid var(--hub-line); background: var(--hub-panel); color: var(--hub-ink); border-radius: 99px; padding: 8px 14px; font-weight: 600; cursor: pointer; }
+.st-tab.on { background: var(--hub-accent, #7048e8); color: #fff; border-color: transparent; }
+.st-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 10px 0; }
+.st-tile { display: grid; gap: 2px; padding: 12px; border-radius: 16px; background: var(--hub-field); border: 1px solid var(--hub-line); }
+.st-tile b { font: 800 22px var(--hub-mono); } .st-tile span { font-size: 12px; color: var(--hub-muted); }
+.st-tile.ok { border-color: #2f9e44; } .st-tile.warn { border-color: #f08c00; } .st-tile.bad { border-color: #e03131; }
+.st-bars { display: flex; align-items: flex-end; gap: 3px; height: 120px; padding: 6px 0 18px; }
+.st-bars.thin { gap: 1px; height: 80px; padding-bottom: 4px; }
+.st-bar { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; min-width: 2px; }
+.st-fill { width: 100%; background: #4c6ef5; border-radius: 4px 4px 0 0; } .st-fill.bad { background: #e03131; }
+.st-bar small { position: absolute; bottom: -16px; font-size: 10px; color: var(--hub-muted); }
+.st-table { border-collapse: collapse; width: 100%; font-size: 13px; } .st-table th, .st-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--hub-line); }
+.st-table td.ok { color: #2f9e44; } .st-table td.warn { color: #e8590c; } .st-table td.bad { color: #e03131; font-weight: 700; }
+.st-scroll { overflow-x: auto; }
+.st-log { display: grid; gap: 2px; padding: 6px 0; border-top: 1px solid var(--hub-line); } .st-log code, .st-cmd code { font: 12px var(--hub-mono); overflow-wrap: anywhere; }
+.st-cmd { display: grid; gap: 4px; padding: 10px 0; border-top: 1px solid var(--hub-line); } .st-cmd code { background: var(--hub-field); padding: 8px 10px; border-radius: 10px; }
+.st-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.st-in { width: 100%; max-width: 520px; margin: 4px 0; } .st-in.mono { font-family: var(--hub-mono); }
+.st-issue { margin: 6px 0; } .st-issue.bad { color: #e03131; } .st-issue.warn { color: #e8590c; }
+.st-link { display: grid; grid-template-columns: 32px 1fr; gap: 2px 8px; padding: 8px 0; border-top: 1px solid var(--hub-line); color: inherit; text-decoration: none; } .st-link span { grid-row: span 2; font-size: 22px; }

@@ -69,7 +69,7 @@ window.LIB = window.LIB || {};
     try {
       const local = await LIB.allBooks();
       const byId = new Map(local.map(b => [b.id, b]));
-      const merged = await HUB.sync.update(FILE, merge, { items: local.map(strip), sources: LIB.allSourcesWithDeleted(), helper: LIB.helperRecord() }, 'Cardex: library');
+      const merged = await HUB.sync.update(FILE, merge, { items: local.map(strip), sources: LIB.allSourcesWithDeleted(), helper: LIB.helperOut() }, 'Cardex: library');
 
       // 1) apply what other devices changed
       for (const item of merged.items) {
@@ -89,7 +89,8 @@ window.LIB = window.LIB || {};
         }
       }
       LIB.saveSources(merged.sources);
-      if (merged.helper && JSON.stringify(merged.helper) !== JSON.stringify(LIB.helperRecord())) { HUB.store.set('libHelper', merged.helper); changedHere = true; }
+      const inHelper = LIB.helperIn(merged.helper);                     // keeps this device's key if only the address synced
+      if (inHelper && JSON.stringify(inHelper) !== JSON.stringify(LIB.helperRecord())) { HUB.store.set('libHelper', inHelper); changedHere = true; }
 
       // 2) covers: upload ours, download missing ones (a few per sync)
       let budget = 25;

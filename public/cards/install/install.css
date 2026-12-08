@@ -1,0 +1,10 @@
+/* install.css – checks, Home Screen preview, store listing mock-up */
+.ia-hero { padding: 18px; border-radius: 20px; background: var(--hub-panel); border: 1px solid var(--hub-line); margin-bottom: 12px; display: grid; gap: 8px; justify-items: start; } .ia-hero h2 { margin: 0; }
+.ia-how { margin: 0; padding-left: 1.3em; } .ia-how li { margin: 4px 0; }
+.ia-c { display: grid; gap: 2px; padding: 8px 0; border-top: 1px solid var(--hub-line); } .ia-c.no b { color: #e8590c; }
+.ia-home { display: flex; gap: 22px; padding: 16px; border-radius: 18px; background: linear-gradient(135deg, #4c6ef5, #be4bdb); width: fit-content; }
+.ia-app { display: grid; justify-items: center; gap: 4px; color: #fff; font-size: 12px; } .ia-app small { color: #fffc; }
+.ia-ic { width: 60px; height: 60px; border-radius: 14px; } .ia-ic.round { border-radius: 50%; object-fit: cover; }
+.ia-store { border: 1px solid var(--hub-line); border-radius: 18px; padding: 14px; display: grid; gap: 8px; }
+.ia-top { display: flex; gap: 12px; align-items: center; } .ia-top > div { display: grid; }
+.ia-shots { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; } .ia-shot { height: 220px; border-radius: 12px; border: 1px solid var(--hub-line); flex: none; }

@@ -59,6 +59,13 @@ window.LIB = window.LIB || {};
   /* ----------------------------- download helper ----------------------------- */
   LIB.helper = () => { const h = HUB.store.get('libHelper', null); return h && h.url && h.key ? h : null; };
   LIB.helperRecord = () => HUB.store.get('libHelper', null);                 // incl. "removed" record, for sync
+  // ☁ the key only travels to the data repo if you tick it (hub:libKeySync, off by default – 8.7)
+  LIB.keySync = () => HUB.store.get('libKeySync', false) === true;
+  LIB.setKeySync = on => { HUB.store.set('libKeySync', !!on); const h = HUB.store.get('libHelper', null); if (h) HUB.store.set('libHelper', Object.assign({}, h, { updated: Date.now() })); };
+  /** the helper record as it is sent to the data repo: without the key unless key sync is on */
+  LIB.helperOut = () => { const h = LIB.helperRecord(); if (!h || LIB.keySync() || !h.url) return h; return Object.assign({}, h, { key: '', keyLocal: true }); };
+  /** an incoming record without the key (keyLocal) keeps this device's key when the address is the same */
+  LIB.helperIn = inc => { const mine = LIB.helperRecord(); if (inc && inc.keyLocal && mine && mine.key && mine.url === inc.url) { const o = Object.assign({}, inc, { key: mine.key }); delete o.keyLocal; return o; } return inc; };
   LIB.setHelper = h => HUB.store.set('libHelper', Object.assign({ url: '', key: '' }, h, { updated: h && h.updated || Date.now() }));
   LIB.newHelperKey = () => {
     const b = crypto.getRandomValues(new Uint8Array(32));

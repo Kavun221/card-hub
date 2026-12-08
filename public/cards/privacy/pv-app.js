@@ -38,7 +38,9 @@
       '☁ GitHub Sync (optional): your data is copied to a private repository in YOUR GitHub account, using a token you create. You control and can delete that repository.',
       '💞 Couple space (optional): what you and your partner share is kept by the Couple helper (a Cloudflare Worker set up by the space owner) and backed up to the owner’s private repository.',
       '🔔 Reminders (optional): the reminder helper keeps your push subscription and reminder times so it can send notifications.',
-      'The visitor counter counts visits in this browser only (or on a local server) – no third party.']),
+      'The visitor counter counts visits in this browser only (or on a local server) – no third party.',
+      '📡 Speed measurements and script errors (for ⚙ Settings) are kept in this browser only – the last 300 page loads and 80 errors; keys in error messages are masked.',
+      '🕵️ Messages you check in Scam inbox never leave the device; a short history is kept only if you tick it.']),
     h('Services that receive data'),
     p('Only when you use the feature in question:', 'small muted'));
   const t = el('table', 'pv-table'); const hr = el('tr'); ['Service', 'What it gets', 'Only when', 'Where'].forEach(x => hr.append(el('th', '', x))); t.append(hr);

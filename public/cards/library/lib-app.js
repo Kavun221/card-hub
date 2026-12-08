@@ -470,7 +470,7 @@
     const h = LIB.helperRecord() || {};
     const on = !!LIB.helper();
     box.append(el('h3', '', (on ? '✅ ' : '') + 'Download helper (for the website and iPhone app)'));
-    box.append(el('p', 'muted small', 'Project Gutenberg and Internet Archive don’t let web pages download books. On your PC the local server handles it; on the website and iPhone app a free helper on Cloudflare does. Set it up once (about 5 minutes) – the address and key then sync to your other devices.'));
+    box.append(el('p', 'muted small', 'Project Gutenberg and Internet Archive don’t let web pages download books. On your PC the local server handles it; on the website and iPhone app a free helper on Cloudflare does. Set it up once (about 5 minutes) – the address then syncs to your other devices (the key too, if you tick it below).'));
     const guide = el('a', 'link', '📖 Step-by-step guide'); guide.href = 'https://github.com/Kavun221/card-hub-data/blob/main/docs/download-helper.md'; guide.target = '_blank'; guide.rel = 'noopener noreferrer';
     box.append(guide);
     const url = el('input'); url.type = 'url'; url.placeholder = 'Helper address, e.g. https://card-hub-helper.yourname.workers.dev'; url.value = h.url || '';
@@ -501,7 +501,10 @@
     const r1 = el('div', 'add-row'); r1.append(url);
     const r2 = el('div', 'add-row'); r2.append(key, show, gen);
     const r3 = el('div', 'add-row'); r3.append(test, save); if (on) r3.append(rm);
-    box.append(r1, r2, r3, msg);
+    const ks = el('label', 'small muted'); const kc = el('input'); kc.type = 'checkbox'; kc.checked = LIB.keySync();
+    kc.onchange = () => { LIB.setKeySync(kc.checked); LIB.syncSoon(); HUB.toast(kc.checked ? 'The key will sync to your private data repo' : 'The key stays on this device – type it on your other devices'); };
+    ks.append(kc, ' ☁ Also sync the key to my private data repo (otherwise only the address syncs – type the key on each device)');
+    box.append(r1, r2, r3, ks, msg);
     v.append(box);
   }
 
