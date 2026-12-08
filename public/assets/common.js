@@ -222,7 +222,7 @@ window.HUB = window.HUB || {};
    * unlocking needs the passphrase (cards/vault/vt-lock.js). The plain keys are removed only after the
    * encrypted copy is saved, so nothing is lost if the page closes half-way.
    */
-  const SEALABLE = ['hub:syncToken', 'hub:rmHelper', 'hub:couple', 'hub:pcKey', 'hub:mvKeys', 'hub:libHelper', 'hub:ghTrafficToken'];
+  const SEALABLE = ['hub:syncToken', 'hub:rmHelper', 'hub:couple', 'hub:pcKey', 'hub:mvKeys', 'hub:libHelper', 'hub:ghTrafficToken', 'hub:statsKey'];
   const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u)));
   const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
   HUB.vault = {
@@ -281,4 +281,18 @@ window.HUB = window.HUB || {};
     addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(); });
     addEventListener('pagehide', save);
   } catch { /* old browser */ }
+
+  /*
+   * 🌍 visitor statistics beacon (8.7) – one tiny message per page view to /api/visits on the SAME
+   * address (functions/api/visits.js, only when Cardex runs on Cloudflare Pages). No cookie, no IP is
+   * stored there; GitHub Pages, local files and this PC's server are skipped, and so is anyone who
+   * sends Do Not Track / Global Privacy Control. Numbers are only visible in ⚙️ Settings → Traffic.
+   */
+  try {
+    const off = location.protocol !== 'https:' || /\.github\.io$/i.test(location.hostname) || navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true;
+    if (!off && navigator.sendBeacon) {
+      const m = /\/cards\/([^/]+)\//.exec(location.pathname);
+      navigator.sendBeacon(HUB.root() + 'api/visits', new Blob([JSON.stringify({ p: m ? m[1] : 'main', app: HUB.isApp() })], { type: 'application/json' }));
+    }
+  } catch { /* never let statistics break a page */ }
 })(window.HUB);

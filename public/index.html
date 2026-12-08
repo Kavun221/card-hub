@@ -8,7 +8,7 @@
                 the middle, neighbours angled to the sides) or a grid of small tiles per group.
                 The ☀/🌙 button switches light/dark mode for the whole site.
     Navbar     – logo + "Cardex Studio" wordmark, tagline, quick stats (level, streak, explored), theme
-    Footer     – owner (Kavun221), source code link, data sources, visitor counter
+    Footer     – owner (Kavun221), source code link, privacy, what’s new, data sources, version
   Naming: the app is "Cardex", this page "Cardex Studio", every function an "Extension", the
   marketplace view the "Cardex Store". In the code an extension is still a "card" (cards/ folders,
   HUB_CARDS, card ids) so saved data, links and synced files keep working.
@@ -74,8 +74,11 @@
         </span>
       </a>
       <div id="cxStats" class="cx-stats" aria-label="Your progress"></div>
+      <div class="cx-actions">
+      <button id="surpriseBtn" class="round-btn cx-dice" type="button" title="Surprise me – a random extension" aria-label="Surprise me – a random extension">🎲</button>
       <a id="settingsBtn" class="round-btn cx-set" href="cards/settings/" aria-label="Settings" title="Settings & site monitor">⚙️</a>
       <button id="themeBtn" class="round-btn" type="button" aria-label="Switch light / dark mode"></button>
+      </div>
     </header>
 
     <!-- find and filter: search box, group chips (★ Favourites, All, Study …) and Select / Worlds / Carousel / Grid -->
@@ -84,7 +87,6 @@
         <label class="search"><span aria-hidden="true">🔍</span>
           <input id="search" type="search" placeholder="Find an extension…  (press /)" autocomplete="off" aria-label="Find an extension">
         </label>
-        <button id="surpriseBtn" class="surprise-btn" type="button" title="Surprise me – a random extension" aria-label="Surprise me – a random extension">🎲</button>
         <div class="view-switch" role="group" aria-label="View">
           <button id="vSelect" type="button" aria-pressed="true" title="Select – a game select screen with a preview of each card">🎮<span> Select</span></button>
           <button id="vWorlds" type="button" aria-pressed="false" title="Worlds – cards grouped as worlds and levels">🗺<span> Worlds</span></button>
@@ -140,20 +142,16 @@
     <div id="storeView" class="store-view" hidden></div>
   </main>
 
-  <!-- Footer: owner, source, data sources and the visitor counter – one quiet line -->
+  <!-- Footer: owner, source, privacy, what’s new, data sources, version – one quiet line (visitors: ⚙️ Settings) -->
   <footer id="cxFooter" class="cx-footer" hidden>
     <div class="cx-foot-row">
       <span class="cx-foot-brand"><img src="assets/logo.svg" alt="" width="18" height="18"> Cardex · © 2026 <a href="https://github.com/Kavun221" rel="noopener" target="_blank">Kavun221</a></span>
       <a href="https://github.com/Kavun221/card-hub" rel="noopener" target="_blank">Source on GitHub</a>
       <a href="cards/privacy/">Privacy</a>
       <a href="cards/releases/">What’s new</a>
+      <a href="cards/settings/#report">Report a problem</a>
       <span class="cx-foot-src" title="Services some extensions use – only when you turn them on">Data: TMDB · OMDb · Azure Speech · GitHub</span>
       <span id="cxVersion" class="cx-foot-ver"></span>
-    </div>
-    <div id="counterBar" class="counter-bar">
-      <span class="counter-label">Visitors</span>
-      <span id="visitorCount" class="odometer"></span>
-      <span id="counterMode" class="counter-mode"></span>
     </div>
   </footer>
 
@@ -162,7 +160,6 @@
   <script src="assets/cards-registry.js"></script>
   <script src="assets/common.js"></script>
   <script src="assets/profiles.js"></script>
-  <script src="assets/visitor-counter.js"></script>
   <!-- for the ➕ quick capture button and the XP summary that the companion (Mochi) shows -->
   <script src="assets/sync.js"></script>
   <script src="assets/records.js"></script>
@@ -177,6 +174,7 @@
   <script src="assets/main-worlds.js"></script>
   <script src="assets/main-store.js"></script>
   <script src="assets/releases.js"></script>
+  <script src="assets/issues.js"></script>
   <script src="assets/couple.js"></script>
   <script src="assets/main.js"></script>
 </body>

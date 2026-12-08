@@ -27,7 +27,7 @@
 
   root.append(
     h('The short version'),
-    list(['Cardex has no accounts, no ads, no tracking and no analytics.',
+    list(['Cardex has no accounts, no ads and no tracking cookies. Visits are only counted anonymously – no IP address is stored.',
       'What you put into Cardex stays in this browser unless YOU turn on a sync or a helper.',
       'Synced data goes to your own private GitHub repository – the owner of Cardex cannot read it.',
       'You can see, export and delete everything at any time.']),
@@ -38,7 +38,7 @@
       '☁ GitHub Sync (optional): your data is copied to a private repository in YOUR GitHub account, using a token you create. You control and can delete that repository.',
       '💞 Couple space (optional): what you and your partner share is kept by the Couple helper (a Cloudflare Worker set up by the space owner) and backed up to the owner’s private repository.',
       '🔔 Reminders (optional): the reminder helper keeps your push subscription and reminder times so it can send notifications.',
-      'The visitor counter counts visits in this browser only (or on a local server) – no third party.',
+      'Visitor statistics (only on Cloudflare Pages): one anonymous count per person per day with the approximate place – no IP address and no cookie are stored, and Do Not Track / Global Privacy Control are respected. Only the owner can see the numbers.',
       '📡 Speed measurements and script errors (for ⚙ Settings) are kept in this browser only – the last 300 page loads and 80 errors; keys in error messages are masked.',
       '🕵️ Messages you check in Scam inbox never leave the device; a short history is kept only if you tick it.']),
     h('Services that receive data'),

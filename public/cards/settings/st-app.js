@@ -37,7 +37,8 @@
   const rm = () => { const h = HUB.store.get('rmHelper', {}) || {}; return h.url && h.key ? h : null; };
   const helperGet = async (path, ms) => { const h = rm(); if (!h) throw new Error('Reminder helper not set up'); const r = await timed(h.url.replace(/\/+$/, '') + path, { headers: { 'X-Helper-Key': h.key } }, ms); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status); return j; };
   const TABS = [['overview', '📊 Overview'], ['traffic', '📈 Traffic'], ['uptime', '⏱ Uptime'], ['perf', '⚡ Performance'], ['logs', '🧾 Logs'], ['issues', '🐞 Issues'], ['cmds', '💻 Commands'], ['app', '⚙ App']];
-  let tab = HUB.store.get('stTab', 'overview'), cache = {};
+  let tab = location.hash === '#report' ? 'issues' : HUB.store.get('stTab', 'overview'), cache = {};
+  if (HUB.issues) HUB.issues.store.onChange(() => { if (tab === 'issues' && !document.activeElement.closest('.st-report')) draw(); });
   cmdStore.onChange(() => { if (tab === 'cmds') draw(); });
 
   /** a small bar chart (one hue, labelled, a tooltip per bar) */
@@ -96,6 +97,7 @@
 
   /* ------------------------------ 📈 traffic ------------------------------ */
   async function traffic() {
+    await visitors();
     const perf = log('perfLog'), days = [];
     for (let i = 13; i >= 0; i--) { const d = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10); days.push({ l: d, s: d.slice(8), v: perf.filter(x => new Date(x.t).toISOString().slice(0, 10) === d).length }); }
     const me = panel('📱 Your use on this device (14 days)', 'Page loads recorded in this browser – nothing is sent anywhere.');
@@ -121,8 +123,47 @@
       } catch (e) { out.textContent = '⚠ ' + e.message; }
       gh.append(btn('Forget the token', '', () => { try { localStorage.removeItem('hub:ghTrafficToken'); } catch { /* ignore */ } draw(); }));
     }
-    panel('🌐 Visitors of the website itself', 'GitHub Pages keeps no visitor statistics and Cardex has no tracking. After 🌐 Go-live on Cloudflare, the Cloudflare dashboard shows real website traffic (requests, visitors, countries, bandwidth) without any extra code or cookies.')
-      .append(link('https://dash.cloudflare.com/', '↗ Cloudflare dashboard'));
+
+  }
+
+  /** 🌍 people who opened the site – from functions/api/visits.js (Cloudflare Pages); never an IP address */
+  async function visitors() {
+    const p = panel('🌍 Website visitors', 'People who opened Cardex from anywhere, counted without cookies and without storing IP addresses: one anonymous count per person per day, with the place they visited from (country, region, city). Only you can read this – with the stats key.');
+    if (/\.github\.io$/.test(location.hostname) || location.protocol !== 'https:') {
+      p.append(el('p', '', 'Starts counting when Cardex runs on Cloudflare Pages (🌐 Go-live helper). GitHub Pages can’t run the small counter.'));
+      const a = el('a', 'btn', '🌐 Go-live helper'); a.href = R + 'cards/golive/'; p.append(a); return;
+    }
+    const key = HUB.store.get('statsKey', '');
+    if (!key) {
+      const i = el('input'); i.type = 'password'; i.placeholder = 'Stats key (the STATS_KEY secret in Cloudflare Pages)'; i.className = 'st-in'; i.autocomplete = 'off';
+      const mk = btn('🎲 Make a new key', '', async () => { const k = [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join(''); i.type = 'text'; i.value = k; try { await navigator.clipboard.writeText(k); HUB.toast('Copied – paste it in Cloudflare Pages as the secret STATS_KEY'); } catch { /* shown */ } });
+      p.append(i, el('div', 'st-row'), btn('Save key', 'primary', () => { if (i.value.trim().length < 24) return HUB.toast('The key is too short'); HUB.store.set('statsKey', i.value.trim()); draw(); }), mk);
+      return;
+    }
+    let days = Number(HUB.store.get('stVisitDays', 30)) || 30;
+    const sel = el('select'); [[7, '7 days'], [30, '30 days'], [90, '90 days'], [365, '1 year']].forEach(([d, t]) => { const o = el('option', '', t); o.value = String(d); sel.append(o); }); sel.value = String(days);
+    sel.onchange = () => { HUB.store.set('stVisitDays', Number(sel.value)); draw(); };
+    p.append(sel);
+    const out = el('div', '', 'Loading…'); p.append(out);
+    let j;
+    try { const r = await timed(R + 'api/visits?days=' + days, { headers: { 'X-Stats-Key': key } }); j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status); }
+    catch (e) { out.textContent = '⚠ ' + e.message; p.append(btn('Forget the key', '', () => { try { localStorage.removeItem('hub:statsKey'); } catch { /* ignore */ } draw(); })); return; }
+    out.textContent = '';
+    const today = (j.days.find(d => d.day === j.today) || { visitors: 0, views: 0 });
+    const appN = (j.app.find(a => a.app === 1) || { visitors: 0 }).visitors;
+    const t = el('div', 'st-tiles'); t.append(tile(String(today.visitors), 'visitors today'), tile(String(j.totals.visitors || 0), `visits in ${days} days (1 per person a day)`), tile(String(j.totals.views || 0), 'page views'), tile(j.totals.visitors ? Math.round(appN / j.totals.visitors * 100) + ' %' : '–', 'used the app'));
+    out.append(t);
+    const map = new Map(j.days.map(d => [d.day, d])), list = [];
+    for (let i = Math.min(days, 60) - 1; i >= 0; i--) { const d = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10); list.push({ l: d, s: d.slice(8), v: (map.get(d) || {}).visitors || 0 }); }
+    out.append(el('p', 'small muted', 'Visitors per day'), bars(list, v => v + ' visitors'));
+    const flag = c => /^[A-Z]{2}$/.test(c || '') ? String.fromCodePoint(...[...c].map(x => 127397 + x.charCodeAt(0))) : '🌐';
+    let name = c => c; try { const dn = new Intl.DisplayNames([navigator.language || 'en'], { type: 'region' }); name = c => (c && dn.of(c)) || c || 'Unknown'; } catch { /* old browser */ }
+    const cols = el('div', 'st-cols');
+    const c1 = el('div'); c1.append(el('h4', '', '🌍 Countries')); j.countries.forEach(c => c1.append(el('p', 'small', `${flag(c.country)} ${name(c.country)} – ${c.visitors}`)));
+    const c2 = el('div'); c2.append(el('h4', '', '📍 Places')); if (!j.cities.length) c2.append(el('p', 'small muted', '–')); j.cities.forEach(c => c2.append(el('p', 'small', `${flag(c.country)} ${c.city}${c.region && c.region !== c.city ? ', ' + c.region : ''} – ${c.visitors}`)));
+    const c3 = el('div'); c3.append(el('h4', '', '📄 Pages')); j.pages.slice(0, 12).forEach(x => { const c = HUB.card(x.page); c3.append(el('p', 'small', `${c ? c.icon + ' ' + c.name : x.page === 'main' ? '🏠 Main page' : x.page} – ${x.views}`)); });
+    cols.append(c1, c2, c3); out.append(cols);
+    out.append(el('p', 'small muted', 'Places come from Cloudflare’s lookup of the connection and are approximate (often the internet provider’s city). Bots, Do Not Track and Global Privacy Control visitors are not counted. Kept 400 days.'));
   }
 
   /* ------------------------------ ⏱ uptime ------------------------------ */
@@ -188,6 +229,7 @@
 
   /* ------------------------------ 🐞 issues ------------------------------ */
   async function issues() {
+    if (HUB.issues) report();
     const p = panel('🐞 Things to look at');
     const list = el('ul'); p.append(list);
     const add = (lvl, t) => list.append(el('li', 'st-issue ' + lvl, t));
@@ -209,6 +251,38 @@
     } catch { gi.append(el('p', 'small muted', 'GitHub could not be reached.')); }
     gi.append(link(`https://github.com/${REPO}/issues/new`, '↗ New issue'));
     if (!list.children.length) add('ok', '🟢 Nothing needs attention right now');
+  }
+
+  /** 🐞 report a problem + my reports (synced; issues/README.md once a day – assets/issues.js) */
+  function report() {
+    const I = HUB.issues, f = panel('➕ Report an issue or a bug', HUB.sync && HUB.sync.isOn() ? 'Saved to your private data repo. A readable list is written to issues/README.md once a day (or now with 📤).' : 'Saved on this device. Turn on ☁ GitHub Sync to send it to your private data repo (issues/README.md).');
+    f.classList.add('st-report');
+    const sel = (opts, v) => { const x = el('select'); Object.entries(opts).forEach(([k, t]) => { const o = el('option', '', t); o.value = k; x.append(o); }); x.value = v; return x; };
+    const type = sel(I.TYPES, 'bug'), sev = sel(I.SEV, 'medium');
+    const ext = el('select'); [['app', 'Whole app'], ['main', '🏠 Main page']].concat((window.HUB_CARDS || []).filter(c => c.path).sort((a, b) => a.name.localeCompare(b.name)).map(c => [c.id, `${c.icon} ${c.name}`])).forEach(([k, t]) => { const o = el('option', '', t); o.value = k; ext.append(o); });
+    const title = el('input'); title.placeholder = 'Short title, e.g. “Quiz history doesn’t scroll on iPhone”'; title.className = 'st-in'; title.maxLength = 120;
+    const text = el('textarea', 'st-in'); text.rows = 4; text.placeholder = 'What happened? What did you expect?'; text.maxLength = 3000;
+    const steps = el('textarea', 'st-in'); steps.rows = 3; steps.placeholder = 'Steps to make it happen again (optional)'; steps.maxLength = 2000;
+    const cx = el('input'); cx.type = 'checkbox'; cx.checked = true; const cl = el('label', 'small'); cl.append(cx, ' Add version, device type and the last errors (no keys or personal data)');
+    const row = el('div', 'st-row st-rep-sel'); row.append(type, sev, ext);
+    f.append(row, title, text, steps, cl, btn('Send report', 'primary', () => {
+      if (!title.value.trim()) return HUB.toast('Give it a short title');
+      if (/github_pat_|ghp_|AKIA|BEGIN .*PRIVATE KEY/.test(title.value + text.value + steps.value)) return HUB.toast('That looks like it contains a key – leave keys out');
+      I.store.put({ id: HUB.newId(), type: type.value, sev: sev.value, ext: ext.value, title: title.value.trim(), text: text.value.trim(), steps: steps.value.trim(), ctx: cx.checked ? I.context() : '', status: 'open', created: Date.now() });
+      HUB.toast('🐞 Thanks – report saved'); title.value = text.value = steps.value = ''; draw();
+    }));
+    if (location.hash === '#report') setTimeout(() => title.focus(), 50);
+    const mine = I.store.all().slice().sort((a, b) => (b.created || 0) - (a.created || 0));
+    const l = panel(`📋 My reports (${mine.filter(r => r.status === 'open' || r.status === 'doing').length} open of ${mine.length})`);
+    mine.slice(0, 30).forEach(r => {
+      const d = el('details', 'st-rep'); const sm = el('summary'); sm.textContent = `${I.STATUS[r.status || 'open'].split(' ')[0]} ${r.title}`; d.append(sm);
+      const c = HUB.card(r.ext); d.append(el('p', 'small muted', `${I.TYPES[r.type]} · ${I.SEV[r.sev] || ''} · ${c ? c.icon + ' ' + c.name : r.ext === 'main' ? 'Main page' : 'Whole app'} · ${new Date(r.created).toLocaleString()}`));
+      if (r.text) d.append(el('p', 'small', r.text)); if (r.steps) d.append(el('p', 'small', '↻ ' + r.steps));
+      const st = sel(I.STATUS, r.status || 'open'); st.onchange = () => I.store.put(Object.assign({}, r, { status: st.value }));
+      const rr = el('div', 'st-row'); rr.append(st, btn('Delete', 'danger', () => { if (confirm('Delete this report?')) I.store.remove(r.id); })); d.append(rr); l.append(d);
+    });
+    const ex = HUB.store.get('issuesExport', {}) || {};
+    l.append(el('p', 'small muted', ex.at ? `issues/README.md last checked ${ago(ex.at)}` : 'issues/README.md not written yet'), btn('📤 Write README now', '', async () => { try { await I.exportNow(); HUB.toast('📤 issues/README.md written'); draw(); } catch (e) { HUB.toast(e.message); } }));
   }
 
   /* ------------------------------ 💻 commands ------------------------------ */

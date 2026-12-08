@@ -20,3 +20,5 @@
 .st-in { width: 100%; max-width: 520px; margin: 4px 0; } .st-in.mono { font-family: var(--hub-mono); }
 .st-issue { margin: 6px 0; } .st-issue.bad { color: #e03131; } .st-issue.warn { color: #e8590c; }
 .st-link { display: grid; grid-template-columns: 32px 1fr; gap: 2px 8px; padding: 8px 0; border-top: 1px solid var(--hub-line); color: inherit; text-decoration: none; } .st-link span { grid-row: span 2; font-size: 22px; }
+.st-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; } .st-cols h4 { margin: 10px 0 4px; } .st-cols p { margin: 3px 0; }
+.st-rep { padding: 8px 0; border-top: 1px solid var(--hub-line); } .st-rep summary { cursor: pointer; font-weight: 600; } .st-rep-sel select { flex: 1 1 140px; } textarea.st-in { font: inherit; padding: 8px; border-radius: 10px; }

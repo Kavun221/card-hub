@@ -43,7 +43,7 @@
  *  Functions
  *    init()              start-up: texts, toolbar, choose which screen to show
  *    enterHub()          leave the welcome screen and count the visit
- *    showSelect()        show the card select and the visitor counter
+ *    showSelect()        show the card select
  *    groupOf(card)       which group a card belongs to (from its "category")
  *    filtered()          the cards to show: group + search, favourites first
  *    refresh(keepId)     rebuild both views after a filter/search/favourite change
@@ -116,9 +116,15 @@
     $('#vStore').addEventListener('click', () => setView('store'));
     $('#vMore').addEventListener('click', () => { prefs.viewsOpen = !prefs.viewsOpen; savePrefs(); compactViews(); });
     $('#surpriseBtn').addEventListener('click', surprise);
+    if (matchMedia('(pointer: coarse)').matches || innerWidth < 560) $('#search').placeholder = innerWidth < 430 ? 'Search…' : 'Find an extension…';   // no keyboard shortcut on phones – and it fits
     worlds = window.HUB_WORLDS({ roster, GROUPS, groupOf, prefs, savePrefs: () => savePrefs(), isFav: id => favs.has(id), openCard: (c, e) => openCard(c, e), toggleFav: c => toggleFav(c), query: () => query, matches: c => matches(c) });
     select = window.HUB_SELECT({ roster, groupOf, isFav: id => favs.has(id), openCard: (c, e) => openCard(c, e), toggleFav: c => toggleFav(c), query: () => query, matches: c => matches(c) });
-    store = window.HUB_STORE({ all: ALL, groupOf, openCard: (c, e) => openCard(c, e), changed: () => { useRoster(); refresh(); drawStats(); } });
+    store = window.HUB_STORE({ all: ALL, groupOf, openCard: (c, e) => openCard(c, e), changed: () => { useRoster(); refresh(); drawStats(); },
+      views: {                                                         // 👁 turn views on/off from the Store
+        list: [['select', '🎮', 'Select'], ['worlds', '🗺', 'Worlds'], ['carousel', '🎠', 'Carousel'], ['grid', '▦', 'Grid'], ['store', '🛍', 'Store']],
+        off: viewsOff,
+        toggle: v => { if (v === 'store') return; const o = new Set(viewsOff()); if (o.has(v)) o.delete(v); else o.add(v); prefs.viewsOff = [...o]; savePrefs(); compactViews(); }
+      } });
     themeButton();
     drawStats();
 
@@ -140,7 +146,6 @@
     try { entered = sessionStorage.getItem(ENTERED) === '1'; } catch { /* ignore */ }
     if (entered || location.hash === '#cards') {
       showSelect(false);                                          // coming back from a card: no welcome, no new visit
-      HUB.counter.read().then(r => HUB.counter.render(r));
     } else {
       stopSky = sky($('#sky'));
       $('#welcome').addEventListener('click', enterHub);
@@ -228,7 +233,7 @@
     const nav = $('.cx-nav'); if (nav) nav.after(b);
   }
 
-  /** the small footer: owner, source code, data sources, version (the visitor counter sits in it) */
+  /** the small footer: owner, source code, privacy, what’s new, report a problem, data sources, version */
   function footer() {
     const f = $('#cxFooter'); if (!f) return;
     const v = $('#cxVersion'), R = window.HUB_RELEASES || []; if (v) v.textContent = `${R[0] ? 'v' + R[0].v + ' · ' : ''}${ALL.length} extensions`;
@@ -254,12 +259,11 @@
     try { sessionStorage.setItem(ENTERED, '1'); } catch { /* ignore */ }
     w.classList.add('leaving');                                   // CSS: welcome fades and zooms away
     setTimeout(() => { w.hidden = true; stopSky(); showSelect(true); }, 600);
-    HUB.counter.registerVisit().then(r => HUB.counter.render(r));
   }
 
   let bannerDone = false;
   function showSelect(animate) {
-    if (!bannerDone) { bannerDone = true; coupleBanner(); releaseBanner(); vaultBanner(); setTimeout(restoreReturn, 0); }   // 💗 + ◀ back – once the cards screen is visible
+    if (!bannerDone) { bannerDone = true; coupleBanner(); releaseBanner(); vaultBanner(); setTimeout(() => window.HUB.issues && HUB.issues.maybeExport(), 6000); setTimeout(restoreReturn, 0); }   // 💗 + ◀ back – once the cards screen is visible
     $('#welcome').hidden = true;
     const s = $('#select');
     s.hidden = false;
@@ -350,7 +354,8 @@
     const use = HUB.store.get('viewUse', {}) || {}, open = !!prefs.viewsOpen;
     const ids = { select: 'vSelect', worlds: 'vWorlds', carousel: 'vCarousel', grid: 'vGrid', store: 'vStore' };
     let hidden = 0;
-    Object.entries(ids).forEach(([v, id]) => { const show = open || v === prefs.view || (use[v] || 0) > 0; $('#' + id).hidden = !show; if (!show) hidden++; });
+    const off = viewsOff();                                            // views turned off in the 🛍 Store never show
+    Object.entries(ids).forEach(([v, id]) => { if (off.includes(v)) { $('#' + id).hidden = true; return; } const show = open || v === prefs.view || (use[v] || 0) > 0; $('#' + id).hidden = !show; if (!show) hidden++; });
     const more = $('#vMore');
     more.hidden = !open && hidden === 0;
     more.textContent = open ? '‹' : `⋯ +${hidden}`;
@@ -358,8 +363,11 @@
     more.setAttribute('aria-expanded', String(open));
   }
 
+  /** views you turned off in the 🛍 Store (the Store itself can never be turned off) */
+  function viewsOff() { return (Array.isArray(prefs.viewsOff) ? prefs.viewsOff : []).filter(v => v !== 'store'); }
   function setView(v, first) {
     prefs.view = ['grid', 'carousel', 'worlds', 'select', 'store'].includes(v) ? v : 'select';
+    if (viewsOff().includes(prefs.view)) { prefs.view = ['select', 'worlds', 'carousel', 'grid'].find(x => !viewsOff().includes(x)) || 'store'; first = false; }
     if (!first) savePrefs();
     { const use = HUB.store.get('viewUse', {}) || {}; use[prefs.view] = (use[prefs.view] || 0) + 1; HUB.store.set('viewUse', use); }   // the views you use stay visible
     const V = prefs.view;
