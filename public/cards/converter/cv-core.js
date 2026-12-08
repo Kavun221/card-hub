@@ -293,19 +293,6 @@ window.CV = window.CV || {};
 
   CV.start = () => {
     HUB.cardShell('converter');
-    // logout button (only when served by the server with a login)
-    if (/^https?:$/.test(location.protocol)) {
-      fetch('/auth/status', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(s => {
-        if (!s || !s.loggedIn) return;
-        const b = CV.button('🔒 Lock', 'lock-btn');
-        b.title = 'Log out of the private cards';
-        b.onclick = async () => {
-          await fetch('/auth/logout', { method: 'POST', headers: { 'X-Requested-With': 'card-hub' } }).catch(() => {});
-          location.href = HUB.root() + 'index.html#cards';
-        };
-        document.querySelector('.hub-bar').append(b);
-      }).catch(() => {});
-    }
     $('#toolSearch').addEventListener('input', buildNav);
     buildNav();
     openTool((location.hash || '').slice(1));

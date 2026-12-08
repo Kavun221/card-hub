@@ -43,7 +43,7 @@ const DATA_DIR = path.resolve(__dirname, '..', 'data');
 const AUTH_FILE = path.join(DATA_DIR, 'auth.json');
 
 // URL folders that need the password. Add a folder here to protect another card.
-const PROTECTED_PREFIXES = ['/cards/converter/'];
+const PROTECTED_PREFIXES = [];   // none since 8.5 – the Converter is open (add a folder here to protect a card again)
 
 const SESSION_HOURS = 8;
 const MAX_TRIES = 5;

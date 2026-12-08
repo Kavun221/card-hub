@@ -1,0 +1,14 @@
+/* security.css – summary tiles, findings (coloured by level) and the checklist */
+.sc-hero { padding: 18px; border-radius: 20px; background: var(--hub-panel); border: 1px solid var(--hub-line); margin-bottom: 12px; }
+.sc-hero h2 { margin: 0 0 4px; }
+.sc-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 10px 0 6px; }
+.sc-tile { display: grid; justify-items: center; padding: 12px 6px; border-radius: 16px; background: var(--hub-panel); border: 1px solid var(--hub-line); }
+.sc-tile b { font: 900 28px var(--hub-mono); } .sc-tile span { font-size: 12px; color: var(--hub-muted); text-align: center; }
+.sc-tile.fail { border-color: #e03131; } .sc-tile.warn { border-color: #f08c00; } .sc-tile.pass { border-color: #2f9e44; }
+.sc-f { padding: 8px 0; border-top: 1px solid var(--hub-line); } .sc-f summary { cursor: pointer; font-weight: 600; }
+.sc-f.fail summary { color: #e03131; } .sc-f.warn summary { color: #e8590c; }
+.sc-fix { color: var(--hub-muted); }
+.sc-item { display: grid; grid-template-columns: auto 8.5em 1fr; gap: 10px; align-items: start; padding: 8px 0; border-top: 1px solid var(--hub-line); cursor: pointer; }
+.sc-item input { width: 18px; height: 18px; margin-top: 2px; } .sc-area { font-weight: 700; font-size: 13px; }
+@media (max-width: 560px) { .sc-sum { grid-template-columns: repeat(2, 1fr); } .sc-item { grid-template-columns: auto 1fr; } .sc-area { grid-column: 2; } }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }

@@ -23,7 +23,7 @@
  *    (card-ideas/ideas.json, records 'cardideas') and appear as dashed “planned” tiles until
  *    the real card is built – so the roster grows with you.
  *  Data: hub:openedCards (main.js), hub:favCards, hub:selectPrefs { tab, filter, sort, mode }.
- *  window.HUB_SELECT(api) → { build, onKey }
+ *  window.HUB_SELECT(api) → { build, onKey, select(id) }   select(id) = mark that extension again (◀ back)
  * ============================================================================
  */
 window.HUB_SELECT = function (api) {
@@ -71,6 +71,13 @@ window.HUB_SELECT = function (api) {
     ft.setAttribute('aria-expanded', String(filtersOpen));
     const mode = el('div', 'sl-mode'); [['grid', '▦', 'Grid'], ['hex', '⬡', 'Honeycomb'], ['list', '☰', 'List']].forEach(([k, t, n]) => { const m = btn(P.mode === k ? 'on' : '', t, () => { P.mode = k; savePrefs(); build(); }, n + ' roster'); m.setAttribute('aria-pressed', String(P.mode === k)); mode.append(m); });
     top.append(head, ft, mode); box.append(top);
+    // a filter that hides extensions must always be visible (even with ⚙ Filter folded) – otherwise an
+    // extension you open under “🆕 New” seems to disappear. Tap ✕ to show everything again.
+    if (P.filter !== 'all') {
+      const names = { new: '🆕 Only new (not opened yet)', recent: '🔥 Only used this week', idle: '🕸 Only not used for 2 weeks' };
+      const pill = btn('sl-active', `${names[P.filter] || P.filter} ✕`, () => { P.filter = 'all'; savePrefs(); build(); }, 'Remove the filter and show all extensions');
+      box.append(pill);
+    }
     const tabs = el('div', 'sl-tabs'); tabs.setAttribute('role', 'tablist');
     const tab = (id, icon, name) => { const t = btn('sl-tab' + (P.tab === id ? ' on' : ''), icon, () => { P.tab = id; savePrefs(); build(); }, name); t.setAttribute('role', 'tab'); t.setAttribute('aria-selected', String(P.tab === id)); t.title = name; return t; };
     // only the worlds you use are shown (you opened one of their extensions, or you are in it);
@@ -242,5 +249,7 @@ window.HUB_SELECT = function (api) {
   addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (P.mode === 'hex' && !$('#selectView').hidden) build(); }, 200); });
   ideas.onChange(() => { if (!$('#selectView').hidden) build(); });
   ideas.syncNow();
-  return { build, onKey };
+  /** coming back from an extension: select the tile you opened (main.js restoreReturn) */
+  function select(id) { if (!id) return; selId = id; build(); const t = document.querySelector(`#slRoster .sl-tile[data-id="${CSS.escape(id)}"]`); if (t) t.focus({ preventScroll: true }); }
+  return { build, onKey, select };
 };

@@ -80,6 +80,7 @@
   const useRoster = () => { const h = HUB.hiddenCards ? HUB.hiddenCards() : new Set(); roster.splice(0, roster.length, ...ALL.filter(c => !h.has(c.id))); };
   useRoster();
   const ENTERED = 'hub:entered';               // sessionStorage: welcome already passed this session
+  const BACK = 'hub:returnState';               // sessionStorage: where you were when you opened an extension (◀ back)
   const LAST = 'hub:lastCardId';               // sessionStorage: which card was in the middle last time
 
   // the groups shown as chips (a card's "category" in cards-registry.js picks its group)
@@ -232,7 +233,7 @@
 
   let bannerDone = false;
   function showSelect(animate) {
-    if (!bannerDone) { bannerDone = true; coupleBanner(); }   // 💗 only once the cards screen is visible (not behind the intro)
+    if (!bannerDone) { bannerDone = true; coupleBanner(); setTimeout(restoreReturn, 0); }   // 💗 + ◀ back – once the cards screen is visible
     $('#welcome').hidden = true;
     const s = $('#select');
     s.hidden = false;
@@ -549,10 +550,42 @@
     const ot = HUB.store.get('openedToday', {}) || {}, day = HUB.data.dayKey();          // world quests: "open … today"
     HUB.store.set('openedToday', { day, ids: [...new Set((ot.day === day ? ot.ids || [] : []).concat(card.id))] });
     try { sessionStorage.setItem(LAST, card.id); } catch { /* ignore */ }
+    saveReturn(card);
     if (cardEl) cardEl.classList.add('chosen');
     document.body.classList.add('fade-out');
     setTimeout(() => { location.href = HUB.cardUrl(card); }, 420);
   }
+
+  /**
+   * ◀ Back to exactly where you were. Right before an extension opens, saveReturn() keeps (for this
+   * tab only) the view, the search text, the scroll position, the extension you tapped and the
+   * Store's filter. When the main page is shown again – by ⌂, the logo, a swipe, or the browser /
+   * phone back button – restoreReturn() puts all of it back once, then forgets it. View, Select
+   * tab/filter/sort/mode, open world and carousel position are already kept in prefs / hub:lastCardId.
+   */
+  function saveReturn(card) {
+    try { sessionStorage.setItem(BACK, JSON.stringify({ y: Math.round(scrollY), q: query, view: prefs.view, id: card.id, store: store && store.state ? store.state() : null, t: Date.now() })); } catch { /* storage off */ }
+  }
+  function restoreReturn() {
+    let r = null;
+    try { r = JSON.parse(sessionStorage.getItem(BACK) || 'null'); sessionStorage.removeItem(BACK); } catch { r = null; }
+    if (!r || Date.now() - r.t > 6 * 3600000 || r.view !== prefs.view) return false;
+    if (r.q) { $('#search').value = r.q; query = r.q; }
+    if (prefs.view === 'store' && store && store.setState) store.setState(r.store);
+    refresh();
+    if (prefs.view === 'select' && select && select.select) select.select(r.id);
+    const go = () => window.scrollTo(0, r.y);
+    requestAnimationFrame(() => { go(); setTimeout(go, 150); setTimeout(go, 450); });   // again after images / late layout
+    return true;
+  }
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  // browser / phone back can show the page from memory (bfcache) – undo the "fade-out" of the spawn
+  addEventListener('pageshow', e => {
+    if (!e.persisted) return;
+    document.body.classList.remove('fade-out');
+    document.querySelectorAll('.chosen').forEach(x => x.classList.remove('chosen'));
+    try { sessionStorage.removeItem(BACK); } catch { /* ignore */ }   // the page kept its own place
+  });
 
   /* -------------------------------- controls ------------------------------- */
   function onKeys(e) {
