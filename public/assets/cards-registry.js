@@ -1554,5 +1554,61 @@ window.HUB_CARDS = [
     added: '2026-12-08',
     accent: '#2f9e44',
     files: ['cards/security/index.html', 'sc-checks.js', 'sc-app.js', 'security.css']
+  },
+  {
+    id: 'privacy',
+    name: "Privacy policy",
+    icon: '🔐',
+    tagline: "What Cardex stores, where – and how to delete it",
+    description: "Cardex's privacy policy in plain words: what is kept on your device, what goes to your own GitHub repository or the helpers, which outside services get data and only when, cookies (none), your rights and how to delete or export everything. Shows what is stored on this device and prints as a PDF. Its address can be used as the privacy policy URL for app stores.",
+    howTo: [
+      "Read the short version at the top.",
+      "Press 🧮 What is on this device to see what this browser keeps.",
+      "Press 🖨 to print or save it as a PDF."
+    ],
+    status: 'ready',
+    path: 'cards/privacy/index.html',
+    category: 'Tools',
+    version: '1.0',
+    added: '2026-12-08',
+    accent: '#1971c2',
+    files: ['cards/privacy/index.html', 'pv-data.js', 'pv-app.js', 'privacy.css']
+  },
+  {
+    id: 'libraries',
+    name: "Library updates",
+    icon: '📦',
+    tagline: "Are our code libraries safe and up to date?",
+    description: "Checks the open-source libraries Cardex ships (JSZip, pdf-lib, marked, PDF.js): that our copies are untouched (SHA-256 fingerprint), whether the version has known security holes (OSV.dev) and whether a newer version exists (npm). Only library names and versions are sent. The result goes into 🛡 Security check.",
+    howTo: [
+      "Press ▶ Check the libraries.",
+      "Fix anything marked ❌ first, then ⬆ updates when convenient.",
+      "Run it again now and then – 🛡 Security check reminds you after 30 days."
+    ],
+    status: 'ready',
+    path: 'cards/libraries/index.html',
+    category: 'Tools',
+    version: '1.0',
+    added: '2026-12-08',
+    accent: '#e8590c',
+    files: ['cards/libraries/index.html', 'lb-data.js', 'lb-app.js', 'libraries.css']
+  },
+  {
+    id: 'releases',
+    name: "Release notes",
+    icon: '🧾',
+    tagline: "What's new in Cardex",
+    description: "Every Cardex version with what changed, newest first. After an update the main page shows a short “What's new” note once; tap it to read everything here.",
+    howTo: [
+      "Open it to see what changed.",
+      "The newest version is marked NEW until you have seen it."
+    ],
+    status: 'ready',
+    path: 'cards/releases/index.html',
+    category: 'Tools',
+    version: '1.0',
+    added: '2026-12-08',
+    accent: '#7048e8',
+    files: ['cards/releases/index.html', '../../assets/releases.js', 'rn-app.js', 'releases.css']
   }
 ];

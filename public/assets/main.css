@@ -666,3 +666,8 @@ body.fade-out { animation: fade .42s ease-in both; }
 @media (max-width: 560px) { .search-row .view-switch { flex: 0 0 auto; } .view-switch { justify-content: flex-start; } .view-switch .v-more { margin-left: 0; } }
 .sl-tabs { justify-content: flex-start; }
 .sl-active { display: inline-flex; margin: -6px 0 14px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--day-violet); background: color-mix(in srgb, var(--day-violet) 14%, var(--day-surface)); color: var(--day-ink); font: 700 13px var(--hub-font); cursor: pointer; }
+
+/* 🧾 what's new banner (once after an update) */
+.cx-news { display: flex; align-items: center; gap: 8px; margin: 8px auto; max-width: 1100px; padding: 10px 14px; border-radius: 16px; background: var(--hub-panel); border: 1px solid var(--hub-accent, #7048e8); }
+.cx-news a { flex: 1; display: grid; gap: 2px; color: inherit; text-decoration: none; } .cx-news span { font-size: 13px; color: var(--hub-muted); }
+.cx-news-x { background: none; border: 0; font-size: 16px; cursor: pointer; color: var(--hub-muted); padding: 4px 8px; }

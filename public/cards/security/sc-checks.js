@@ -82,10 +82,24 @@ window.SC = window.SC || {};
     'serviceWorker' in navigator && navigator.serviceWorker.controller ? add('App & go-live', 'pass', 'Works offline (service worker active)', 'Version ' + version) : add('App & go-live', 'info', 'Service worker not active on this page load', 'Normal on the first visit or on localhost.');
     const privacy = (window.HUB_CARDS || []).some(c => /privacy/i.test(c.id)) || !!(await get('privacy.html'));
     privacy ? add('Privacy & GDPR', 'pass', 'Privacy policy page exists') : add('Privacy & GDPR', 'fail', 'No privacy policy page', 'Needed before going live for other people (GDPR art. 13) and required by the Apple App Store and Google Play.', 'Add a privacy policy (what is stored, where, which services – see the processor list – and how to delete it) and link it in the footer.');
-    add('Privacy & GDPR', 'warn', 'Partners in the Couple space cannot delete their own data in the app', 'A partner can only disconnect; the owner removes access. App stores require in-app account deletion when an app lets people create an account.', 'Add “Leave and delete my data” for the partner (helper action that deletes their memories/answers) before publishing as an app.');
+    const coupleJs = await get('assets/couple.js') || '';
+    /C\.forget\s*=/.test(coupleJs) ? add('Privacy & GDPR', 'pass', 'Couple partners can leave and delete their own data', '🚪 Leave and delete my data (GDPR art. 17, App Store 5.1.1). The helper must run the 8.6 version or newer.')
+      : add('Privacy & GDPR', 'warn', 'Partners in the Couple space cannot delete their own data in the app', 'App stores require in-app account deletion when an app lets people create an account.', 'Add “Leave and delete my data” for the partner.');
     add('Privacy & GDPR', 'pass', 'No tracking cookies or analytics', 'Cardex uses browser storage only for your own data and settings (strictly necessary – no consent banner needed for that). The visitor counter only counts on the local server or in this browser.');
-    const procs = [['GitHub (api.github.com)', 'Your synced data, in your private repository', 'USA – Microsoft/GitHub, EU-US Data Privacy Framework'], ['Cloudflare Workers (*.workers.dev)', 'Reminder helper and Couple helper: push subscriptions, reminders, the shared Couple space', 'Global network – Cloudflare, EU-US Data Privacy Framework'], ['TMDB / OMDb', 'Film and series look-ups (your API key, search words)', 'Only when you use Movie & series picks'], ['Veriphone (api.veriphone.io)', 'A phone number you choose to check online', 'Only when you press “Check online”'], ['Azure Speech (via helper)', 'Text to read aloud (voices)', 'Only if you set it up']];
-    add('Privacy & GDPR', 'info', `${conn.size} outside services can be contacted`, [...conn].join(' '), 'List them (with purpose and country) in the privacy policy – see “Services that receive data” in the report.');
+    const procs = ((window.PRIVACY && PRIVACY.PROCESSORS) || []).map(p => [p.name, p.what, `only when ${p.when}; ${p.where}`]);   // the same list as 🔐 Privacy policy
+    add('Privacy & GDPR', 'info', `${conn.size} outside services can be contacted`, [...conn].join(' '), 'Every one must be listed in 🔐 Privacy policy (cards/privacy/pv-data.js) – see “Services that receive data” in the report.');
+    // 📦 the library check (run in its own extension – it needs OSV.dev and npm)
+    const lib = HUB.store.get('libLast', null);
+    if (!lib) add('Code', 'info', 'Libraries not checked for known vulnerabilities yet', '', 'Open 📦 Library updates and press ▶ Check the libraries.');
+    else {
+      const age = Math.round((Date.now() - lib.at) / 86400000), when = age ? `${age} day(s) ago` : 'today';
+      const changed = lib.libs.filter(l => l.files.some(f => !f.ok)), vul = lib.libs.filter(l => l.vulns && l.vulns.length), old = lib.libs.filter(l => l.latest && l.latest !== l.version);
+      changed.length ? add('Code', 'fail', 'Library files differ from the official package', changed.map(l => l.name).join(', '), 'Replace them with the official npm files.') : add('Code', 'pass', 'Library files are untouched copies of the official packages', 'Checked ' + when);
+      vul.length ? add('Code', 'fail', `Known vulnerabilities in ${vul.length} librar${vul.length > 1 ? 'ies' : 'y'}`, vul.map(l => `${l.name} ${l.version}: ${l.vulns.map(v => v.id + (v.fixed ? ' (fixed in ' + v.fixed + ')' : '')).join(', ')}`).join('; '), 'Update to a fixed version (see 📦 Library updates).')
+        : add('Code', lib.libs.some(l => l.vulns === null) ? 'info' : 'pass', lib.libs.some(l => l.vulns === null) ? 'Vulnerability database could not be reached last time' : 'No known vulnerabilities in the libraries', 'Checked ' + when + ' (OSV.dev)');
+      if (old.length) add('Code', 'info', `Newer versions available for ${old.length} librar${old.length > 1 ? 'ies' : 'y'}`, old.map(l => `${l.name} ${l.version} → ${l.latest}`).join(', '), 'Update when convenient – read the changelog first.');
+      if (age > 30) add('Code', 'warn', 'The library check is more than 30 days old', '', 'Run 📦 Library updates again.');
+    }
 
     // ---------- ♿ accessibility basics ----------
     noLang.length ? add('Accessibility', 'warn', 'Pages without a language', noLang.join(', '), 'Add lang="en" to <html>.') : add('Accessibility', 'pass', 'Every page declares its language');

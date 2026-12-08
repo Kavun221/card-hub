@@ -13,7 +13,8 @@
  *  COUPLE.setup(url,key)     owner: save the helper address + owner key and test them
  *  COUPLE.join(url,code,name) partner: turn a one-time code into a device token
  *  COUPLE.invite()           owner: a new one-time code { code, expires }
- *  COUPLE.revoke()           owner: remove the partner's devices
+ *  COUPLE.revoke(purge)      owner: remove the partner's devices (purge = also delete what they added)
+ *  COUPLE.forget()           partner: 🚪 leave and delete everything I added (then forget the connection)
  *  COUPLE.leave()            forget the connection on this device
  *  COUPLE.start(onState)     load the space, then keep it live (WebSocket; if that fails, ask every 5 s)
  *  COUPLE.act(action)        a change, e.g. { type: 'memory.add', text } → resolves with the new state
@@ -80,7 +81,8 @@
     return j;
   };
   C.invite = () => api('invite', {});
-  C.revoke = () => api('revoke', {});
+  C.revoke = purge => api('revoke', purge ? { purge: true } : {});
+  C.forget = async () => { await api('forget', {}); C.leave(); };
   C.leave = () => { try { localStorage.removeItem('hub:' + KEY); } catch { /* storage off */ } stop(); C.me = null; C.state = null; };
   C.inviteLink = () => {
     const root = location.href.replace(/cards\/[^/]+\/.*$/, '');

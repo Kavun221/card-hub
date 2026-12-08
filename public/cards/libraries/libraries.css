@@ -1,0 +1,5 @@
+/* libraries.css – one panel per library, coloured edge by status */
+.lb-hero { padding: 18px; border-radius: 20px; background: var(--hub-panel); border: 1px solid var(--hub-line); margin-bottom: 12px; }
+.lb-hero h2 { margin: 0 0 4px; }
+.lb-lib { border-left: 5px solid #2f9e44; } .lb-lib.warn { border-left-color: #f08c00; } .lb-lib.fail { border-left-color: #e03131; }
+.lb-lib h3 { margin: 0 0 2px; } .lb-lib ul { padding-left: 1.1em; margin: 6px 0 0; } .lb-lib li { margin: 4px 0; }

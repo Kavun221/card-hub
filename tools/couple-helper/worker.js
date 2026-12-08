@@ -26,7 +26,8 @@
  *  Routes (all only from ALLOWED_ORIGINS; all except /join need  Authorization: Bearer <key or token>)
  *    POST /couple/invite            owner → { code, expires }   one-time code, 24 h, 6 letters
  *    POST /couple/join   { code, name }  → { token, name }       max 5 tries per IP per 10 min
- *    POST /couple/revoke            owner → removes the partner's devices and open codes
+ *    POST /couple/revoke  {purge}   owner → removes the partner's devices and open codes (purge: also their data)
+ *    POST /couple/forget            partner → 🚪 leave: deletes everything the partner added + their devices
  *    GET  /couple/state             → { me, state }              my view of the space
  *    POST /couple/act    { type, … } → { ok, state }             a change (see ACTIONS)
  *    GET  /couple/photo?id=…        → image/jpeg                 a memory / date-night photo
@@ -313,6 +314,10 @@ export class CoupleSpace {
       if (request.method !== 'POST') return json(405, { error: 'POST only' });
       const body = await readJson(request);
       if (path === '/couple/act') { await this.act(who, body); return json(200, { ok: true, me: who, state: view(this.s, who), now: Date.now() }); }
+      if (path === '/couple/forget') {                                  // 🚪 the partner leaves and deletes their data
+        if (who !== 'guest') return json(403, { error: 'Only the partner can leave – the owner uses “Remove partner”' });
+        await this.purgeGuest(); return json(200, { ok: true });
+      }
       if (path === '/couple/ticket') {
         const a = await this.auth(), t = hex(16);
         a.tickets = a.tickets.filter(x => x.exp > Date.now()).concat({ h: await sha(t), who, exp: Date.now() + 60000 }).slice(-20);
@@ -327,15 +332,49 @@ export class CoupleSpace {
         return json(200, { code, expires: exp });
       }
       if (path === '/couple/revoke') {
-        const a = await this.auth(); a.guests = []; a.codes = []; a.tickets = a.tickets.filter(t => t.who === 'owner');
-        await this.ctx.storage.put('auth', a);
-        this.ctx.getWebSockets('guest').forEach(ws => { try { ws.close(4001, 'removed'); } catch { /* gone */ } });
+        if (body && body.purge) { await this.purgeGuest(); return json(200, { ok: true, purged: true }); }
+        await this.dropGuests();
         return json(200, { ok: true });
       }
       return json(404, { error: 'Unknown route' });
     } catch (e) {
       return json(e.status || 500, { error: e.status ? e.message : 'Something went wrong in the helper' });
     }
+  }
+
+  /** remove the partner's devices, open codes and tickets, and close their live connections */
+  async dropGuests() {
+    const a = await this.auth(); a.guests = []; a.codes = []; a.tickets = a.tickets.filter(t => t.who === 'owner');
+    await this.ctx.storage.put('auth', a);
+    this.ctx.getWebSockets('guest').forEach(ws => { try { ws.close(4001, 'removed'); } catch { /* gone */ } });
+  }
+
+  /**
+   * 🚪 delete everything the partner put into the space (GDPR art. 17 – right to erasure):
+   * their memories (+ photos, also in the GitHub backup), daily answers, hugs, watch-list items,
+   * visit plans, hearts/votes, all games and scores, their name – then their devices.
+   * The owner's own memories stay. The backup file couple/space.json is rewritten without them.
+   */
+  async purgeGuest() {
+    const s = await this.load();
+    const photos = s.memories.filter(x => x.by === 'guest' && x.photo).map(x => x.photo)
+      .concat(Object.values(s.dates || {}).map(d => d && d.done && d.done.guest && d.done.guest.photo).filter(Boolean));
+    s.memories = s.memories.filter(x => x.by !== 'guest').map(x => Object.assign(x, { hearts: (x.hearts || []).filter(h => h !== 'guest') }));
+    Object.values(s.daily || {}).forEach(d => { if (d.a) delete d.a.guest; });
+    s.hugs = (s.hugs || []).filter(h => h.by !== 'guest');
+    s.watch = (s.watch || []).filter(w => w.by !== 'guest').map(w => { if (w.rating) delete w.rating.guest; return Object.assign(w, { votes: (w.votes || []).filter(v => v !== 'guest') }); });
+    if (s.visit && s.visit.by === 'guest') s.visit = null;
+    if (s.visit) s.visit.plans = (s.visit.plans || []).filter(p => p.by !== 'guest');
+    Object.values(s.dates || {}).forEach(d => { if (d && d.done) delete d.done.guest; });
+    s.games = []; s.live = null; s.scores = { owner: 0, guest: 0, byType: {} }; s.names.guest = '';
+    if (photos.length) {
+      for (const id of photos) await this.ctx.storage.delete('photo:' + id);
+      await this.ctx.storage.put('photoCount', Math.max(0, ((await this.ctx.storage.get('photoCount')) || 0) - photos.length));
+      await this.ctx.storage.put('photosPending', ((await this.ctx.storage.get('photosPending')) || []).filter(id => !photos.includes(id)));
+      await this.ctx.storage.put('photosDelete', ((await this.ctx.storage.get('photosDelete')) || []).concat(photos));
+    }
+    await this.dropGuests();
+    await this.save();
   }
 
   async join(request, ip) {
@@ -438,6 +477,13 @@ export class CoupleSpace {
     }
     return false;
   }
+  async ghDelete(path, message) {
+    const cur = await this.gh(path);
+    if (cur.status === 404) return true;                           // already gone
+    if (!cur.ok) return false;
+    const r = await this.gh(path, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message, sha: (await cur.json()).sha }) });
+    return r.ok || r.status === 404;
+  }
   async restore() {
     try { const f = await this.ghGet('couple/space.json'); if (f) { const s = JSON.parse(f.text); if (s && s.v) return Object.assign(EMPTY(), s); } } catch { /* start fresh */ }
     return null;
@@ -452,10 +498,13 @@ export class CoupleSpace {
       if (b64 && !(await this.ghPut(`couple/photos/${id}.jpg`, b64, 'Cardex couple: photo'))) left.push(id);
     }
     await this.ctx.storage.put('photosPending', left);
+    const del = (await this.ctx.storage.get('photosDelete')) || [], keep = [];   // photos of a partner who left
+    for (const id of del) if (!(await this.ghDelete(`couple/photos/${id}.jpg`, 'Cardex couple: partner data deleted'))) keep.push(id);
+    await this.ctx.storage.put('photosDelete', keep);
     const body = Object.assign({}, s, { live: null });
     const b64 = toB64(te.encode(JSON.stringify(body)));
     const ok = await this.ghPut('couple/space.json', b64, 'Cardex couple: space');
-    if (!ok || left.length) await this.ctx.storage.setAlarm(Date.now() + 120000);   // try again in 2 minutes
+    if (!ok || left.length || keep.length) await this.ctx.storage.setAlarm(Date.now() + 120000);   // try again in 2 minutes
   }
 }
 async function readJson(request) {

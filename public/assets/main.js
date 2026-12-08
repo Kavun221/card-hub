@@ -192,6 +192,22 @@
     setTimeout(() => document.addEventListener('click', function off(e) { if (!m.contains(e.target)) { m.remove(); document.removeEventListener('click', off); } }), 0);
   }
   /** 💗 one quick look at the Couple space: hearts your partner sent while you were away */
+  /**
+   * 🧾 “What's new” – once after an update. A first-time visitor just gets the current version marked
+   * as seen (nothing to compare with). Tapping opens 🧾 Release notes; ✕ hides it until the next version.
+   */
+  function releaseBanner() {
+    const R = window.HUB_RELEASES || []; if (!R[0]) return;
+    const seen = HUB.store.get('seenRelease', '');
+    if (!seen) { HUB.store.set('seenRelease', R[0].v); return; }
+    if (seen === R[0].v) return;
+    const b = el('div', 'cx-news'), a = el('a', '', ''); a.href = 'cards/releases/';
+    a.append(el('b', '', `🧾 What’s new in Cardex ${R[0].v}`), el('span', '', R[0].items[0] + (R[0].items.length > 1 ? ` (+${R[0].items.length - 1} more)` : '')));
+    const x = el('button', 'cx-news-x', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Hide'); x.onclick = () => { HUB.store.set('seenRelease', R[0].v); b.remove(); };
+    b.append(a, x);
+    const nav = $('.cx-nav'); if (nav) nav.after(b);
+  }
+
   async function coupleBanner() {
     if (!window.COUPLE || !COUPLE.ready()) return;
     const r = await COUPLE.peek(); if (!r || !r.hugs.length) return;
@@ -205,7 +221,7 @@
   /** the small footer: owner, source code, data sources, version (the visitor counter sits in it) */
   function footer() {
     const f = $('#cxFooter'); if (!f) return;
-    const v = $('#cxVersion'); if (v) v.textContent = `${ALL.length} extensions`;
+    const v = $('#cxVersion'), R = window.HUB_RELEASES || []; if (v) v.textContent = `${R[0] ? 'v' + R[0].v + ' · ' : ''}${ALL.length} extensions`;
   }
 
   /** ☀/🌙 button: assets/theme.js keeps the choice; the same setting is used by every card. */
@@ -233,7 +249,7 @@
 
   let bannerDone = false;
   function showSelect(animate) {
-    if (!bannerDone) { bannerDone = true; coupleBanner(); setTimeout(restoreReturn, 0); }   // 💗 + ◀ back – once the cards screen is visible
+    if (!bannerDone) { bannerDone = true; coupleBanner(); releaseBanner(); setTimeout(restoreReturn, 0); }   // 💗 + ◀ back – once the cards screen is visible
     $('#welcome').hidden = true;
     const s = $('#select');
     s.hidden = false;
