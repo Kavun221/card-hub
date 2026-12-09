@@ -4,6 +4,8 @@
  * Add a new entry at the TOP with every update; keep each line short and about what users see.
  */
 window.HUB_RELEASES = [
+  { v: '8.9', date: '2026-12-09', items: [
+    '🧪 Cardex is now the prototype: it stays online as it is, but new features are built in Cardex Beta (link on the main page)'] },
   { v: '8.8', date: '2026-12-08', items: [
     '🧭 A short tour of the main page the first time you open it (again from ⚙️ Settings → App)',
     '📌 Saved searches: pin a search and it stays as a chip under the search box',
